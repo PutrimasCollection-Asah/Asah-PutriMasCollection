@@ -1,16 +1,40 @@
-# React + Vite
+# Creative Project Studio — Tenun PutriMas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Katalog songket Jembrana (React + Vite + Tailwind CSS v4), pemesanan via WhatsApp.
 
-Currently, two official plugins are available:
+## Menjalankan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```sh
+npm install
+npm run dev       # http://localhost:5173
+npm run build     # hasil di dist/
+npm run preview
+npm test          # Vitest
+npm run lint
+```
 
-## React Compiler
+## Struktur
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```
+index.html              # entry HTML: font, meta default
+src/
+  main.jsx              # createRoot + RouterProvider
+  routes.jsx            # tabel rute (react-router-dom)
+  layouts/RootLayout.jsx
+  pages/                # CatalogPage (/), GuidePage (/panduan), TrainingPage (/pelatihan),
+                        # ContactPage (/kontak), ProductPage (/produk/:slug), NotFoundPage, ErrorPage
+  components/site/      # SiteHeader, SiteFooter, ProductCard, Seo, ...
+  components/ui/        # sonner (Toaster)
+  data/                 # products.js, site.js, images.js
+  styles.css            # tema Tailwind v4 (oklch)
+```
 
-## Expanding the ESLint configuration
+Alias `@` menunjuk ke `src/`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Catatan migrasi dari TanStack Start (TypeScript)
+
+- TypeScript → JSX/JS; tipe `Product`, `CatalogFilter`, dll. dipindah ke JSDoc di `src/data/products.js`.
+- TanStack Router/Start → `react-router-dom` (SPA). `?q=` pada katalog memakai `useSearchParams`.
+- `head()` per rute → komponen `<Seo />` (judul + meta tag). Tag default ada di `index.html`.
+- Karena kini SPA statis, host perlu fallback ke `index.html` untuk deep link
+  (`public/_redirects` sudah disiapkan untuk Netlify / Cloudflare Pages).
