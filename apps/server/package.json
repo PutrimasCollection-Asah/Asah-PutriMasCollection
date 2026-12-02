@@ -4,7 +4,7 @@
     "scripts": {
         "check": "npx tsc --noEmit",
         "build": "npx tsc",
-        "dev": "node --watch src/main.ts",
+        "dev": "node --env-file=../../.env --watch src/main.ts",
         "test": "npx vitest run"
     },
     "imports": {
