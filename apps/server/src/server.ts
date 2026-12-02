@@ -7,6 +7,7 @@ import { error } from "./middlewares/error_handler.ts";
 import { json } from "./middlewares/json.ts";
 import { requestLogger } from "./middlewares/request_logger.ts";
 import authSession from "./modules/auth_sessions/module.ts";
+import recommendations from "./modules/recommendations/module.ts";
 import signupSession from "./modules/signup_sessions/module.ts";
 import type { Logger } from "./shared/logger/logger.ts";
 
@@ -34,6 +35,7 @@ export function createServer(logger: Logger) {
 
     /** Register routes here */
     app.use("/sign-up", signupSession);
+    app.use("/recommend", recommendations);
     app.use("/", authSession);
     app.use(error());
 

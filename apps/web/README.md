@@ -38,3 +38,9 @@ Alias `@` menunjuk ke `src/`.
 - `head()` per rute → komponen `<Seo />` (judul + meta tag). Tag default ada di `index.html`.
 - Karena kini SPA statis, host perlu fallback ke `index.html` untuk deep link
   (`public/_redirects` sudah disiapkan untuk Netlify / Cloudflare Pages).
+
+## Rekomendasi dari server
+
+Panduan pemilihan kain (`/panduan`) mengambil rekomendasi dari `POST /recommend` di `apps/server`
+(lewat proxy `/api` saat `npm run dev`). Kalau server gagal, halaman memakai `recommend()` lokal di
+`src/data/products.js`. Logika dan evaluasinya ada di folder `ml/`.

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { Chip } from "@/components/site/Chip";
 import { Icon } from "@/components/site/Icon";
@@ -14,6 +14,7 @@ import {
   recommend,
 } from "@/data/products";
 import { waLink } from "@/data/site";
+import { fetchRecommendations } from "@/lib/recommendations";
 const COLOR_DOT = {
   terakota: "bg-primary-soft",
   maroon: "bg-destructive",
@@ -43,7 +44,21 @@ export default function GuidePage() {
   const resultsRef = useRef(null);
   const panelRef = useRef(null);
   const preview = useMemo(() => recommend(PRODUCTS, prefs), [prefs]);
-  const results = useMemo(() => (applied ? recommend(PRODUCTS, applied) : []), [applied]);
+  // Pratinjau jumlah memakai logika lokal (instan); hasil akhir diambil dari API.
+  const [results, setResults] = useState(() => (applied ? recommend(PRODUCTS, applied) : []));
+  useEffect(() => {
+    if (!applied) {
+      setResults([]);
+      return;
+    }
+    let cancelled = false;
+    fetchRecommendations(applied).then((recs) => {
+      if (!cancelled) setResults(recs);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [applied]);
   function toggle(key, value) {
     setWarning(false);
     setPrefs((p) => {
