@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+# artefak model besar: simpan di release / drive, bukan git
+models/*.pkl
+models/*.joblib
+!models/.gitkeep

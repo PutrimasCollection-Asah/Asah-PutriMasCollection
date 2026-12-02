@@ -1,0 +1,540 @@
+{
+  "source": "apps/web/src/data/products.js",
+  "labels": {
+    "category": {
+      "lembaran": "Songket Lembaran",
+      "pakaian": "Pakaian & Selendang",
+      "anak-muda": "Edisi Anak Muda"
+    },
+    "occasion": {
+      "pernikahan": "Pernikahan & Adat",
+      "wisuda": "Wisuda",
+      "formal": "Acara Formal / Kantor",
+      "kasual": "Gaya Kasual Modern"
+    },
+    "color": {
+      "terakota": "Terakota & Emas",
+      "maroon": "Merah Maroon",
+      "pastel": "Pastel Lembut",
+      "gelap": "Netral & Gelap"
+    },
+    "motif": {
+      "geometris": "Geometris Khas Jembrana",
+      "flora": "Flora Bali",
+      "minimalis": "Minimalis Modern"
+    },
+    "material": {
+      "katun": "Katun Organik",
+      "sutra": "Sutra Alam",
+      "campuran": "Serat Campuran"
+    }
+  },
+  "products": [
+    {
+      "slug": "songket-pucuk-rebung-terakota",
+      "code": "SKT-JMB-084",
+      "name": "Songket Jembrana Motif Pucuk Rebung Terakota",
+      "motifTag": "Motif Pucuk Rebung",
+      "badge": "Adat & Wisuda",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBtNNmsT5vJrgD5WXJQPM1tEASiTcqiaKtlCJM9usHLDmXYagi-jvlzrEQSs9yrMPG5JtlyuQeUfSw3aTGdk73oTvdlaVt_BaVUmIWiKbj2rvmBl-CnprpdUJ-HuyLO9m0kufzqIE7LVtxeI1mS9XDLm2xZhCigrWht3VZkYdbKecckkuFnzU8-1kXA3Z5PSA1JCL8jfY06N5f0AAr0wN5GpvFuveOd0sMB3vlfkPu1",
+      "gallery": [
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuB6qPbBnXFzQa-W9QTp7C3JJLbauOgp2wyAR8RfVbuUCEOn9vlpxRcGncpg3cW21u_R7uBcOqdQqT-B4z2_H4KtVgyMryxtMRCE0dWGH8hmX5BTVruHnmHBoZqYa-QFGoyL3LD4MA0KNL7Fc8-UgRyWM_ecBHfiFZFCu43VKce7lALUnfloSoRStudJXhhb1XqHGIgCO9FMAhaI7Cq1jRCu0yvW8lQvKHmh-zEfs-7s",
+          "label": "Tampak Utama"
+        },
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuBNlqUoyL7vhaoZSbXLO1Y6IaJH0ZhoVWuinViU4f4rYrD33aQYmGFqs-p9ynkitllFHu4hQu4M9l00naUv_KdMq4Ea-mf77zGSU36MkyvaT6n2crJV7sYmePnCUc0-3EsLkKIzHoEXzMmwcx9wJ9pKaxhsb28mgxvhjPUBUP0yaPP9GiQWw4nd0f3Gbwc-Ngu6ajqZIF2wOp9f0Bitm59QkAGSoRfgl9qDyaBkVDQn",
+          "label": "Utuh Lembaran"
+        },
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuBMjM9XHvc_vN0oLo4MQeT4PSPV6qCE8-0BwFejb9t0qSIi1PRZVPHKO5VMGVsemugv4_U6s3O4euMYZO1fUpC-mc7NcNQM-VYcq_BwnNt7jUCZYAefI-aTiusIKaX-zzAyw8XJpGey83-sOQ64GuRPQXlNR0UTHovtFLeXPZQx6f1j4K0JGZbwVGt3D7ovxlXPk_cXxb2KgDg6K3xQN9ao6JT-Q25Iwu7ov2dNtz4Y",
+          "label": "Serat Emas"
+        },
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuDxevlgDCEX250Ha1QqRUBpQkBT8ofV7zlwksHATIACaI6Ks8ydZtp9Okrhm_FAd27zbLPY0Im0MWOkyj7gN7MuabbjIdwf9aIe91IiBEVuHwKCERscju8GHITQMO6GDXnN1Obnu9ZBjkGsNqOGoT5neRU5w2xVwNkOqhLwluELNWSFylEIhAxbzA8tCBlkUP-gCQYVjwWkxhBx2kWQLWH21Nrz7_pNM0jlHvy8Nqek",
+          "label": "Jatuh Kain"
+        },
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuAjYciawWx3CckYY-iOa1jG3tt4mNDiyH2E2gLQzxCKpw2jPzzsXb0wN99KaViKrWX2tanmHgA87o-uk5HpjsfD5tVw1WspNUu3KA08E9xBpZd9llAkI9G0hNEVVC74KZbSvhnjGArJwESn4I6oBex1LtI7qb2Uvr6R1_6yKoFgqgxkn36Hiq0e8imwmfIBVtKAygu6GGyXQGRUph44w78kXO0Ive5EyJfKi5sqKJLd",
+          "label": "Gaya Kebaya"
+        }
+      ],
+      "motifName": "Pucuk Rebung Klasik Jembrana",
+      "material": "katun",
+      "yarn": "Katun Alami Halus & Benang Emas Kencana",
+      "features": "Katun Halus & Benang Emas • Tekstur Jatuh Lembut • Cocok: Resepsi / Wisuda",
+      "dimension": "200 cm × 105 cm",
+      "highlight": "Pewarna Alami",
+      "characteristic": "Halus, jatuh lemas, tidak kaku & adem",
+      "weaveDays": 35,
+      "price": 3850000,
+      "oldPrice": 4350000,
+      "stockNote": "Sisa 2 Lembar Siap Kirim",
+      "occasions": [
+        "pernikahan",
+        "wisuda",
+        "formal"
+      ],
+      "colors": [
+        "terakota"
+      ],
+      "motifType": "geometris",
+      "description": "Ditenun secara tradisional menggunakan ATBM dengan perpaduan benang katun ramah lingkungan dan kilau benang emas kencana khas Jembrana. Motif Pucuk Rebung melambangkan keteguhan moral, kesuburan, serta pembaruan hidup yang abadi, menghadirkan estetika mewah nan sakral untuk upacara adat maupun wisuda agung.",
+      "matchReason": "Sangat ideal untuk busana pernikahan adat agung Bali dan wisuda kehormatan dengan rona terakota hangat yang sakral.",
+      "popularity": 100,
+      "addedOrder": 3
+    },
+    {
+      "slug": "selendang-songket-emerald-gold",
+      "code": "SKT-JMB-091",
+      "name": "Selendang Songket Emerald Gold",
+      "motifTag": "Motif Floral Jepun",
+      "badge": "Best Seller Selendang",
+      "category": "pakaian",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb0pn6zm0etrYNmvSXqSBFaXNwe2maXY-2aUcFrSFdYj0Mz6-8z-2bwJm_d0RTlzfzJCS9--TVckq68UmQ0BA88svdFGpRg9Z9kd_oJUFwvhS0w-PyGpViedDbvxSOm0g4t8hbMs3MFJHSq9dPE7zZMTwPN2fagTu3EaRZsyLqWFnEopsh1Q95X1A_ucZqsYhBI3hy_xq5E8s5_v1-uLDRoGg5YKVrmFLriqIGdsEn",
+      "gallery": [
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb0pn6zm0etrYNmvSXqSBFaXNwe2maXY-2aUcFrSFdYj0Mz6-8z-2bwJm_d0RTlzfzJCS9--TVckq68UmQ0BA88svdFGpRg9Z9kd_oJUFwvhS0w-PyGpViedDbvxSOm0g4t8hbMs3MFJHSq9dPE7zZMTwPN2fagTu3EaRZsyLqWFnEopsh1Q95X1A_ucZqsYhBI3hy_xq5E8s5_v1-uLDRoGg5YKVrmFLriqIGdsEn",
+          "label": "Tampak Utama"
+        },
+        {
+          "src": "https://lh3.googleusercontent.com/aida-public/AB6AXuDxevlgDCEX250Ha1QqRUBpQkBT8ofV7zlwksHATIACaI6Ks8ydZtp9Okrhm_FAd27zbLPY0Im0MWOkyj7gN7MuabbjIdwf9aIe91IiBEVuHwKCERscju8GHITQMO6GDXnN1Obnu9ZBjkGsNqOGoT5neRU5w2xVwNkOqhLwluELNWSFylEIhAxbzA8tCBlkUP-gCQYVjwWkxhBx2kWQLWH21Nrz7_pNM0jlHvy8Nqek",
+          "label": "Jatuh Kain"
+        }
+      ],
+      "motifName": "Floral Jepun",
+      "material": "katun",
+      "yarn": "Katun Organik & Metallic Gold",
+      "features": "Katun Organik & Metallic Gold • Ringan • Padu-padan Kasual & Formal",
+      "dimension": "180 cm × 55 cm",
+      "highlight": "Siap Pakai",
+      "characteristic": "Ringan, lentur & mudah ditata",
+      "weaveDays": 14,
+      "price": 1450000,
+      "occasions": [
+        "kasual",
+        "formal",
+        "wisuda"
+      ],
+      "colors": [
+        "pastel"
+      ],
+      "motifType": "flora",
+      "matchReason": "Selendang ringan dengan motif bunga jepun yang mudah dipadukan untuk acara formal maupun kasual.",
+      "popularity": 95,
+      "addedOrder": 6
+    },
+    {
+      "slug": "songket-ruby-maroon-kencana",
+      "code": "SKT-JMB-077",
+      "name": "Songket Jembrana Ruby Maroon Kencana",
+      "motifTag": "Bunga Jepun Marun",
+      "badge": "Koleksi Eksklusif",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCrCYWw2SLTkY1Rsog_67Gmi_5VDTzXFsFiOq2twZS3Dxa7H1R00tNZ3WBk4sDRgyInGODMSRxMcA1bkJG1iss4y1MQTd0cJK2G_9AIuB0LNy9YvYec6TTfV7sYzktrVlXU5J8Sd1i228-h0SePOukMyxtx80infUG5Mw-9nzKfmdaVsqsG2ofCQ8tsOe7eydAdJoVkpUTIDYaHrGutIGq2zCtAfdYuB9IOD3jZalCC",
+      "motifName": "Bunga Jepun Marun",
+      "material": "sutra",
+      "yarn": "Benang Sutra & Tembaga",
+      "features": "Benang Sutra & Tembaga • Berstruktur Megah • Upacara Adat Agung & Resepsi",
+      "dimension": "210 cm × 110 cm",
+      "highlight": "Tenun ATBM 40 Hari",
+      "characteristic": "Megah, berstruktur & berkilau",
+      "weaveDays": 40,
+      "price": 4650000,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "maroon"
+      ],
+      "motifType": "flora",
+      "matchReason": "Rona marun yang dalam dan benang tembaga memberi kesan agung untuk upacara adat dan resepsi.",
+      "popularity": 88,
+      "addedOrder": 4
+    },
+    {
+      "slug": "shawl-songket-pastel-terracotta",
+      "code": "SKT-JMB-102",
+      "name": "Shawl Songket Pastel Terracotta",
+      "motifTag": "Geometris Kontemporer",
+      "badge": "Edisi Anak Muda",
+      "category": "anak-muda",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDiI86PoLl-iD0_tZWGVN5YpFanZldWB8WcLKhUnTT3W1qbliFW23CVxzmJHKKktncdx5gMPpaS_Aa1gCzrlWr28NEuWLDSQjJ60AL2NZNbeDEuvJ5omyAB-qtSRzf0WSzbmXnqI-8t7aVck2PnwsrcylMQ3aUZdN5HuwfQ5DPq9dNEhEV2wK927mNufnbGMQyAWhie6piO92XaJ4yllOp9ZVhnzP-HOnygi2euFKSl",
+      "motifName": "Geometris Kontemporer",
+      "material": "campuran",
+      "yarn": "Serat Bambu Halus & Sutra Tipis",
+      "features": "Serat Bambu Halus & Sutra Tipis • Sejuk Nyaman • Daily & Semi-Formal",
+      "dimension": "175 cm × 60 cm",
+      "highlight": "Ringan & Breathable",
+      "characteristic": "Sangat ringan, sejuk & breathable",
+      "weaveDays": 12,
+      "price": 1250000,
+      "occasions": [
+        "kasual",
+        "wisuda"
+      ],
+      "colors": [
+        "pastel",
+        "terakota"
+      ],
+      "motifType": "minimalis",
+      "matchReason": "Warna pastel lembut dan serat bambu yang sejuk, pas untuk gaya harian dan semi-formal anak muda.",
+      "popularity": 80,
+      "addedOrder": 10
+    },
+    {
+      "slug": "songket-heritage-gold-terracotta",
+      "code": "SKT-JMB-069",
+      "name": "Songket Heritage Gold Terracotta Adat",
+      "motifTag": "Patra Sari Jembrana",
+      "badge": "Adat Leluhur",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuC23VqM1gLB-77CQzwT4BfhAI6LZsmobWhODZkvpByPK4kE8mWSw05zbAeIzdI366GPogaxORj5kB9LRlmVHaeSAdlhCH3AQsjnxpg90tPwU9C5Xuv2YPODnaksq2QaLq3GusqtrbY8y3dwIhGXNt9SpFvYg6wB6Uy7iYgjc9CQKwZIeZ1QiSdAPo1D8gOUI5ERPCj4e1qLy9chssKhqUz3UdYxVhLZBxE08sEEQOGk",
+      "motifName": "Patra Geometris & Tunas Bambu",
+      "material": "katun",
+      "yarn": "Katun Tenun Tangan & Aksen Emas Padat",
+      "features": "Katun Tenun Tangan • Aksen Emas Padat • Sangat Mewah untuk Kebaya Pengantin",
+      "dimension": "200 cm × 110 cm",
+      "highlight": "Tenun 45 Hari",
+      "characteristic": "Megah, kokoh, tekstur rapat",
+      "weaveDays": 45,
+      "price": 3450000,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "terakota"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Pilihan utama keluarga mempelai untuk kebaya adat agung, bernilai filosofis keluhuran dan keteduhan adat Jembrana.",
+      "popularity": 90,
+      "addedOrder": 2
+    },
+    {
+      "slug": "songket-sudamala-cream-warm-gold",
+      "code": "SKT-JMB-073",
+      "name": "Songket Sudamala Cream Warm Gold",
+      "motifTag": "Motif Sudamala Suci",
+      "badge": "Wisuda Favorit",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAk_gzcpG8jAfN8DE-w60e4tTd2WarM_BUppGmEWEFhiVC3ORugo-Z8mbHfvxR1wHoKK2j_8qAms8wS8yg4eD7cF6tkE0bFlLNMDP2MwfxpvPpPNSlJ5sAGbF6WiEzuzZ8M9vJNYIkMFbNeYyim0bOq_a0SBP-LRijYbE5LGtiNohlYbgtxBHfIA741MQop6QZhpY76N08LW2aiQhcHhNug-7W9jFz9YBCddRLKkA04",
+      "motifName": "Sudamala Suci",
+      "material": "katun",
+      "yarn": "Katun Primissima & Benang Emas Halus",
+      "features": "Katun Primissima & Benang Emas Halus • Nuansa Suci & Elegan Bersih",
+      "dimension": "195 cm × 105 cm",
+      "highlight": "Bahan Lembut",
+      "characteristic": "Bersih, lembut & sakral",
+      "weaveDays": 40,
+      "price": 4100000,
+      "occasions": [
+        "wisuda",
+        "pernikahan"
+      ],
+      "colors": [
+        "pastel"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Nuansa krem bersih dengan kilau emas halus, favorit untuk wisuda dan upacara suci.",
+      "popularity": 85,
+      "addedOrder": 5
+    },
+    {
+      "slug": "scarf-songket-cengkeh-mint-gold",
+      "code": "SKT-JMB-095",
+      "name": "Scarf Songket Cengkeh Mint Gold",
+      "motifTag": "Bunga Cengkeh",
+      "badge": "Aksen Hijab/Scarf",
+      "category": "anak-muda",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb0pn6zm0etrYNmvSXqSBFaXNwe2maXY-2aUcFrSFdYj0Mz6-8z-2bwJm_d0RTlzfzJCS9--TVckq68UmQ0BA88svdFGpRg9Z9kd_oJUFwvhS0w-PyGpViedDbvxSOm0g4t8hbMs3MFJHSq9dPE7zZMTwPN2fagTu3EaRZsyLqWFnEopsh1Q95X1A_ucZqsYhBI3hy_xq5E8s5_v1-uLDRoGg5YKVrmFLriqIGdsEn",
+      "motifName": "Bunga Cengkeh",
+      "material": "campuran",
+      "yarn": "Kombinasi Rayon & Benang Emas",
+      "features": "Kombinasi Rayon & Benang Emas • Ringan & Berkilau Anggun",
+      "dimension": "185 cm × 65 cm",
+      "highlight": "Mudah Ditata",
+      "characteristic": "Ringan, berkilau & lentur",
+      "weaveDays": 10,
+      "price": 2250000,
+      "occasions": [
+        "kasual",
+        "formal"
+      ],
+      "colors": [
+        "pastel",
+        "gelap"
+      ],
+      "motifType": "flora",
+      "matchReason": "Scarf ringan yang mudah ditata sebagai aksen hijab atau syal untuk tampilan modern.",
+      "popularity": 78,
+      "addedOrder": 9
+    },
+    {
+      "slug": "songket-sutra-subamia-deep-wine",
+      "code": "SKT-JMB-058",
+      "name": "Songket Sutra Subamia Deep Wine",
+      "motifTag": "Subamia Langka",
+      "badge": "Limited 1 of 3",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDn42nFC_snWDpVTB17Ik56CpjuLGDgCiV5oPrl9sxqs5a4lNDBth1qd1bGAHJK03w6lIEEymoCfpG9cCVgwhtXHdh_8HaEheD_6rQiOmF-zc73M63vVWYLoqiKGdpKVJNRWxYQTuMlbkwDTOd8OSSDA3gCuky68Qoq9TY9ugg3k3N4oVnc4imvpeeRswdHCJMC8wQpgyOVj8pNzn3H512x4r3es7JSbAkQ0UKFw0X3",
+      "motifName": "Subamia",
+      "material": "sutra",
+      "yarn": "Sutra dengan Pewarna Batang Kayu & Daun",
+      "features": "Pewarna Batang Kayu & Daun • Kolektor Item • Sakral, Elegan & Bernilai",
+      "dimension": "215 cm × 110 cm",
+      "highlight": "Sertifikat Resmi",
+      "characteristic": "Sakral, elegan & bernilai koleksi",
+      "weaveDays": 50,
+      "price": 6200000,
+      "stockNote": "Limited 1 dari 3 Lembar",
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "maroon"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Sutra langka bernuansa anggur tua dengan pewarna alami, layak menjadi pusaka keluarga.",
+      "popularity": 70,
+      "addedOrder": 1
+    },
+    {
+      "slug": "selendang-songket-tembaga-kencana",
+      "code": "SKT-JMB-099",
+      "name": "Selendang Songket Tembaga Kencana Modern",
+      "motifTag": "Geometris Minimalis",
+      "badge": "Edisi Selendang & Kamen",
+      "category": "pakaian",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAhAMj6I9n6wqcJvHxfZkrP_RiKDphV_DcXnnXQWbzt6aJNRLQ1BoF3JsvC5prJTwpvhe3HlcCzXhjG5VtavqDq3Zhp86fbDihwS4lIN43E1mPbWTdNfaq2ifqJyZCDLo55G5Jyrx5NbKhtXNi418XlZOqMAqMg5MGuC5JvbfSueiIAU-z9vQxEtWpjxhErxgAn2dqJKHxPh-8enOGe89PoEKSAuEiyP4t5CSt8uoXa",
+      "motifName": "Geometris Minimalis Bali Barat",
+      "material": "sutra",
+      "yarn": "Serat Sutra & Benang Tembaga Berkilau",
+      "features": "Serat Sutra & Tembaga • Sangat Ringan • Fleksibel untuk Draping",
+      "dimension": "185 cm × 65 cm",
+      "highlight": "Fleksibel Draping",
+      "characteristic": "Sangat ringan, fleksibel untuk draping",
+      "weaveDays": 20,
+      "price": 1650000,
+      "occasions": [
+        "pernikahan",
+        "wisuda",
+        "kasual"
+      ],
+      "colors": [
+        "terakota"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Sangat fleksibel dipadukan dengan kebaya modern untuk resepsi pernikahan malam maupun wisuda kehormatan.",
+      "popularity": 83,
+      "addedOrder": 7
+    },
+    {
+      "slug": "songket-beras-tumpah",
+      "code": "SKT-JMB-061",
+      "name": "Songket Beras Tumpah",
+      "motifTag": "Beras Tumpah",
+      "badge": "Edisi Emas",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCG4UOe_wQ6HhjnlQfdfiRLCSf34lqNDCSmP5f9W5zCorvCDDntcvoh65C2fGL_cqhtM4xQTIAz5PO0itCIEiGgV5b3sHiP42--3RJVTIE2o_ttELM_4-TYYdRWjbfuf2TIC4NcbOfnohtqeBCGPEBgU14Jfp9yExVjEzA5Km2PvtWbclW9DEcSze6CPthHnzrcijHtmdfwIZrP13o7Fe8ZyMFbQfP3PtjgCgfm-gCP",
+      "motifName": "Beras Tumpah",
+      "material": "sutra",
+      "yarn": "Sutra & Benang Emas Padat",
+      "features": "Sutra & Benang Emas Padat • Simbol Kemakmuran • Upacara Adat",
+      "dimension": "200 cm × 105 cm",
+      "highlight": "21 Hari Tenun",
+      "characteristic": "Berkilau, padat & mewah",
+      "weaveDays": 21,
+      "price": 4850000,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "terakota"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Taburan motif emas yang padat melambangkan kemakmuran, cocok untuk upacara adat besar.",
+      "popularity": 76,
+      "addedOrder": 8
+    },
+    {
+      "slug": "selendang-pucuk-rebung-abu",
+      "code": "SKT-JMB-104",
+      "name": "Selendang Pucuk Rebung Abu Klasik",
+      "motifTag": "Pucuk Rebung",
+      "badge": "Klasik",
+      "category": "pakaian",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAbTl1dS4P4dJCK3ZVTp9S7-86sFmw2JejQ5tWnNR4yZiu5lYHcAA9RQU4LGlsvS_ys8hZOUJXCCMOYXlePPPRj_CgThplTvFc4oyNgeuLmXobhNgEnH5h57j3VrLhY86N3wNoNvY4SQFNHlWJRenNgk7s4D9_QAZiNFYWqaYdEA88hfuA_UenL6h8cfBbxOhfhvJrCN1XRCIcIEVaAA59FDp4H1Rf-P1LbPSrZZkF-",
+      "motifName": "Pucuk Rebung",
+      "material": "katun",
+      "yarn": "Katun Halus & Benang Perak",
+      "features": "Katun Halus & Benang Perak • Netral & Elegan • Kantor & Formal",
+      "dimension": "180 cm × 50 cm",
+      "highlight": "12 Hari Tenun",
+      "characteristic": "Lembut, netral & elegan",
+      "weaveDays": 12,
+      "price": 1950000,
+      "occasions": [
+        "formal",
+        "kasual"
+      ],
+      "colors": [
+        "gelap"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Nuansa abu netral yang elegan untuk acara kantor dan formal tanpa terlihat berlebihan.",
+      "popularity": 72,
+      "addedOrder": 12
+    },
+    {
+      "slug": "songket-bintang-jembrana",
+      "code": "SKT-JMB-066",
+      "name": "Songket Bintang Jembrana",
+      "motifTag": "Motif Bintang",
+      "badge": "Kurasi Khusus",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDYOwexv5nNjR7ZeldRcpI_hvMZ4W1Hv9IuwTGumBDbvWWnz2AJaXubD-N9ygu5_rvJ6SMvPL-2sNTXOUnHca7WO5EULx_wc99N7XlOiTsngQP2H_MfL6mmVP6G4U7aAhAgjMBBxH1-JDmGI4T5Q2WZpSmyKXPdNJaaYvI_3j6Fk7Q_MF1Qr1P1sGA0PZaGDuNhKEhpICm1ENkwOhPpNKiRRLGc6AjuS35pgtupnZs_",
+      "motifName": "Bintang Jembrana",
+      "material": "sutra",
+      "yarn": "Sutra Alam & Benang Emas",
+      "features": "Sutra Alam & Benang Emas • Corak Bintang • Resepsi & Adat",
+      "dimension": "205 cm × 110 cm",
+      "highlight": "28 Hari Tenun",
+      "characteristic": "Anggun, berkilau & berwibawa",
+      "weaveDays": 28,
+      "price": 5400000,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "maroon"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Corak bintang di atas sutra merah tua memberi kesan berwibawa untuk resepsi keluarga.",
+      "popularity": 74,
+      "addedOrder": 11
+    },
+    {
+      "slug": "set-kebaya-tenun-anggun",
+      "code": "SKT-JMB-110",
+      "name": "Set Kebaya Tenun Anggun",
+      "motifTag": "Siap Pakai",
+      "badge": "Terbaru",
+      "category": "pakaian",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDAp7hWV9BZ5ObByLkl8auW0wtai4KARnd_MNETnW8ED8YdKeG7WcwoxF4rA_CizqdQt5K2hHz_GnWQN22FI7w9hxEzTJ8Bpwrh_croFAMsNREfH9tVSWXQqg2be9HPrOpXSRJ7He1BdBHD8cEBjCPlR9jRfIceJ8opzpyLUglTiia_l4TLGdhGnvgZg6PUtO9YjsyhZFKRVgabjPldMuTAJqrJZCGaIZWGAVfMy0oh",
+      "motifName": "Patra Sari Modern",
+      "material": "katun",
+      "yarn": "Katun Halus & Benang Emas",
+      "features": "Kamen Songket & Selendang • Siap Pakai • Wisuda & Resepsi",
+      "dimension": "Set Kamen + Selendang",
+      "highlight": "Siap Pakai",
+      "characteristic": "Praktis, rapi & anggun",
+      "weaveDays": 16,
+      "price": 3250000,
+      "occasions": [
+        "wisuda",
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "terakota",
+        "pastel"
+      ],
+      "motifType": "flora",
+      "matchReason": "Set siap pakai yang praktis untuk wisuda dan resepsi tanpa repot memadupadankan.",
+      "popularity": 82,
+      "addedOrder": 13
+    },
+    {
+      "slug": "udeng-songket-jembrana",
+      "code": "SKT-JMB-112",
+      "name": "Udeng Songket Jembrana",
+      "motifTag": "Aksesori Pria",
+      "badge": "Populer",
+      "category": "pakaian",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDrChgnwg7JX7HkplGXZFUDIiNWgXhrT_mu_zb8-P8nGiLsNdb8KY1TzMT83MeXvLX3FIuC-glL6ozB94LZ2mVogFlnvA9Ohsj25W6WRITIFo04D0zkuUD_izLlxeu5OfjajaRAtR28EddtOraj0CZ6drWrLwqe_F6wx3au82SM323i1BY_g6wFLGmh9AEt0iU65OaPdLBGCPS8aZ72YXjMWqbE5_lFTyE6m9pTEHBa",
+      "motifName": "Geometris Jembrana",
+      "material": "katun",
+      "yarn": "Katun & Benang Perak",
+      "features": "Katun & Benang Perak • Aksesori Kepala Pria • Upacara & Adat",
+      "dimension": "100 cm × 100 cm",
+      "highlight": "5 Hari Tenun",
+      "characteristic": "Kokoh, mudah dibentuk",
+      "weaveDays": 5,
+      "price": 650000,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "gelap"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Udeng berbahan songket untuk melengkapi busana adat pria dengan rapi.",
+      "popularity": 86,
+      "addedOrder": 14
+    },
+    {
+      "slug": "songket-sekar-jagat",
+      "code": "SKT-JMB-071",
+      "name": "Songket Jembrana Motif Sekar Jagat",
+      "motifTag": "Sekar Jagat",
+      "badge": "Klasik",
+      "category": "lembaran",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuD_F63X1GYdwEhftONJUfVQWBFa-v-YzZrwBA1u6KfR3BGfpLZSjj-Sw7B8WKFXFeb6wHVAnppfbscuU4KvJfvepOlxHC9OFSkKzw9gtsMZAuUOZGdvuC5pz5UqKoFfhg7bQEQLXgfaaeS39xDLmjmM7OcvVZ9uaZ4PMFL5btw2nhdLTsCx1Dtno6jONVjEj4wPQGKu3dLmBdKceXD0IgrZQF_hkMDBoWYEWav01F85",
+      "motifName": "Sekar Jagat",
+      "material": "sutra",
+      "yarn": "Sutra & Benang Emas Murni",
+      "features": "Sutra & Benang Emas Murni • Ragam Bunga Dunia • Upacara Adat",
+      "dimension": "200 cm × 105 cm",
+      "highlight": "18 Hari Tenun",
+      "characteristic": "Ramai, cerah & penuh makna",
+      "weaveDays": 18,
+      "price": 4200000,
+      "occasions": [
+        "pernikahan",
+        "wisuda"
+      ],
+      "colors": [
+        "terakota",
+        "pastel"
+      ],
+      "motifType": "flora",
+      "matchReason": "Ragam bunga Sekar Jagat melambangkan keindahan dunia, cocok untuk perayaan penuh suka cita.",
+      "popularity": 79,
+      "addedOrder": 15
+    },
+    {
+      "slug": "songket-motif-klasik-edisi-khusus",
+      "code": "SKT-JMB-ARS",
+      "name": "Songket Jembrana Motif Klasik (Edisi Khusus)",
+      "motifTag": "Koleksi Arsip",
+      "badge": "Edisi Khusus",
+      "category": "lembaran",
+      "motifName": "Motif Klasik Arsip",
+      "material": "sutra",
+      "yarn": "Detail tersedia via konsultasi",
+      "features": "Deskripsi detail tersedia melalui konsultasi WhatsApp",
+      "dimension": "Menyesuaikan pesanan",
+      "highlight": "Pre-order",
+      "characteristic": "Ditentukan bersama kurator",
+      "weaveDays": 60,
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "colors": [
+        "gelap"
+      ],
+      "motifType": "geometris",
+      "matchReason": "Motif arsip yang ditenun ulang khusus sesuai permintaan keluarga.",
+      "popularity": 60,
+      "addedOrder": 16
+    }
+  ]
+}
