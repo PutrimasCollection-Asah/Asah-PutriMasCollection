@@ -17,6 +17,10 @@ services:
   backend:
     build: ./apps/server
     env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DB_APP_URL: postgres://svc_putrimas_app:${DB_APP_PASSWORD}@db:5432/putrimas
+      DB_MIGRATOR_URL: postgres://svc_putrimas_migrator:${DB_MIGRATOR_PASSWORD}@db:5432/putrimas
     ports: ["3000:3000"]
     depends_on:
       db:

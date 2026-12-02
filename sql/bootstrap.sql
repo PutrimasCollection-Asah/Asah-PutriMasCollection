@@ -2,9 +2,9 @@
 BEGIN;
 
 CREATE ROLE grp_putrimas_ro NOLOGIN;
-CREATE ROLE svc_putrimas_app LOGIN IN ROLE grp_putrimas_rw;
+CREATE ROLE grp_putrimas_rw NOLOGIN IN ROLE grp_putrimas_ro;
 
-CREATE ROLE svc_putrimas_app IN ROLE grp_putrimas_rw;
+CREATE ROLE svc_putrimas_app LOGIN IN ROLE grp_putrimas_rw;
 CREATE ROLE svc_putrimas_migrator LOGIN;
 
 REVOKE CONNECT ON DATABASE putrimas FROM PUBLIC;

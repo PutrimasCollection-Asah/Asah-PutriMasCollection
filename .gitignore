@@ -6,4 +6,3 @@ prof/
 .DS_STORE/
 temp/
 .env
-.env.example
