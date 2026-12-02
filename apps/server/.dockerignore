@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vitest/
+coverage/
+prof/
+.git/
+.vscode/
+.DS_STORE/
+temp/
+.env.example

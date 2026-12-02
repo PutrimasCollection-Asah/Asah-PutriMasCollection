@@ -1,0 +1,36 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "npx tsc --noEmit",
+        "build": "npx tsc",
+        "dev": "node --watch src/main.ts",
+        "test": "npx vitest run"
+    },
+    "imports": {
+        "#*": "./dist/*"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.9",
+        "@types/cookie-parser": "^1.4.10",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/helmet": "^0.0.48",
+        "@types/node": "^26.6.11",
+        "@vitest/coverage-v8": "^5.1.1",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.1"
+    },
+    "dependencies": {
+        "cookie-parser": "^1.4.7",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "helmet": "^8.3.0",
+        "pino": "^10.4.0",
+        "pino-http": "^11.0.0",
+        "postgres": "^4.1.1",
+        "rate-limiter-flexible": "^11.4.1",
+        "typebox": "^1.4.7"
+    }
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vitest/
+coverage/
+prof/
+.DS_STORE/
+temp/
+.env
+.env.example
