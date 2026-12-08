@@ -25,6 +25,7 @@ export function createLogger(level: pino.Level = "info", dest?: pino.Destination
     return pino(
         {
             level,
+            timestamp: timestamp(),
             formatters: { level: (label) => ({ level: label }) }, // "info" instead of 30
             redact: {
                 paths: [

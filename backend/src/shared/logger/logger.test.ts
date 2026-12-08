@@ -32,7 +32,6 @@ describe("createLogger", () => {
             {
                 level: "info",
                 time: "2026-01-15T10:04:05.678+07:00",
-                service: "backend",
                 port: 8080,
                 msg: "server started",
             },
