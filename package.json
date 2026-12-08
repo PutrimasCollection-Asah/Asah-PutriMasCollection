@@ -1,11 +1,11 @@
 {
-  "name": "putrimas-collection",
-  "private": true,
-  "scripts": {
-    "install:all": "npm --prefix apps/web ci",
-    "dev:web": "npm --prefix apps/web run dev",
-    "build:web": "npm --prefix apps/web run build",
-    "test": "npm --prefix apps/web test && npm --prefix apps/server test",
-    "test:ml": "cd ml && python -m pytest -q"
-  }
+    "name": "putrimas-collection",
+    "private": true,
+    "scripts": {
+        "install:all": "npm --prefix frontend ci",
+        "dev:web": "npm --prefix frontend run dev",
+        "build:web": "npm --prefix frontend run build",
+        "test": "npm --prefix frontend test",
+        "test:ml": "cd ml && python -m pytest -q"
+    }
 }
