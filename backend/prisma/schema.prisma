@@ -1,0 +1,110 @@
+generator client {
+    provider               = "prisma-client"
+    output                 = "../src/shared/database/generated"
+    moduleFormat           = "esm"
+    generatedFileExtension = "ts"
+    importFileExtension    = "ts"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+// Add models here (tables are created in the `app` schema via search_path / ?schema=app).
+model User {
+    id            String   @id
+    store_id      String
+    email_address String   @unique
+    username      String
+    password_hash String
+    created_at    DateTime @default(now())
+    updated_at    DateTime @updatedAt
+
+    auth_sessions           AuthSession[]
+    password_reset_sessions PasswordResetSession[]
+
+    @@index([store_id])
+    @@map("users")
+}
+
+model AuthSession {
+    id                            String                       @id
+    user_id                       String
+    session_secret_hash           Bytes
+    created_at                    DateTime                     @default(now())
+    expires_at                    DateTime
+    account_deletion_sessions     accountDeletionSession[]
+    email_address_update_sessions emailAddresssUpdateSession[]
+    password_update_sessions      passwordUpdateSession[]
+    user                          User                         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+    @@index([user_id])
+    @@map("auth_sessions")
+}
+
+model PasswordResetSession {
+    id                  String    @id
+    user_id             String
+    session_secret_hash Bytes
+    email_code_hash     Bytes
+    email_verified_at   DateTime?
+    created_at          DateTime  @default(now())
+    expires_at          DateTime
+    user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+    @@index([user_id])
+    @@map("password_reset_sessions")
+}
+
+model accountDeletionSession {
+    id                   String      @id
+    auth_session_id      String
+    session_secret_hash  Bytes
+    password_verified_at DateTime?
+    created_at           DateTime    @default(now())
+    expires_at           DateTime
+    authSession          AuthSession @relation(fields: [auth_session_id], references: [id], onDelete: Cascade)
+
+    @@index([auth_session_id])
+    @@map("account_deletion_sessions")
+}
+
+model emailAddresssUpdateSession {
+    id                  String      @id
+    auth_session_id     String
+    session_secret_hash Bytes
+    email_verified_at   DateTime?
+    new_email_address   String
+    email_code_hash     Bytes
+    created_at          DateTime    @default(now())
+    expires_at          DateTime
+    authSession         AuthSession @relation(fields: [auth_session_id], references: [id], onDelete: Cascade)
+
+    @@index([auth_session_id])
+    @@map("email_address_update_sessions")
+}
+
+model passwordUpdateSession {
+    id                   String      @id
+    auth_session_id      String
+    session_secret_hash  Bytes
+    password_verified_at DateTime?
+    created_at           DateTime    @default(now())
+    expires_at           DateTime
+    authSession          AuthSession @relation(fields: [auth_session_id], references: [id], onDelete: Cascade)
+
+    @@index([auth_session_id])
+    @@map("password_update_sessions")
+}
+
+model SignupSession {
+    id                  String    @id
+    session_secret_hash Bytes
+    email_address       String
+    email_code_hash     Bytes
+    email_verified_at   DateTime?
+    created_at          DateTime  @default(now())
+    expires_at          DateTime
+
+    @@map("signup_sessions")
+}

@@ -1,0 +1,174 @@
+# Limit log files on disk and add metadata for fluentbit
+x-logging-shipped: &shipped-logging
+    driver: json-file
+    options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "logging"
+        tag: "{{.Name}}"
+
+# Limit log files on disk only
+x-logging-local: &local-logging
+    driver: json-file
+    options:
+        max-size: "10m"
+        max-file: "3"
+services:
+    server:
+        container_name: server
+        build:
+            context: .
+            target: dev
+        command: sh -c "./node_modules/.bin/prisma generate && exec node --watch --watch-path=src --inspect=0.0.0.0:9229 src/main.ts"
+        restart: on-failure:5
+        depends_on:
+            pgbouncer:
+                condition: service_healthy
+        environment:
+            DB_APP_URL: ${DB_APP_URL:?DB_APP_URL is required}
+            HOST: 0.0.0.0
+            PORT: ${PORT:-8080}
+            NODE_ENV: ${NODE_ENV:-development}
+            LOG_LEVEL: ${LOG_LEVEL:-info}
+            N_REVERSE_PROXY: ${N_REVERSE_PROXY:-1}
+        ports:
+            - "127.0.0.1:9229:9229"
+            - "127.0.0.1:8080:8080"
+        volumes:
+            - ./:/app
+            - /app/node_modules
+        networks:
+            - edge
+            - app
+        logging: *shipped-logging
+        labels:
+            logging: fluentbit
+
+    postgres:
+        container_name: postgres
+        image: postgres:17-alpine
+        restart: unless-stopped
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:-postgres}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+            POSTGRES_DB: ${POSTGRES_DB:-postgres}
+            DB_APP_URL: ${DB_APP_URL:?DB_APP_URL is required}
+            DB_MIGRATOR_URL: ${DB_MIGRATOR_URL:?DB_MIGRATOR_URL is required}
+        shm_size: 256mb
+        ports:
+            - "127.0.0.1:5432:5432"
+        volumes:
+            - pg_data:/var/lib/postgresql/data
+            - ./docker/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+            - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+            - ./docker/postgres/init-db.sh:/docker-entrypoint-initdb.d/01-init-db.sh:ro
+        command:
+            - postgres
+            - -c
+            - config_file=/etc/postgresql/postgresql.conf
+            - -c
+            - hba_file=/etc/postgresql/pg_hba.conf
+        healthcheck:
+            test:
+                [
+                    "CMD-SHELL",
+                    "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER:-postgres} -d putrimas",
+                ]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+            start_period: 15s
+        networks:
+            - db
+        logging: *shipped-logging
+        labels:
+            logging: fluentbit
+
+    pgbouncer:
+        container_name: pgbouncer
+        image: edoburu/pgbouncer:v1.23.1-p3
+        restart: unless-stopped
+        depends_on:
+            postgres:
+                condition: service_healthy
+        ports:
+            - "127.0.0.1:6432:6432"
+        volumes:
+            - ./docker/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+            - ./docker/pgbouncer/userlist.txt:/etc/pgbouncer/userlist.txt:ro
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z 127.0.0.1 6432"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+            start_period: 5s
+        networks:
+            - app
+            - db
+        logging: *shipped-logging
+        labels:
+            logging: fluentbit
+
+    reverse-proxy:
+        container_name: proxy
+        # Start this service only with --profile app because it proxies to server.
+        profiles:
+            - app
+        image: caddy:2-alpine
+        restart: unless-stopped
+        depends_on:
+            - server
+        ports:
+            - "127.0.0.1:80:80"
+        volumes:
+            - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        networks:
+            - edge
+        logging: *shipped-logging
+        labels:
+            logging: fluentbit
+
+    victorialogs:
+        container_name: vlogs
+        image: victoriametrics/victoria-logs:v1.55.0
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:9428:9428"
+        volumes:
+            - vlogs_data:/victoria-logs-data
+        command:
+            - -storageDataPath=/victoria-logs-data
+            - -retentionPeriod=14d
+        networks:
+            - observability
+        logging: *local-logging
+
+    fluent-bit:
+        container_name: fluentbit
+        image: fluent/fluent-bit:5.2.1
+        restart: unless-stopped
+        depends_on:
+            - victorialogs
+        command: ["-c", "/fluent-bit/etc/fluent-bit.yaml"]
+        volumes:
+            - ./docker/fluentbit/fluentbit.yaml:/fluent-bit/etc/fluent-bit.yaml:ro
+            - /var/lib/docker/containers:/var/lib/docker/containers:ro
+            - fluentbit_db:/fluent-bit/db
+        networks:
+            - observability
+        logging: *local-logging
+
+networks:
+    edge:
+    app:
+    db:
+    observability:
+
+volumes:
+    pg_data:
+    caddy_data:
+    caddy_config:
+    vlogs_data:
+    fluentbit_db:

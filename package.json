@@ -2,11 +2,9 @@
   "name": "putrimas-collection",
   "private": true,
   "scripts": {
-    "install:all": "npm --prefix apps/web ci && npm --prefix apps/server ci",
+    "install:all": "npm --prefix apps/web ci",
     "dev:web": "npm --prefix apps/web run dev",
-    "dev:server": "npm --prefix apps/server run dev",
     "build:web": "npm --prefix apps/web run build",
-    "build:server": "npm --prefix apps/server run build",
     "test": "npm --prefix apps/web test && npm --prefix apps/server test",
     "test:ml": "cd ml && python -m pytest -q"
   }
