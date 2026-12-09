@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { RateLimiterAbstract } from "rate-limiter-flexible";
-import { RateLimiterRes } from "rate-limiter-flexible";
+import { RateLimiterMemory, RateLimiterRes } from "rate-limiter-flexible";
 import { ClientError } from "../shared/errors/error.ts";
 
 export class RateLimitExceededError extends ClientError<"TOO_MANY_REQUESTS"> {
@@ -104,4 +104,22 @@ export function withRateLimiter(limiter: RateLimiterAbstract, options: WithRateL
         });
         next();
     };
+}
+
+export interface RateLimit {
+    /** Jumlah permintaan yang diizinkan per jendela waktu. */
+    points: number;
+    /** Panjang jendela waktu, dalam detik. */
+    duration: number;
+}
+
+/**
+ * Batasi jumlah permintaan per alamat IP (penghitung di memori proses ini), memakai
+ * {@linkcode withRateLimiter}. Perlu `trust proxy` yang benar (`N_REVERSE_PROXY`) agar
+ * `req.ip` adalah IP klien, bukan IP reverse proxy.
+ */
+export function rateLimit({ points, duration }: RateLimit, keyPrefix: string) {
+    return withRateLimiter(new RateLimiterMemory({ points, duration, keyPrefix }), {
+        keygen: (req) => req.ip ?? "unknown",
+    });
 }

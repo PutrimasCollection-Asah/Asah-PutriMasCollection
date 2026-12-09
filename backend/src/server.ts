@@ -7,16 +7,30 @@ import { error } from "./middlewares/error_handler.ts";
 import { json } from "./middlewares/json.ts";
 import { requestLogger } from "./middlewares/request_logger.ts";
 import authSession from "./modules/auth_sessions/module.ts";
+import type { AuthDeps } from "./modules/auth_sessions/service.ts";
+import { adminProductRoutes, productPublicRoutes } from "./modules/products/module.ts";
+import type { ProductDeps } from "./modules/products/service.ts";
+import catalogRoutes from "./modules/recommendations/module.ts";
 import signupSession from "./modules/signup_sessions/module.ts";
 import userSession from "./modules/users/module.ts";
 import type { Config } from "./shared/config/config.ts";
-import type { Database } from "./shared/database/client.ts";
 import { createClientError } from "./shared/errors/error.ts";
 import type { Logger } from "./shared/logger/logger.ts";
 
 const RouteNotFoundError = createClientError("NOT_FOUND", 404, "Not Found");
 
-export function createServer(config: Config, logger: Logger, db?: Pick<Database, "ping">) {
+export interface ServerDeps {
+    /** Tanpa ini, rute akun (`/sign-up`, `/login`, `/logout`, `/me`) tidak dipasang. */
+    auth?: AuthDeps;
+    /** Tanpa ini, katalog dari database (`/v1/catalog`, `/v1/media`) dan rute `/admin` tidak dipasang. */
+    products?: ProductDeps;
+}
+
+export function createServer(
+    config: Pick<Config, "N_REVERSE_PROXY">,
+    logger: Logger,
+    deps: ServerDeps = {},
+) {
     const reqLog = requestLogger(logger);
     const server = express();
 
@@ -48,9 +62,17 @@ export function createServer(config: Config, logger: Logger, db?: Pick<Database,
     server.use(json({ limit: "250kb" }));
 
     /** Register routes here */
-    server.use("/sign-up", signupSession);
-    server.use("/auth", authSession);
+    if (deps.auth) server.use("/sign-up", signupSession(deps.auth));
+    // Katalog + model rekomendasi (data tim Data Science, model dari folder ml/).
+    if (deps.products) server.use("/v1", productPublicRoutes(deps.products));
+    server.use("/v1", catalogRoutes());
+    // Panel admin: kelola produk, stok, dan foto. Perlu akun dengan role admin.
+    if (deps.auth && deps.products) {
+        server.use("/admin", adminProductRoutes(deps.products, deps.auth));
+    }
     server.use("/user", userSession);
+    // Akun: `/login`, `/logout`, `/me` (dipakai halaman Masuk/Daftar di frontend).
+    if (deps.auth) server.use("/", authSession(deps.auth));
     server.use((_req, _res, next) => next(new RouteNotFoundError()));
     server.use(error());
 

@@ -1,0 +1,97 @@
+{
+  "panduan": {
+    "rule-based (baseline)": {
+      "kombinasi_diuji": 576,
+      "rasio_hasil_kosong": 0.0,
+      "rasio_alternatif": 0.333,
+      "rata2_jumlah_hasil": 9.21,
+      "cakupan_katalog": 1.0,
+      "pelanggaran_filter": 0,
+      "presisi_kriteria@3": 0.683,
+      "rasio_seri@3": 0.906
+    },
+    "hybrid blend 0.2": {
+      "kombinasi_diuji": 576,
+      "rasio_hasil_kosong": 0.0,
+      "rasio_alternatif": 0.333,
+      "rata2_jumlah_hasil": 9.21,
+      "cakupan_katalog": 1.0,
+      "pelanggaran_filter": 0,
+      "presisi_kriteria@3": 0.683,
+      "rasio_seri@3": 0.753
+    },
+    "hybrid blend 0.4 (dipilih)": {
+      "kombinasi_diuji": 576,
+      "rasio_hasil_kosong": 0.0,
+      "rasio_alternatif": 0.333,
+      "rata2_jumlah_hasil": 9.21,
+      "cakupan_katalog": 1.0,
+      "pelanggaran_filter": 0,
+      "presisi_kriteria@3": 0.683,
+      "rasio_seri@3": 0.615
+    },
+    "hybrid blend 0.6": {
+      "kombinasi_diuji": 576,
+      "rasio_hasil_kosong": 0.0,
+      "rasio_alternatif": 0.333,
+      "rata2_jumlah_hasil": 9.21,
+      "cakupan_katalog": 1.0,
+      "pelanggaran_filter": 0,
+      "presisi_kriteria@3": 0.683,
+      "rasio_seri@3": 0.556
+    },
+    "content-only (blend 1.0)": {
+      "kombinasi_diuji": 576,
+      "rasio_hasil_kosong": 0.0,
+      "rasio_alternatif": 0.333,
+      "rata2_jumlah_hasil": 9.21,
+      "cakupan_katalog": 1.0,
+      "pelanggaran_filter": 0,
+      "presisi_kriteria@3": 0.683,
+      "rasio_seri@3": 0.502
+    }
+  },
+  "produk_serupa": {
+    "acak (baseline peluang)": {
+      "p@k_kategori": 0.342,
+      "p@k_acara": 0.706,
+      "p@k_harga": 0.342
+    },
+    "rule-based (kategori sama)": {
+      "p@3_kategori": 0.909,
+      "p@3_acara": 0.985,
+      "p@3_harga": 0.591,
+      "cakupan_katalog": 0.545,
+      "rasio_seri@3": 1.0
+    },
+    "attr-only": {
+      "p@3_kategori": 0.848,
+      "p@3_acara": 1.0,
+      "p@3_harga": 0.848,
+      "cakupan_katalog": 0.909,
+      "rasio_seri@3": 0.955
+    },
+    "text-only": {
+      "p@3_kategori": 0.773,
+      "p@3_acara": 0.879,
+      "p@3_harga": 0.682,
+      "cakupan_katalog": 0.818,
+      "rasio_seri@3": 0.227
+    },
+    "hybrid text 0.5 (dipilih)": {
+      "p@3_kategori": 0.848,
+      "p@3_acara": 0.985,
+      "p@3_harga": 0.848,
+      "cakupan_katalog": 0.955,
+      "rasio_seri@3": 0.091
+    },
+    "hybrid text 1.0": {
+      "p@3_kategori": 0.864,
+      "p@3_acara": 0.955,
+      "p@3_harga": 0.788,
+      "cakupan_katalog": 0.909,
+      "rasio_seri@3": 0.091
+    }
+  },
+  "relevansi_label_umkm": null
+}

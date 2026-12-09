@@ -4,9 +4,21 @@ export const SITE = {
   whatsappDisplay: "+62 819-9785-4765",
   whatsappNumber: "6281997854765",
   email: "info@putrimas.com",
-  address: "Jl. Cendrawasih No.3, Kelurahan Pendem, Kec. Jembrana, Kab. Jembrana, Bali 82211",
+  // Alamat dari Linktree resmi (linktr.ee/TenunPutrimas), dikonfirmasi tim Desember 2026.
+  address: "Jl. Nusa Ceningan No.55, Batuagung, Kec. Jembrana, Kab. Jembrana, Bali 82218",
   hours: "Senin – Sabtu, 08.00 – 17.00 WITA",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Pendem%2C+Jembrana%2C+Bali",
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=PutriMas+Collection%2C+Jl.+Nusa+Ceningan+No.55%2C+Batuagung%2C+Jembrana%2C+Bali",
+  // Akun resmi, dari halaman "Contact Us" katalog PDF Putri Mas dan Linktree.
+  social: [
+    { label: "Instagram", handle: "@putrimas_com", url: "https://www.instagram.com/putrimas_com/" },
+    {
+      label: "Facebook",
+      handle: "PutriMasCollection",
+      url: "https://www.facebook.com/PutriMasCollection",
+    },
+    { label: "Linktree", handle: "TenunPutrimas", url: "https://linktr.ee/TenunPutrimas" },
+  ],
 };
 /** Opens a WhatsApp chat with the studio, optionally with a pre-filled message. */
 export function waLink(message) {

@@ -1,1 +1,6 @@
+# Proxy API ke backend (khusus Netlify). Harus di atas fallback SPA.
+# Hapus tanda "#" lalu ganti <backend> dengan domain server, misalnya api.contoh.com.
+# Tanpa baris ini, /api/* dijawab index.html dan fitur akun tidak jalan.
+# /api/*  https://<backend>/:splat  200
+
 /* /index.html 200

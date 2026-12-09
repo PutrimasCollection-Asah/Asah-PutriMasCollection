@@ -1,0 +1,235 @@
+# Tenun PutriMas — Website Katalog Songket
+
+Website katalog untuk **Putri Mas Collection** (Kelompok Tenun Putri Mas), kelompok tenun songket di Jembrana, Bali.
+Calon pembeli bisa melihat katalog, memakai **Panduan Pemilihan Kain** berbasis AI, menyimpan produk ke Favorit dan
+Keranjang Konsultasi, lalu mengirim pertanyaan lewat **draf WhatsApp**. Pemilik UMKM mengelola produk, foto, dan stok
+sendiri melalui **panel admin**.
+
+Capstone Project Asah 2026 · Tim **A26-CS198**
+
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Struktur repositori](#struktur-repositori)
+- [Menjalankan secara lokal](#menjalankan-secara-lokal)
+- [Variabel lingkungan](#variabel-lingkungan)
+- [Menyiapkan akun admin](#menyiapkan-akun-admin)
+- [API](#api)
+- [Data Science & model AI](#data-science--model-ai)
+- [Pengujian](#pengujian)
+- [Deploy](#deploy)
+- [Catatan penting](#catatan-penting)
+
+## Fitur
+
+| Fitur | Halaman | Keterangan |
+|---|---|---|
+| Katalog | `/` | 22 produk asli UMKM beserta foto; filter Acara, Harga, Ciri Khas; pencarian `?q=` |
+| Panduan Pemilihan Kain | `/panduan` | Model AI content-based mengurutkan produk sesuai acara, kategori, anggaran, dan ciri khas, lengkap dengan "% cocok" dan alasannya |
+| Detail & Produk Serupa | `/produk/:slug` | Spesifikasi, galeri foto, dan produk serupa dari model AI |
+| Favorit & Keranjang Konsultasi | `/favorit`, `/keranjang` | Tersimpan di browser; menyusun draf pesan WhatsApp (sapaan jam WITA, rincian, perkiraan total). Pesan **tidak pernah terkirim otomatis** |
+| Akun | `/masuk`, `/daftar` | Email + kata sandi, sesi lewat cookie |
+| Panel admin | `/admin` | Tambah/ubah/hapus produk, unggah foto dari kamera HP, atur stok, sembunyikan produk |
+| Tentang & Mitra | `/tentang` | Profil, visi-misi, komitmen (Etika Pengrajin, Garansi Keaslian), mitra |
+| Pelatihan & Kontak | `/pelatihan`, `/kontak` | Informasi pelatihan tenun dan kontak studio |
+
+Jika server tidak terjangkau, website tetap berjalan: katalog memakai data bawaan dan Panduan memakai aturan cadangan
+dengan pesan yang jelas.
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Front-end (`frontend/`) | React 19, Vite, Tailwind CSS v4, React Router, Vitest |
+| Back-end (`backend/`) | Node.js, Express 5, TypeScript, TypeBox (validasi skema), postgres.js, Prisma (client), Biome, Vitest |
+| Database & infrastruktur | PostgreSQL 17, PgBouncer, Caddy, VictoriaLogs + Fluent Bit (Docker Compose) |
+| Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), pytest, Jupyter |
+
+## Struktur repositori
+
+```
+frontend/            Website (React + Vite)
+  src/pages/         Halaman: katalog, panduan, detail, favorit, keranjang, admin, ...
+  src/lib/           Logika: katalog, rekomendasi, keranjang/WhatsApp, admin
+  src/data/          Data situs + katalog bawaan (catalog.generated.json)
+  public/            Foto produk, logo, _headers (keamanan), _redirects
+backend/             API Express
+  src/modules/       auth_sessions, signup_sessions, products, recommendations, ...
+  sql/migrations/    Migrasi SQL website (001_auth.sql, 002_products.sql)
+  prisma/            Skema Prisma tim
+  docker/            Konfigurasi Postgres, PgBouncer, Caddy, logging
+  compose.yaml       Docker Compose
+ml/                  Data Science & model rekomendasi
+  data/raw/          Workbook UMKM + produk tambahan dari katalog PDF
+  src/recommender/   Pipeline data, model, evaluasi
+  scripts/           build_artifacts.py (ekspor model ke backend & frontend)
+  notebooks/         EDA
+package.json         Skrip gabungan (install, dev, test)
+```
+
+Dokumentasi per bagian: [frontend/README.md](frontend/README.md) dan [ml/README.md](ml/README.md).
+
+## Menjalankan secara lokal
+
+### Prasyarat
+
+- Node.js 24 atau lebih baru (CI memakai Node 26)
+- Docker Desktop (untuk PostgreSQL + PgBouncer)
+- Python 3.11+ (hanya jika ingin mengolah data atau melatih ulang model)
+
+### 1. Pasang dependensi
+
+```sh
+npm run install:all
+npm --prefix backend exec prisma generate
+```
+
+### 2. Siapkan konfigurasi
+
+```sh
+cp backend/.env.example backend/.env
+cp backend/docker/pgbouncer/userlist.txt.example backend/docker/pgbouncer/userlist.txt
+```
+
+Isi kata sandi di `backend/.env` dan `userlist.txt` (gunakan sandi yang sama untuk `svc_putrimas_app`).
+Jika backend dijalankan langsung di komputer (bukan di container), ubah alamatnya:
+
+```env
+DB_APP_URL=postgresql://svc_putrimas_app:<sandi>@127.0.0.1:6432/putrimas?sslmode=disable
+HOST=127.0.0.1
+PORT=3000
+```
+
+### 3. Jalankan database dan migrasi
+
+Dari folder `backend/`:
+
+```sh
+docker compose up -d postgres pgbouncer
+```
+
+Role dan skema `app` dibuat otomatis oleh `docker/postgres/init-db.sh` saat container pertama kali dibuat.
+Setelah itu jalankan migrasi website **sekali saja**, berurutan (contoh PowerShell):
+
+```powershell
+Get-Content sql\migrations\001_auth.sql -Raw | docker compose exec -T -e PGPASSWORD=<sandi_migrator> postgres psql -h 127.0.0.1 -U svc_putrimas_migrator -d putrimas
+Get-Content sql\migrations\002_products.sql -Raw | docker compose exec -T -e PGPASSWORD=<sandi_migrator> postgres psql -h 127.0.0.1 -U svc_putrimas_migrator -d putrimas
+```
+
+Saat server pertama kali berjalan dan tabel produk masih kosong, 22 produk katalog bawaan dimasukkan otomatis.
+
+### 4. Jalankan aplikasi
+
+Dari root repositori, di dua terminal:
+
+```sh
+npm run dev:server   # API: http://127.0.0.1:3000
+npm run dev:web      # Website: http://localhost:5173
+```
+
+Vite meneruskan permintaan `/api/*` ke server di port 3000. Website tetap bisa dibuka tanpa server;
+katalog dan Panduan memakai data dan aturan cadangan.
+
+## Variabel lingkungan
+
+Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-commit `.env`.**
+
+| Variabel | Keterangan |
+|---|---|
+| `DB_APP_URL` | Koneksi aplikasi ke database (lewat PgBouncer) |
+| `DB_MIGRATOR_URL` | Koneksi role migrator (untuk migrasi) |
+| `HOST`, `PORT` | Alamat server (lokal: `127.0.0.1`, `3000`) |
+| `NODE_ENV` | `development` atau `production` (cookie `Secure` di production) |
+| `LOG_LEVEL` | Tingkat log, mis. `info` |
+| `N_REVERSE_PROXY` | Jumlah reverse proxy di depan server (agar IP klien dan pembatas laju benar) |
+
+Front-end tidak butuh `.env` saat pengembangan.
+
+## Menyiapkan akun admin
+
+1. Daftarkan akun lewat `/daftar`.
+2. Jadikan admin (jalankan sekali di database):
+
+   ```sql
+   UPDATE app.users SET role = 'admin' WHERE lower(email) = lower('<email-admin>');
+   ```
+
+3. Masuk ulang. Menu akun akan menampilkan **Kelola Produk** (`/admin`).
+
+Stok awal produk bawaan diisi 1; koreksi lewat panel admin.
+
+## API
+
+Di website, semua alamat diawali `/api` (contoh: `/api/v1/products`).
+
+| Method | Path | Fungsi |
+|---|---|---|
+| GET | `/v1/catalog` | Katalog untuk website (dari database) |
+| GET | `/v1/products` | Daftar produk (filter kategori, acara, harga, ciri khas) |
+| GET | `/v1/products/:slug` | Detail produk |
+| GET | `/v1/products/:slug/similar` | Produk serupa dari model AI |
+| POST | `/v1/recommendations` | Panduan Pemilihan Kain |
+| GET | `/v1/media/:id` | Foto unggahan admin |
+| POST | `/sign-up` | Daftar akun |
+| POST | `/login`, `/logout` | Masuk dan keluar |
+| GET | `/me` | Akun yang sedang masuk |
+| GET, POST | `/admin/products` | Daftar dan tambah produk (admin) |
+| GET, PUT, DELETE | `/admin/products/:id` | Lihat, ubah, hapus produk (admin) |
+| PATCH | `/admin/products/:id/stock` | Ubah stok (admin) |
+| POST | `/admin/media` | Unggah foto (admin) |
+
+Semua input divalidasi skema; input salah dibalas `400`. Rute admin membalas `401` jika belum masuk dan `403` jika
+bukan admin.
+
+## Data Science & model AI
+
+Model rekomendasi **content-based hybrid**: vektor one-hot atribut produk digabung TF-IDF dari nama, deskripsi,
+bahan, teknik, dan motif, lalu dibandingkan dengan cosine similarity. Model dilatih di Python lalu diekspor ke
+backend, sehingga tidak perlu server Python terpisah. Test paritas memastikan hasil backend sama dengan Python.
+
+```sh
+cd ml
+pip install -r requirements.txt
+python -m pytest -q                    # tes pipeline & model
+python -m src.recommender.evaluate     # perbandingan konfigurasi model
+python scripts/build_artifacts.py      # bangun ulang artefak untuk backend & frontend
+```
+
+Sumber data, kamus data, hasil evaluasi, dan keterbatasan model ada di [ml/README.md](ml/README.md).
+Berkas hasil ekspor (`backend/src/modules/recommendations/catalog.ts`, `frontend/src/data/catalog.generated.json`,
+dan fixture paritas) dibuat otomatis, jadi jangan diedit manual.
+
+## Pengujian
+
+```sh
+npm test                 # front-end + back-end
+npm run test:web         # front-end saja
+npm run test:server      # back-end saja
+npm run test:ml          # Data Science & model
+npm --prefix backend run check   # cek tipe TypeScript
+npm --prefix backend run lint    # Biome
+npm --prefix frontend run lint   # ESLint
+```
+
+Tes back-end yang menyentuh database dilewati jika `TEST_DB_URL` kosong. Untuk menjalankannya, arahkan
+`TEST_DB_URL` ke database uji **terpisah** yang sudah diberi migrasi.
+
+CI GitHub Actions (`.github/workflows/ci.yaml`) menjalankan `prisma generate`, cek tipe, build, dan tes back-end.
+
+## Deploy
+
+- **Front-end**: `npm run build:web` menghasilkan `frontend/dist/`. Host statis (mis. Netlify) perlu fallback ke
+  `index.html` (`public/_redirects` sudah disiapkan) dan header keamanan dari `public/_headers`.
+- **API**: aktifkan baris proxy `/api/*` di `frontend/public/_redirects` dengan domain backend. Sebaiknya website dan
+  API berada di domain yang sama, karena cookie sesi (`SameSite=Lax`) tidak terkirim lintas situs.
+- **Back-end**: jalankan dengan `NODE_ENV=production`, atur `N_REVERSE_PROXY` sesuai jumlah proxy, pakai HTTPS.
+- Beri akun admin kata sandi panjang dan unik, dan backup database secara berkala.
+
+## Catatan penting
+
+- **Satu sistem migrasi saja.** Migrasi SQL (`backend/sql/migrations/`) dan skema Prisma (`backend/prisma/`) sama-sama
+  mendefinisikan tabel `users`. Jangan menjalankan `prisma migrate` atau `prisma db push` pada database yang sama
+  dengan migrasi SQL, karena bisa gagal atau menawarkan reset yang menghapus data.
+- Atribut **acara** dan **ciri khas** produk adalah hasil olahan tim dan masih perlu divalidasi bersama UMKM.
+- Jangan meng-commit `.env`, kata sandi, atau data pribadi pelanggan.

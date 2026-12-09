@@ -1,20 +1,45 @@
+import { createAuthDeps } from "./modules/auth_sessions/service.ts";
+import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
+import { DATA } from "./modules/recommendations/catalog.ts";
 import { createServer } from "./server.ts";
 import { createConfig } from "./shared/config/config.ts";
-import { createDatabase } from "./shared/database/client.ts";
+import { createDatabase } from "./shared/database/sql.ts";
 import { createLogger } from "./shared/logger/logger.ts";
 
 function main() {
     const conf = createConfig();
     const root = createLogger(conf.LOG_LEVEL);
-    const db = createDatabase(conf.DB_APP_URL, root);
 
-    const app = createServer(conf, root, db);
-    const server = app.listen(conf.PORT, conf.HOST, () => {
+    // Modul akun, produk, dan admin memakai postgres.js (lihat shared/database/sql.ts).
+    // Prisma (shared/database/client.ts) disiapkan tim dan belum dipakai modul mana pun.
+    const sql = createDatabase(conf.DB_APP_URL);
+    const auth = createAuthDeps(sql, { secureCookies: conf.NODE_ENV === "production" });
+    const products = createProductDeps(sql);
+
+    // Sekali saja: tabel produk yang masih kosong diisi katalog bawaan. Jika database belum
+    // siap (mis. migrasi 002 belum dijalankan), server tetap berjalan; website memakai
+    // katalog bawaan sampai database siap.
+    seedFromCatalog(products, DATA.products)
+        .then((n) => {
+            if (n) root.info({ count: n }, "products seeded from built-in catalog");
+        })
+        .catch((err: unknown) => {
+            root.warn({ err }, "product seeding skipped (database not ready?)");
+        });
+
+    const app = createServer(conf, root, { auth, products });
+    // Di Express 5 callback `listen` juga dipanggil saat gagal (mis. port terpakai) dengan
+    // error sebagai argumen; kegagalan itu ditangani `server.on("error")` di bawah.
+    const server = app.listen(conf.PORT, conf.HOST, (err?: Error) => {
+        if (err) return;
         if (process.stdout.isTTY) {
             process.stdout.write(
-                `  \x1b[93mServer running on \x1b[97m[http://${conf.HOST}:${conf.PORT}]`
-                    + `\x1b[0m.\n  \x1b[93mPress \x1b[97m<Ctrl+C>`
-                    + `\x1b[0m\x1b[93m to stop the server\x1b[0m\n\n`,
+                `  [93mServer running on [97m[http://${conf.HOST}:${conf.PORT}]`
+                    + `[0m.
+  [93mPress [97m<Ctrl+C>`
+                    + `[0m[93m to stop the server[0m
+
+`,
             );
         }
         root.info({ host: conf.HOST, port: conf.PORT }, "server started");

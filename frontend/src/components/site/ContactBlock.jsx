@@ -38,16 +38,16 @@ export function ContactBlock() {
       <div className="relative min-h-64 overflow-hidden rounded-xl">
         <img
           src={IMG.map}
-          alt="Peta lokasi Studio Tenun PutriMas di Pendem, Jembrana"
+          alt="Peta lokasi Studio Tenun PutriMas di Batuagung, Jembrana"
           className="absolute inset-0 size-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
         <span className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-float">
           <Icon name="location_on" filled className="text-[16px]" />
-          Tenun PutriMas Pendem
+          Tenun PutriMas Batuagung
         </span>
         <span className="absolute bottom-4 left-4 rounded-md bg-card/95 px-3 py-1 text-xs font-medium text-foreground">
-          Pendem, Jembrana, Bali
+          Batuagung, Jembrana, Bali
         </span>
         <a
           href={SITE.mapsUrl}

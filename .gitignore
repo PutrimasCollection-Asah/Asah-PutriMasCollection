@@ -6,3 +6,4 @@ prof/
 .DS_STORE/
 temp/
 .env
+docs/

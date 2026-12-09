@@ -6,7 +6,9 @@
             "!**/node_modules",
             "!**/package-lock.json",
             "!**/dist",
-            "!**/src/shared/database/generated"
+            "!**/src/shared/database/generated",
+            "!src/modules/recommendations/catalog.ts",
+            "!test/fixtures"
         ]
     },
     "formatter": {

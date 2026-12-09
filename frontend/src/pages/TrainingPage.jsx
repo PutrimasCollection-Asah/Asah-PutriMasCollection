@@ -44,16 +44,16 @@ const TRAINING = [
   {
     icon: "location_on",
     title: "3. Lokasi Workshop",
-    body: "Studio & Atelier Tenun PutriMas, Pendem, Kab. Jembrana, Bali.",
+    body: "Studio & Atelier Tenun PutriMas, Batuagung, Kab. Jembrana, Bali.",
   },
 ];
 export default function TrainingPage() {
   return (
     <div className="container-page space-y-12 py-5 md:py-8">
       <Seo
-        title="Tentang Kami & Pelatihan Tenun — Tenun PutriMas"
-        description="Atelier tenun songket di Pendem, Jembrana: pemberdayaan penenun wanita, konsep Back to Nature, dan program pelatihan tenun ATBM."
-        ogDescription="Belajar menenun songket Jembrana langsung di atelier Tenun PutriMas, Pendem, Bali."
+        title="Pelatihan Tenun — Tenun PutriMas"
+        description="Atelier tenun songket di Batuagung, Jembrana: pemberdayaan penenun wanita, konsep Back to Nature, dan program pelatihan tenun ATBM."
+        ogDescription="Belajar menenun songket Jembrana langsung di atelier Tenun PutriMas, Batuagung, Bali."
         image={IMG.weaversAtelier}
       />
       <section>
@@ -61,7 +61,7 @@ export default function TrainingPage() {
           <Link to="/" className="hover:text-foreground">
             Home
           </Link>{" "}
-          / <span className="font-medium text-foreground">Tentang Kami & Pelatihan Tenun</span>
+          / <span className="font-medium text-foreground">Pelatihan Tenun</span>
         </nav>
         <div className="mt-3 grid gap-4 md:grid-cols-[1.6fr_1fr] md:items-end">
           <div>
@@ -125,7 +125,7 @@ export default function TrainingPage() {
           <div className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-lg bg-card/95 px-3 py-2.5 backdrop-blur">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                Studio Atelier Pendem
+                Studio Atelier Batuagung
               </p>
               <p className="text-xs text-foreground">Pemberdayaan Penenun Lokal Jembrana</p>
             </div>

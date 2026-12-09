@@ -1,25 +1,18 @@
-import type { Request, Response } from "express";
-import type { ValidatedHandler as Handler } from "../../middlewares/validation.ts";
+import type { ValidatedHandler } from "../../middlewares/validation.ts";
+import { setSessionCookie } from "../auth_sessions/cookie.ts";
+import type { AuthDeps } from "../auth_sessions/service.ts";
 import type * as schema from "./schema.ts";
+import { signUp as signUpService } from "./service.ts";
 
-export const createSignupSession: Handler<schema.CreateSignupSession> = (req, res) => {
-    const { body } = res.locals.input;
-    res.status(200).json({
-        email: body.email,
-    });
-};
+export function createSignUpHandler(deps: AuthDeps) {
+    /** POST /sign-up: buat akun, buat sesi, kirim cookie. */
+    const signUp: ValidatedHandler<schema.SignUp> = async (_req, res) => {
+        const { body } = res.locals.input;
+        const { user, token } = await signUpService(deps, body);
+        setSessionCookie(res, deps, token);
+        res.setHeader("Cache-Control", "no-store");
+        res.status(201).json(user);
+    };
 
-export const verifyOTP: Handler<schema.VerifySignupSession> = (req, res) => {
-    const { body } = res.locals.input;
-    res.status(200).json({
-        email: body.code,
-    });
-    return;
-};
-
-export const resendOTP = (req: Request, res: Response) => {
-    res.status(204).end();
-    return;
-};
-
-export const cancelSignupSession = (req: Request, res: Response) => {};
+    return signUp;
+}

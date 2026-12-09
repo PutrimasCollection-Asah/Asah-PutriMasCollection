@@ -5,7 +5,8 @@
         "check": "npx tsc -p tsconfig.json",
         "build": "npx tsc -p tsconfig.build.json",
         "test": "npx vitest run",
-        "lint": "biome check ."
+        "lint": "biome check .",
+        "dev": "node --env-file-if-exists=.env --watch src/main.ts"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.9",
@@ -30,6 +31,7 @@
         "pg": "^8.23.1",
         "pino": "^10.4.0",
         "pino-http": "^11.0.0",
+        "postgres": "^4.1.1",
         "rate-limiter-flexible": "^11.4.1",
         "typebox": "^1.4.7"
     }

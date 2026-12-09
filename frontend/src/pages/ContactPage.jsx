@@ -33,7 +33,7 @@ export default function ContactPage() {
     <div className="container-page space-y-8 py-5 md:py-8">
       <Seo
         title="Kontak & Lokasi Studio — Tenun PutriMas"
-        description="Hubungi Studio Tenun PutriMas di Pendem, Jembrana, Bali via WhatsApp, email, atau kunjungi atelier kami."
+        description="Hubungi Studio Tenun PutriMas di Batuagung, Jembrana, Bali via WhatsApp, email, atau kunjungi atelier kami."
         ogDescription="Konsultasi motif & pemesanan songket langsung dengan kurator via WhatsApp."
       />
       <section>

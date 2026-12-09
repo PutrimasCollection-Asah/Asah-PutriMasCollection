@@ -1,4 +1,8 @@
 import RootLayout from "@/layouts/RootLayout";
+import AdminProductFormPage from "@/pages/admin/AdminProductFormPage";
+import AdminProductsPage from "@/pages/admin/AdminProductsPage";
+import AboutPage from "@/pages/AboutPage";
+import CartPage from "@/pages/CartPage";
 import CatalogPage from "@/pages/CatalogPage";
 import ContactPage from "@/pages/ContactPage";
 import DaftarPage from "@/pages/DaftarPage";
@@ -8,6 +12,7 @@ import MasukPage from "@/pages/MasukPage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import ProductPage from "@/pages/ProductPage";
 import TrainingPage from "@/pages/TrainingPage";
+import WishlistPage from "@/pages/WishlistPage";
 
 export const routes = [
   {
@@ -18,10 +23,16 @@ export const routes = [
       { index: true, element: <CatalogPage /> },
       { path: "panduan", element: <GuidePage /> },
       { path: "pelatihan", element: <TrainingPage /> },
+      { path: "tentang", element: <AboutPage /> },
+      { path: "favorit", element: <WishlistPage /> },
+      { path: "keranjang", element: <CartPage /> },
       { path: "kontak", element: <ContactPage /> },
       { path: "daftar", element: <DaftarPage /> },
       { path: "masuk", element: <MasukPage /> },
       { path: "produk/:slug", element: <ProductPage /> },
+      { path: "admin", element: <AdminProductsPage /> },
+      { path: "admin/produk/baru", element: <AdminProductFormPage /> },
+      { path: "admin/produk/:id", element: <AdminProductFormPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

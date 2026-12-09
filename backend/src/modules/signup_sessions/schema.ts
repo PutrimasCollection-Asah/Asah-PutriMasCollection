@@ -1,16 +1,11 @@
 import t from "typebox";
 
-export const createSignupSession = {
+export const signUp = {
     body: t.Object({
-        email: t.String({ format: "email" }),
+        name: t.String({ minLength: 2, maxLength: 60 }),
+        email: t.String({ format: "email", maxLength: 254 }),
+        password: t.String({ minLength: 8, maxLength: 128 }),
     }),
 };
 
-export const verifySignupSession = {
-    body: t.Object({
-        code: t.String({ pattern: "^\\d{8}$" }),
-    }),
-};
-
-export type CreateSignupSession = typeof createSignupSession;
-export type VerifySignupSession = typeof verifySignupSession;
+export type SignUp = typeof signUp;

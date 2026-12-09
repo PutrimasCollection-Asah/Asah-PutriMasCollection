@@ -11,6 +11,6 @@
         "erasableSyntaxOnly": true,
         "verbatimModuleSyntax": true
     },
-    "include": ["src", "scripts", "tests", "*.ts"],
+    "include": ["src", "scripts", "tests", "test", "*.ts"],
     "exclude": ["node_modules", "dist"]
 }

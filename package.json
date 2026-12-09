@@ -2,10 +2,13 @@
     "name": "putrimas-collection",
     "private": true,
     "scripts": {
-        "install:all": "npm --prefix frontend ci",
+        "install:all": "npm --prefix frontend ci && npm --prefix backend ci",
         "dev:web": "npm --prefix frontend run dev",
+        "dev:server": "npm --prefix backend run dev",
         "build:web": "npm --prefix frontend run build",
-        "test": "npm --prefix frontend test",
+        "test": "npm --prefix frontend test && npm --prefix backend test",
+        "test:web": "npm --prefix frontend test",
+        "test:server": "npm --prefix backend test",
         "test:ml": "cd ml && python -m pytest -q"
     }
 }

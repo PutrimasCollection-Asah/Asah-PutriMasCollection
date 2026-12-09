@@ -1,18 +1,19 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { AuthShell, Field, buttonClass, inputClass } from "@/components/site/AuthShell";
 import { Seo } from "@/components/site/Seo";
-import { ApiError, api, errorMessage } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 
-/**
- * TODO: backend belum punya endpoint masuk (modules/auth_sessions masih kosong).
- * Samakan path dan nama field body di bawah dengan route yang nanti dibuat di sana.
- */
-const LOGIN_PATH = "/login";
-
+/** Masuk dengan email dan kata sandi: `POST /login`. Backend mengirim cookie sesi. */
 export default function MasukPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Kembali ke halaman asal (mis. /admin) setelah masuk. Hanya path di situs ini.
+  const next = params.get("next");
+  const tujuan = next && /^\/(?!\/)[\w\-/]*$/.test(next) ? next : "/";
+  const { refresh } = useAuth();
   const [email, setEmail] = useState("");
   const [sandi, setSandi] = useState("");
   const [pesan, setPesan] = useState("");
@@ -23,17 +24,14 @@ export default function MasukPage() {
     setMengirim(true);
     setPesan("");
     try {
-      await api(LOGIN_PATH, {
+      await api("/login", {
         method: "POST",
         json: { email: email.trim(), password: sandi },
       });
-      navigate("/");
+      await refresh();
+      navigate(tujuan);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
-        setPesan("Fitur masuk belum tersedia di server.");
-      } else {
-        setPesan(errorMessage(err, "Email atau kata sandi salah."));
-      }
+      setPesan(errorMessage(err, "Email atau kata sandi salah."));
     } finally {
       setMengirim(false);
     }

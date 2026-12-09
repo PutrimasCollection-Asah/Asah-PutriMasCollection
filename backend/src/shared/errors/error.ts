@@ -80,3 +80,17 @@ export function createClientError<const C extends string>(
         }
     };
 }
+
+/** Error klien umum yang dipakai modul akun, produk, dan rekomendasi. */
+export const BadRequest = createClientError("BAD_REQUEST", 400, "Bad Request");
+export const Unauthorized = createClientError("UNAUTHORIZED", 401, "Unauthorized");
+export const Forbidden = createClientError("FORBIDDEN", 403, "Forbidden");
+export const NotFound = createClientError("NOT_FOUND", 404, "Not Found");
+export const Conflict = createClientError("CONFLICT", 409, "Conflict");
+export const Gone = createClientError("GONE", 410, "Gone");
+export const UnsupportedMediaType = createClientError(
+    "UNSUPPORTED_MEDIA_TYPE",
+    415,
+    "Unsupported Media Type",
+);
+export const Unprocessable = createClientError("UNPROCESSABLE", 422, "Unprocessable");

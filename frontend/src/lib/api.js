@@ -1,4 +1,5 @@
-const BASE = import.meta.env.VITE_API_URL ?? "/api";
+export const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
+const BASE = API_BASE;
 
 /**
  * Error dari backend. Bentuk respons error backend:

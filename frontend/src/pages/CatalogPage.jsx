@@ -7,16 +7,15 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { IMG } from "@/data/images";
 import {
   CATEGORY_LABEL,
-  COLOR_LABEL,
-  MATERIAL_LABEL,
-  MOTIF_LABEL,
   OCCASION_LABEL,
-  PRODUCTS,
+  PRICE_RANGE_LABEL,
   SORT_LABEL,
+  TRAIT_LABEL,
   filterProducts,
 } from "@/data/products";
 import { SITE, waLink } from "@/data/site";
-const CATEGORIES = ["semua", "lembaran", "pakaian", "anak-muda"];
+import { useCatalog } from "@/lib/catalog-context";
+const CATEGORIES = ["semua", ...Object.keys(CATEGORY_LABEL)];
 function PillSelect({ label, value, options, onChange }) {
   return (
     <label
@@ -45,50 +44,48 @@ function PillSelect({ label, value, options, onChange }) {
 }
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { products: PRODUCTS } = useCatalog();
   const rawQuery = searchParams.get("q");
   const q = rawQuery && rawQuery.trim() ? rawQuery : undefined;
   const [category, setCategory] = useState("semua");
   const [occasion, setOccasion] = useState();
-  const [color, setColor] = useState();
-  const [motif, setMotif] = useState();
-  const [material, setMaterial] = useState();
-  const [sort, setSort] = useState("populer");
+  const [priceRange, setPriceRange] = useState();
+  const [trait, setTrait] = useState();
+  const [sort, setSort] = useState("katalog");
   const [mobileQuery, setMobileQuery] = useState(q ?? "");
   useEffect(() => setMobileQuery(q ?? ""), [q]);
   const counts = useMemo(() => {
     const c = { semua: PRODUCTS.length };
     for (const p of PRODUCTS) c[p.category] = (c[p.category] ?? 0) + 1;
     return c;
-  }, []);
+  }, [PRODUCTS]);
   const results = useMemo(
     () =>
       filterProducts(PRODUCTS, {
         ...(q ? { query: q } : {}),
         ...(category !== "semua" ? { category } : {}),
         ...(occasion ? { occasion } : {}),
-        ...(color ? { color } : {}),
-        ...(motif ? { motif } : {}),
-        ...(material ? { material } : {}),
+        ...(priceRange ? { priceRange } : {}),
+        ...(trait ? { trait } : {}),
         sort,
       }),
-    [q, category, occasion, color, motif, material, sort],
+    [PRODUCTS, q, category, occasion, priceRange, trait, sort],
   );
-  const hasFilters = Boolean(q || occasion || color || motif || material || category !== "semua");
+  const hasFilters = Boolean(q || occasion || priceRange || trait || category !== "semua");
   function resetAll() {
     setCategory("semua");
     setOccasion(undefined);
-    setColor(undefined);
-    setMotif(undefined);
-    setMaterial(undefined);
+    setPriceRange(undefined);
+    setTrait(undefined);
     setSearchParams({});
   }
   return (
     <div className="container-page space-y-5 py-4 md:py-6">
       <Seo
         title="PutriMas Collection"
-        description="Koleksi tenun songket tangan asli Jembrana: kain lembaran, selendang & edisi anak muda dengan pewarna alami. Pesan via WhatsApp."
+        description="Koleksi Putri Mas Collection: kain songket Jembrana, busana, syal, dan aksesori tenun. Pesan via WhatsApp."
         ogDescription="Tenun songket tangan asli Jembrana untuk adat, wisuda & gaya modern. Pesan langsung via WhatsApp."
-        image={IMG.heroHanging}
+        image={IMG.heroSongket}
       />
       {/* Desktop promo banner */}
       <section className="bg-warm-gradient relative hidden overflow-hidden rounded-2xl border border-border p-5 md:flex md:items-center md:gap-8">
@@ -120,8 +117,8 @@ export default function CatalogPage() {
         </div>
         <div className="relative h-32 w-64 shrink-0 overflow-hidden rounded-xl shadow-card">
           <img
-            src={IMG.heroHanging}
-            alt="Kain songket Jembrana terbentang di atelier"
+            src={IMG.heroSongket}
+            alt="Detail Songket Negara Djodog Renes, pewarna alam, karya Kelompok Tenun Putri Mas"
             className="size-full object-cover"
           />
           <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[11px] font-medium text-primary-foreground">
@@ -134,8 +131,8 @@ export default function CatalogPage() {
       {/* Mobile hero */}
       <section className="relative overflow-hidden rounded-2xl md:hidden">
         <img
-          src={IMG.heroHanging}
-          alt="Kain songket Jembrana di atelier"
+          src={IMG.heroSongket}
+          alt="Detail Songket Negara Djodog Renes karya Kelompok Tenun Putri Mas"
           className="absolute inset-0 size-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/50 to-ink/10" />
@@ -184,7 +181,7 @@ export default function CatalogPage() {
         <input
           value={mobileQuery}
           onChange={(e) => setMobileQuery(e.target.value)}
-          placeholder="Cari motif songket, warna, atau benang..."
+          placeholder="Cari nama, motif, bahan, atau teknik..."
           aria-label="Cari songket"
           className="h-12 w-full rounded-xl bg-muted pl-11 pr-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/40"
         />
@@ -208,7 +205,7 @@ export default function CatalogPage() {
           </div>
           <div className="hidden items-center gap-3 text-xs text-muted-foreground md:flex">
             <span>
-              Menampilkan {results.length} dari {PRODUCTS.length} kain
+              Menampilkan {results.length} dari {PRODUCTS.length} produk
             </span>
             <label className="flex items-center gap-2">
               Urutkan:
@@ -236,14 +233,13 @@ export default function CatalogPage() {
             options={OCCASION_LABEL}
             onChange={setOccasion}
           />
-          <PillSelect label="Warna" value={color} options={COLOR_LABEL} onChange={setColor} />
-          <PillSelect label="Motif" value={motif} options={MOTIF_LABEL} onChange={setMotif} />
           <PillSelect
-            label="Bahan"
-            value={material}
-            options={MATERIAL_LABEL}
-            onChange={setMaterial}
+            label="Harga"
+            value={priceRange}
+            options={PRICE_RANGE_LABEL}
+            onChange={setPriceRange}
           />
+          <PillSelect label="Ciri Khas" value={trait} options={TRAIT_LABEL} onChange={setTrait} />
           {hasFilters ? (
             <button
               type="button"
@@ -318,7 +314,7 @@ export default function CatalogPage() {
           {
             icon: "handshake",
             title: "Tenun Tangan Asli Jembrana",
-            body: "Ditenun menggunakan alat tenun bukan mesin (ATBM) tradisional oleh para perempuan perajin di Pendem & Jembrana. Membantu ekonomi mandiri ibu-ibu pengrajin desa.",
+            body: "Ditenun menggunakan alat tenun bukan mesin (ATBM) tradisional oleh para perempuan perajin di Batuagung, Jembrana. Membantu ekonomi mandiri ibu-ibu pengrajin desa.",
           },
           {
             icon: "eco",

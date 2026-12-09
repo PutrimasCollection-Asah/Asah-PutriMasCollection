@@ -1,15 +1,9 @@
-import json
-from pathlib import Path
+"""Tidak dipakai lagi: data produk kini dibaca dari xlsx lewat ``dataset.py``.
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PATH = ROOT / "data" / "raw" / "products.json"
+``data/raw/products.json`` (data contoh frontend lama) tidak lagi menjadi sumber.
+Modul ini dipertahankan hanya agar impor lama tidak rusak; aman dihapus.
+"""
 
+from .dataset import ROOT, load_products
 
-def load_catalog(path: Path | str = DEFAULT_PATH) -> dict:
-    """Baca katalog hasil ekspor (lihat scripts/export_products.mjs).
-
-    Mengembalikan dict dengan kunci ``products`` (list produk) dan ``labels``
-    (label tampilan untuk setiap atribut).
-    """
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+__all__ = ["ROOT", "load_products"]

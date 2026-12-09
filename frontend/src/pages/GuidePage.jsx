@@ -5,27 +5,21 @@ import { Chip } from "@/components/site/Chip";
 import { Icon } from "@/components/site/Icon";
 import { Seo } from "@/components/site/Seo";
 import { orderMessage, PriceOrCurator, ProductImage } from "@/components/site/ProductCard";
+import { AddToCartButton, WishlistButton } from "@/components/site/ShopButtons";
 import {
   CATEGORY_LABEL,
-  COLOR_LABEL,
-  MOTIF_LABEL,
+  NOT_RECORDED,
   OCCASION_LABEL,
-  PRODUCTS,
+  PRICE_RANGE_LABEL,
+  TRAIT_LABEL,
   recommend,
 } from "@/data/products";
 import { waLink } from "@/data/site";
+import { useCatalog } from "@/lib/catalog-context";
 import { fetchRecommendations } from "@/lib/recommendations";
-const COLOR_DOT = {
-  terakota: "bg-primary-soft",
-  maroon: "bg-destructive",
-  pastel: "bg-surface-highest",
-  gelap: "bg-ink",
-};
 const DEFAULT_PREFS = {
   occasion: "pernikahan",
-  category: "lembaran",
-  color: "terakota",
-  motif: "geometris",
+  category: "songket",
 };
 function GuideGroup({ title, required, children }) {
   return (
@@ -38,27 +32,36 @@ function GuideGroup({ title, required, children }) {
   );
 }
 export default function GuidePage() {
+  const catalog = useCatalog();
+  const PRODUCTS = catalog.products;
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [applied, setApplied] = useState(DEFAULT_PREFS);
   const [warning, setWarning] = useState(false);
   const resultsRef = useRef(null);
   const panelRef = useRef(null);
-  const preview = useMemo(() => recommend(PRODUCTS, prefs), [prefs]);
-  // Pratinjau jumlah memakai logika lokal (instan); hasil akhir diambil dari API.
-  const [results, setResults] = useState(() => (applied ? recommend(PRODUCTS, applied) : []));
+  const preview = useMemo(() => recommend(PRODUCTS, prefs), [PRODUCTS, prefs]);
+  // Pratinjau jumlah memakai aturan lokal (instan); hasil akhir diurutkan model AI di server.
+  const [results, setResults] = useState([]);
+  const [source, setSource] = useState("model");
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!applied) {
       setResults([]);
       return;
     }
     let cancelled = false;
-    fetchRecommendations(applied).then((recs) => {
-      if (!cancelled) setResults(recs);
+    setLoading(true);
+    fetchRecommendations(applied, { catalog }).then((res) => {
+      if (cancelled) return;
+      setResults(res.items);
+      setSource(res.source);
+      setLoading(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [applied]);
+  }, [applied, catalog]);
+  const alternative = results.length > 0 && results[0].alternative;
   function toggle(key, value) {
     setWarning(false);
     setPrefs((p) => {
@@ -90,8 +93,8 @@ export default function GuidePage() {
     <div className="container-page space-y-8 py-4 md:py-6">
       <Seo
         title="Panduan Pemilihan Kain Songket — Tenun PutriMas"
-        description="Pilih acara, warna dan motif untuk menemukan kain songket Jembrana yang paling sesuai untukmu."
-        ogDescription="Temukan songket Jembrana yang cocok untuk pernikahan, wisuda, kantor atau gaya kasual."
+        description="Pilih acara, kategori, anggaran, dan ciri khas kain untuk menemukan produk Putri Mas Collection yang paling sesuai untukmu."
+        ogDescription="Temukan songket dan busana Jembrana yang cocok untuk pernikahan, wisuda, kantor atau gaya kasual."
       />
       <div className="hidden md:block">
         <Breadcrumbs
@@ -139,32 +142,27 @@ export default function GuidePage() {
             ))}
           </GuideGroup>
           <GuideGroup title="2. Kategori Produk">
-            {["lembaran", "pakaian", "semua"].map((k) => (
+            {[...Object.keys(CATEGORY_LABEL), "semua"].map((k) => (
               <Chip key={k} selected={prefs.category === k} onClick={() => toggle("category", k)}>
-                {k === "semua"
-                  ? "Semua Kategori"
-                  : k === "lembaran"
-                    ? "Kain Lembaran Songket"
-                    : CATEGORY_LABEL[k]}
+                {k === "semua" ? "Semua Kategori" : CATEGORY_LABEL[k]}
               </Chip>
             ))}
           </GuideGroup>
-          <GuideGroup title="3. Nuansa Warna">
-            {Object.keys(COLOR_LABEL).map((k) => (
+          <GuideGroup title="3. Rentang Anggaran">
+            {Object.keys(PRICE_RANGE_LABEL).map((k) => (
               <Chip
                 key={k}
-                selected={prefs.color === k}
-                dot={COLOR_DOT[k]}
-                onClick={() => toggle("color", k)}
+                selected={prefs.priceRange === k}
+                onClick={() => toggle("priceRange", k)}
               >
-                {COLOR_LABEL[k]}
+                {PRICE_RANGE_LABEL[k]}
               </Chip>
             ))}
           </GuideGroup>
-          <GuideGroup title="4. Karakter Motif">
-            {Object.keys(MOTIF_LABEL).map((k) => (
-              <Chip key={k} selected={prefs.motif === k} onClick={() => toggle("motif", k)}>
-                {MOTIF_LABEL[k]}
+          <GuideGroup title="4. Ciri Khas Kain">
+            {Object.keys(TRAIT_LABEL).map((k) => (
+              <Chip key={k} selected={prefs.trait === k} onClick={() => toggle("trait", k)}>
+                {TRAIT_LABEL[k]}
               </Chip>
             ))}
           </GuideGroup>
@@ -193,7 +191,12 @@ export default function GuidePage() {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary-glow md:h-10 md:rounded-md"
           >
             <Icon name="explore" className="text-[18px]" />
-            Lihat Rekomendasi Produk {prefs.occasion ? `(${preview.length} Ditemukan)` : ""}
+            Lihat Rekomendasi Produk{" "}
+            {prefs.occasion
+              ? preview.length && !preview[0].alternative
+                ? `(${preview.length} Ditemukan)`
+                : "(Alternatif Terdekat)"
+              : ""}
           </button>
           <button
             type="button"
@@ -214,11 +217,20 @@ export default function GuidePage() {
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
               <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold md:text-2xl">
-                Rekomendasi Produk Untukmu
+                {alternative ? "Alternatif Terdekat Untukmu" : "Rekomendasi Produk Untukmu"}
                 <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
-                  {results.length} Kain Paling Sesuai
+                  {loading ? "Memproses…" : `${results.length} Produk Paling Sesuai`}
                 </span>
               </h2>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Icon
+                  name={source === "model" ? "auto_awesome" : "rule"}
+                  className="text-[16px] text-primary"
+                />
+                {source === "model"
+                  ? "Diurutkan model AI content-based dari data katalog Putri Mas."
+                  : "Server rekomendasi tidak terjangkau; memakai aturan cadangan di perangkatmu."}
+              </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span>Kriteria Aktif:</span>
                 {applied.occasion ? (
@@ -227,8 +239,12 @@ export default function GuidePage() {
                 {applied.category && applied.category !== "semua" ? (
                   <Crit label="Kategori" value={CATEGORY_LABEL[applied.category]} />
                 ) : null}
-                {applied.color ? <Crit label="Warna" value={COLOR_LABEL[applied.color]} /> : null}
-                {applied.motif ? <Crit label="Motif" value={MOTIF_LABEL[applied.motif]} /> : null}
+                {applied.priceRange ? (
+                  <Crit label="Anggaran" value={PRICE_RANGE_LABEL[applied.priceRange]} />
+                ) : null}
+                {applied.trait ? (
+                  <Crit label="Ciri Khas" value={TRAIT_LABEL[applied.trait]} />
+                ) : null}
               </div>
             </div>
             <button
@@ -239,6 +255,20 @@ export default function GuidePage() {
               <Icon name="tune" className="text-[18px] text-primary" /> Ubah Kriteria Preferensi
             </button>
           </div>
+
+          {alternative ? (
+            <div
+              role="status"
+              className="flex items-start gap-3 rounded-xl bg-warning px-4 py-3 text-warning-foreground"
+            >
+              <Icon name="info" className="text-[22px]" />
+              <p className="text-sm">
+                Belum ada produk {CATEGORY_LABEL[applied.category]} untuk{" "}
+                {OCCASION_LABEL[applied.occasion]}. Berikut produk kategori lain yang paling
+                mendekati preferensimu.
+              </p>
+            </div>
+          ) : null}
 
           {results.length ? (
             <>
@@ -259,7 +289,7 @@ export default function GuidePage() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {results.map(({ product: p, score }) => (
+                {results.map(({ product: p, score, reasons, unmet }) => (
                   <article key={p.slug} className="surface-card flex flex-col p-3">
                     <div className="relative overflow-hidden rounded-lg">
                       <ProductImage product={p} className="aspect-[4/3] w-full" />
@@ -267,6 +297,7 @@ export default function GuidePage() {
                         <Icon name="star" className="text-[14px]" /> {score}% Cocok dengan
                         Preferensimu
                       </span>
+                      <WishlistButton product={p} className="absolute right-3 top-3" />
                     </div>
                     <p className="eyebrow mt-3">{p.motifTag}</p>
                     <div className="mt-1 flex items-start justify-between gap-3">
@@ -274,17 +305,25 @@ export default function GuidePage() {
                     </div>
                     <PriceOrCurator product={p} className="mt-1 text-base" />
                     <dl className="mt-3 space-y-1.5 rounded-lg bg-muted px-3 py-2.5 text-xs">
-                      <Spec k="Motif" v={p.motifName} />
-                      <Spec k="Bahan Benang" v={p.yarn} />
-                      <Spec k="Karakteristik" v={p.characteristic} />
-                      <Spec k="Dimensi" v={p.dimension} strong />
+                      <Spec k="Motif" v={p.motif ?? NOT_RECORDED} />
+                      <Spec k="Bahan" v={p.material ?? NOT_RECORDED} />
+                      <Spec k="Teknik" v={p.technique ?? NOT_RECORDED} />
+                      <Spec k="Ukuran" v={p.size ?? NOT_RECORDED} strong />
                     </dl>
                     <div className="mt-3 flex gap-2 rounded-lg bg-surface-low px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
                       <Icon name="verified" className="text-[18px] text-primary" />
-                      <p>
-                        <span className="font-semibold text-primary">Alasan Cocok:</span>{" "}
-                        {p.matchReason}
-                      </p>
+                      <div>
+                        <p>
+                          <span className="font-semibold text-primary">Alasan Cocok:</span>{" "}
+                          {reasons.join(" • ")}.
+                        </p>
+                        {unmet.length ? (
+                          <p className="mt-1">
+                            <span className="font-semibold text-foreground">Catatan:</span>{" "}
+                            {unmet.join(" • ")}.
+                          </p>
+                        ) : null}
+                      </div>
                     </div>
                     <div className="mt-auto space-y-1.5 pt-4">
                       <a
@@ -295,17 +334,28 @@ export default function GuidePage() {
                       >
                         <Icon name="chat" className="text-[18px]" /> Konsultasi & Pesan WA
                       </a>
-                      <Link
-                        to={`/produk/${p.slug}`}
-                        className="flex h-7 items-center justify-center gap-1.5 rounded-md bg-secondary text-sm text-foreground hover:bg-surface-highest"
-                      >
-                        <Icon name="visibility" className="text-[16px]" /> Lihat Detail Kain
-                      </Link>
+                      <div className="flex gap-1.5">
+                        <Link
+                          to={`/produk/${p.slug}`}
+                          className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md bg-secondary text-sm text-foreground hover:bg-surface-highest"
+                        >
+                          <Icon name="visibility" className="text-[16px]" /> Lihat Detail Kain
+                        </Link>
+                        <AddToCartButton product={p} variant="icon" />
+                      </div>
                     </div>
                   </article>
                 ))}
               </div>
             </>
+          ) : loading ? (
+            <div
+              role="status"
+              className="flex items-center justify-center gap-2 rounded-2xl bg-surface-low px-6 py-12 text-sm text-muted-foreground"
+            >
+              <Icon name="auto_awesome" className="animate-pulse text-[22px] text-primary" />
+              Model AI sedang mencocokkan preferensimu…
+            </div>
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-surface-low px-6 py-12 text-center">
               <span className="grid size-20 place-items-center rounded-2xl bg-card text-primary shadow-card">
@@ -315,8 +365,8 @@ export default function GuidePage() {
                 Belum Ada Kain yang Persis Sesuai Kombinasi Ini
               </h3>
               <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                Coba ubah kombinasi warna atau motif, atau konsultasikan langsung kebutuhan kain
-                Anda dengan tim kami.
+                Coba ubah kombinasi kategori, anggaran, atau ciri khas, atau konsultasikan langsung
+                kebutuhan kain Anda dengan tim kami.
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button

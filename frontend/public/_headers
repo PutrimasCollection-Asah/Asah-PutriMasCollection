@@ -1,0 +1,14 @@
+# Header keamanan untuk website statis (Netlify membaca file ini saat deploy).
+# - CSP: skrip hanya dari domain sendiri (menahan XSS dari skrip luar), API lewat /api (proxy
+#   _redirects, jadi tetap domain sendiri), font dari Google Fonts, foto lama dari googleusercontent.
+#   Jika VITE_API_URL diarahkan ke domain lain, tambahkan domain itu ke connect-src dan img-src.
+# - frame-ancestors/X-Frame-Options: website tidak bisa dimuat di dalam iframe situs lain (clickjacking).
+# - HSTS: browser selalu memakai HTTPS setelah kunjungan pertama.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://lh3.googleusercontent.com; connect-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

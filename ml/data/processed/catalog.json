@@ -1,0 +1,663 @@
+{
+  "source": "database_putrimas_preview.xlsx + produk_tambahan_katalog_pdf.csv",
+  "generatedOn": "2026-12-09",
+  "labels": {
+    "category": {
+      "songket": "Kain Songket",
+      "busana": "Busana",
+      "aksesori": "Aksesori",
+      "syal": "Syal"
+    },
+    "occasion": {
+      "pernikahan": "Pernikahan & Adat",
+      "wisuda": "Wisuda",
+      "formal": "Acara Formal / Kantor",
+      "kasual": "Gaya Kasual Modern"
+    },
+    "priceRange": {
+      "hemat": "Di bawah Rp500 rb",
+      "menengah": "Rp500 rb – Rp1 jt",
+      "premium": "Di atas Rp1 jt"
+    },
+    "trait": {
+      "tenun-songket": "Tenun Songket Asli",
+      "kombinasi-songket": "Kreasi Kombinasi Songket",
+      "pewarna-alam": "Pewarna Alam",
+      "sutra": "Benang Sutra",
+      "bordir": "Bordir Jembrana"
+    }
+  },
+  "quality": {
+    "jumlah_produk": 16,
+    "kolom_kosong": {
+      "bahan": 5,
+      "ukuran": 10,
+      "teknik_pembuatan": 1,
+      "motif": 4
+    },
+    "sheet_kosong": [
+      "gambar_produk",
+      "hasil_rekomendasi"
+    ],
+    "produk_tanpa_jenis_di_nilai_atribut": [
+      1
+    ],
+    "produk_dengan_jenis_ganda": [
+      3
+    ],
+    "rentang_harga_rp": [
+      75000,
+      7000000
+    ]
+  },
+  "products": [
+    {
+      "id": 1,
+      "slug": "dompet-lurik-songket",
+      "code": "PM-001",
+      "name": "Dompet Lurik Songket",
+      "category": "aksesori",
+      "categoryName": "Aksesori",
+      "description": "Dompet hasil kolaborasi Tenun Lurik Yogyakarta dengan Songket Jembrana.",
+      "price": 200000,
+      "material": "Tenun lurik dan songket",
+      "size": null,
+      "technique": null,
+      "motif": null,
+      "priceRange": "hemat",
+      "traits": [
+        "kombinasi-songket"
+      ],
+      "occasions": [
+        "kasual"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "masker-songket",
+      "code": "PM-002",
+      "name": "Masker Songket",
+      "category": "aksesori",
+      "categoryName": "Aksesori",
+      "description": "Masker tiga lapis yang dikombinasikan dengan Songket Jembrana.",
+      "price": 75000,
+      "material": "Kain dan songket Jembrana",
+      "size": null,
+      "technique": "Handmade",
+      "motif": "Songket Jembrana",
+      "priceRange": "hemat",
+      "traits": [
+        "kombinasi-songket"
+      ],
+      "occasions": [
+        "kasual"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "syal-alam-putrimas",
+      "code": "PM-003",
+      "name": "Syal Alam Putrimas",
+      "category": "syal",
+      "categoryName": "Syal",
+      "description": "Syal dibuat dengan teknik ikat (jumputan) dan pewarna alam daun indigo.",
+      "price": 200000,
+      "material": null,
+      "size": "70 cm x 2 m",
+      "technique": "Ikat/jumputan; pewarna alam",
+      "motif": null,
+      "priceRange": "hemat",
+      "traits": [
+        "pewarna-alam"
+      ],
+      "occasions": [
+        "kasual"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "songket-bulan-bintang-lasem",
+      "code": "PM-004",
+      "name": "Songket Bulan Bintang Lasem",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket khas Jembrana dengan motif tumpal dan taburan bulan bintang; diproses dengan teknik lasem.",
+      "price": 700000,
+      "material": null,
+      "size": null,
+      "technique": "Tenun cag-cag; lasem",
+      "motif": "Bulan bintang",
+      "priceRange": "menengah",
+      "traits": [
+        "tenun-songket"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "blouse-bordir-jembrana",
+      "code": "PM-005",
+      "name": "Blouse Bordir Jembrana",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Blouse bordir khas Jembrana berbahan katun untuk pemakaian sehari-hari.",
+      "price": 350000,
+      "material": "Katun",
+      "size": null,
+      "technique": "Bordir dan kerawangan handmade",
+      "motif": "Bordir Jembrana",
+      "priceRange": "hemat",
+      "traits": [
+        "bordir"
+      ],
+      "occasions": [
+        "kasual",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "blazer-bordir-jembrana",
+      "code": "PM-006",
+      "name": "Blazer Bordir Jembrana",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Blazer bordir khas Jembrana berbahan katun dan sepaket dengan masker bordir tiga lapis.",
+      "price": 450000,
+      "material": "Katun",
+      "size": null,
+      "technique": "Bordir handmade",
+      "motif": "Bordir Jembrana",
+      "priceRange": "hemat",
+      "traits": [
+        "bordir"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "blazer-kombinasi-songket",
+      "code": "PM-007",
+      "name": "Blazer Kombinasi Songket",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Blazer busana etnik dengan kombinasi Songket Jembrana motif taburan bulan bintang dan kain katun.",
+      "price": 450000,
+      "material": "Songket Jembrana dan katun",
+      "size": null,
+      "technique": "Kombinasi kain",
+      "motif": "Taburan bulan bintang",
+      "priceRange": "hemat",
+      "traits": [
+        "kombinasi-songket"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 8,
+      "slug": "blazer-songket-jembrana",
+      "code": "PM-008",
+      "name": "Blazer Songket Jembrana",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Blazer busana etnik menggunakan Songket Jembrana motif taburan bulan bintang.",
+      "price": 800000,
+      "material": "Benang metris atau katun",
+      "size": null,
+      "technique": "Tenun songket dan jahit busana",
+      "motif": "Taburan bulan bintang",
+      "priceRange": "menengah",
+      "traits": [
+        "tenun-songket"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 9,
+      "slug": "kemeja-songket-jembrana-varian-475000",
+      "code": "PM-009",
+      "name": "Kemeja Songket Jembrana - Varian 475000",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Kemeja berbahan katun yang dikombinasikan dengan Songket Jembrana.",
+      "price": 475000,
+      "material": "Katun dan songket Jembrana",
+      "size": null,
+      "technique": "Perancangan busana dan bordir",
+      "motif": null,
+      "priceRange": "hemat",
+      "traits": [
+        "kombinasi-songket",
+        "bordir"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 10,
+      "slug": "kemeja-songket-jembrana-varian-525000",
+      "code": "PM-010",
+      "name": "Kemeja Songket Jembrana - Varian 525000",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Kemeja berbahan katun yang dikombinasikan dengan Songket Jembrana.",
+      "price": 525000,
+      "material": "Katun dan songket Jembrana",
+      "size": null,
+      "technique": "Perancangan busana dan bordir",
+      "motif": null,
+      "priceRange": "menengah",
+      "traits": [
+        "kombinasi-songket",
+        "bordir"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 11,
+      "slug": "songket-negara-bun-bunan-putrimas",
+      "code": "PM-011",
+      "name": "Songket Negara Bun Bunan Putrimas",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan dengan kombinasi pewarna alam dan benang sutra; dilengkapi selendang.",
+      "price": 6000000,
+      "material": "Benang alam dan sutra",
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Bun-bunan",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam",
+        "sutra"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 12,
+      "slug": "songket-negara-bintang-kurung",
+      "code": "PM-012",
+      "name": "Songket Negara Bintang Kurung",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan, dilengkapi selendang dengan motif cecak lanang, cecak wadon, dan kurung-kurungan.",
+      "price": 6000000,
+      "material": "Benang alam",
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Bintang kurung",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 13,
+      "slug": "songket-negara-ani-artha",
+      "code": "PM-013",
+      "name": "Songket Negara Ani Artha",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket dengan motif rangkaian bunga dan pagar tanaman; sudah dilengkapi selendang.",
+      "price": 6000000,
+      "material": null,
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket",
+      "motif": "Ani Artha",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 14,
+      "slug": "songket-negara-suarthi-sudana",
+      "code": "PM-014",
+      "name": "Songket Negara Suarthi Sudana",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan dengan inspirasi motif bunga pakis dan keindahan alam Jembrana; dilengkapi selendang.",
+      "price": 6000000,
+      "material": null,
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Bunga pakis",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 15,
+      "slug": "songket-negara-widisriadi-putrimas",
+      "code": "PM-015",
+      "name": "Songket Negara Widisriadi Putrimas",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan berbahan pakan sutra dengan motif bunga dan pewarna alam; dilengkapi selendang.",
+      "price": 7000000,
+      "material": "Pakan sutra",
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket",
+      "motif": "Motif bunga",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam",
+        "sutra"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 16,
+      "slug": "songket-jembrana-taman-putri-sungenge",
+      "code": "PM-016",
+      "name": "Songket Jembrana Taman Putri Sungenge",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Jembrana dengan motif bunga cempaka dan sungenge serta penggunaan pewarna alam.",
+      "price": 4000000,
+      "material": null,
+      "size": null,
+      "technique": "Tenun cag-cag; nyongket",
+      "motif": "Taman Putri Sungenge",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 17,
+      "slug": "dompet-kulit-songket",
+      "code": "PM-017",
+      "name": "Dompet Kulit Songket",
+      "category": "aksesori",
+      "categoryName": "Aksesori",
+      "description": "Dompet dari kulit asli yang dikombinasikan dengan songket asli Jembrana.",
+      "price": 250000,
+      "material": "Kulit asli dan songket Jembrana",
+      "size": "20 cm x 12 cm",
+      "technique": "Handmade",
+      "motif": "Songket Jembrana",
+      "priceRange": "hemat",
+      "traits": [
+        "kombinasi-songket"
+      ],
+      "occasions": [
+        "kasual"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 18,
+      "slug": "songket-bulan-bintang-pinggiran",
+      "code": "PM-018",
+      "name": "Songket Bulan Bintang Pinggiran",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket khas Jembrana dengan tumpal dan taburan bulan bintang serta pinggiran di bagian bawah, dibuat dengan alat tenun tradisional cag-cag. Dikombinasikan dengan benang emas untuk kesan mewah.",
+      "price": 800000,
+      "material": "Benang emas",
+      "size": null,
+      "technique": "Tenun cag-cag",
+      "motif": "Bulan bintang pinggiran",
+      "priceRange": "menengah",
+      "traits": [
+        "tenun-songket"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 19,
+      "slug": "long-coat-songket",
+      "code": "PM-019",
+      "name": "Long Coat Songket",
+      "category": "busana",
+      "categoryName": "Busana",
+      "description": "Long coat yang dibuat dari kain songket taburan khas Jembrana.",
+      "price": 1000000,
+      "material": "Songket taburan Jembrana",
+      "size": null,
+      "technique": "Jahit busana",
+      "motif": "Taburan bulan bintang",
+      "priceRange": "premium",
+      "traits": [
+        "kombinasi-songket"
+      ],
+      "occasions": [
+        "formal",
+        "wisuda"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 20,
+      "slug": "songket-negara-kausa-karana",
+      "code": "PM-020",
+      "name": "Songket Negara Kausa Karana",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan dari alat tenun cag-cag yang dikembangkan lebih lebar, sehingga kain lebih rapat dan ringan. Berbahan pakan sutra dengan motif dari pewarna alam, terinspirasi bulir padi dan bunga cengkih yang banyak tumbuh di Jembrana. Memakai guwun (jumlah motif) lebih banyak dari biasanya. Motif terdaftar HKI. Dilengkapi selendang.",
+      "price": 6000000,
+      "material": "Pakan sutra dan pewarna alam",
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Bulir padi dan bunga cengkih",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam",
+        "sutra"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 21,
+      "slug": "songket-negara-djodog-renes",
+      "code": "PM-021",
+      "name": "Songket Negara Djodog Renes",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan berbahan pakan sutra dengan motif dari pewarna alam penuh. Djodog melambangkan sendi dasar kekuatan hidup dan keteguhan hati yang tersusun rapi dan indah (renes). Memakai guwun lebih banyak sehingga prosesnya lebih rumit dan lama. Motif terdaftar HKI. Dilengkapi selendang.",
+      "price": 6000000,
+      "material": "Pakan sutra dan pewarna alam",
+      "size": "Kain 2 x 1 m; selendang 2 m x 40 cm",
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Djodog Renes",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam",
+        "sutra"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    },
+    {
+      "id": 22,
+      "slug": "songket-negara-kahyangan-wulanperry",
+      "code": "PM-022",
+      "name": "Songket Negara Kahyangan Wulanperry",
+      "category": "songket",
+      "categoryName": "Songket",
+      "description": "Songket Negara tanpa sambungan berbahan pakan sutra dengan motif dari pewarna alam penuh. Motifnya menggambarkan harmoni ciptaan-Nya: ayam dan patra rerambatan yang hidup berdampingan dan saling menjaga keseimbangan alam. Memakai guwun lebih banyak dari biasanya. Motif terdaftar HKI.",
+      "price": 7000000,
+      "material": "Pakan sutra dan pewarna alam",
+      "size": null,
+      "technique": "Tenun songket; pewarna alam",
+      "motif": "Ayam dan patra rerambatan",
+      "priceRange": "premium",
+      "traits": [
+        "tenun-songket",
+        "pewarna-alam",
+        "sutra"
+      ],
+      "occasions": [
+        "pernikahan",
+        "formal"
+      ],
+      "derived": [
+        "occasions",
+        "priceRange",
+        "traits"
+      ]
+    }
+  ]
+}

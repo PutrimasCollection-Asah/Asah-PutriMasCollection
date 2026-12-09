@@ -1,6 +1,10 @@
-// Hotlinked photos from the original Tenun PutriMas screen designs.
+// Foto ilustrasi dari desain layar awal (hotlink), kecuali logo yang sudah file lokal.
+// Foto produk asli ada di productImages.js.
 export const IMG = {
-  logo: "https://lh3.googleusercontent.com/aida-public/AB6AXuCiwqcTCda5XEfPZQJhfK8aBgd0J3XXoTAOduc9d-v0SjnMD8KZdGUgR5rMZNDkjlmPKeP5kqJlbyqW0rcNn1a-6IOlOrvGggqHCUkwBdSKfkbGzhm-AvjUxfyOrqQ2ZPhJyqO8mG1Xi-ewds0iXBni61BkNjF2cfwmcQHxCGIuU_cwIFsofSkD8189icQ7Yu3SNVukCMV82kbCFfIZqJmVzya-obYgBEJ-rMf3Rb8B",
+  // Logo resmi Kelompok Tenun Putri Mas (dipotong bulat, latar transparan).
+  logo: "/images/brand/logo-putrimas.png",
+  // Potongan foto Songket Negara Djodog Renes dari katalog PDF Putri Mas.
+  heroSongket: "/images/brand/hero-songket.jpg",
   heroHanging:
     "https://lh3.googleusercontent.com/aida-public/AB6AXuCej8PGTlsUydaro9xTo_sBMM8LfTlmJqfQzLwnjE7VrHYmumWMcN3Ch1_PPdwdaBJqvkW9kgIp2boChuuU7C9PorDGGHjPYCfnQaFMKlcqZPjUxrctMsJwLh37Tk_dfG_5FnxRGdj3HbCbLyMay3nGPxytCBZLolXYKPKA-B_f65Z0sw_Mn6Xwk6mmBbF1-1X4EAV-PfI9TTxlcz78NJ7psfrS4jyzNDq2Jik5_flu",
   foldedTerracotta:

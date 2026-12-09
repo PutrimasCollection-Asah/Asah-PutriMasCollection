@@ -3,6 +3,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routes } from "@/routes";
+import { json, stubApi } from "./stubApi";
 
 const type = (el, value) => fireEvent.change(el, { target: { value } });
 const click = (el) => fireEvent.click(el);
@@ -13,8 +14,16 @@ function renderAt(path) {
   return router;
 }
 
-function jsonResponse(body, status = 200) {
-  return Promise.resolve(new Response(body === null ? null : JSON.stringify(body), { status }));
+/** Mengisi form daftar; hanya field yang diberikan yang diganti dari nilai valid bawaan. */
+async function isiDaftar({
+  nama = "Putri Mas",
+  email = "putri@contoh.com",
+  sandi = "rahasia123",
+} = {}) {
+  type(await screen.findByLabelText("Nama"), nama);
+  type(screen.getByLabelText("Email"), email);
+  type(screen.getByLabelText("Kata sandi"), sandi);
+  click(screen.getByRole("button", { name: "Daftar" }));
 }
 
 afterEach(() => {
@@ -23,156 +32,144 @@ afterEach(() => {
 
 describe("DaftarPage", () => {
   it("is reachable at /daftar", async () => {
+    stubApi();
     renderAt("/daftar");
     expect(await screen.findByRole("heading", { name: "Daftar" })).toBeInTheDocument();
   });
 
-  it("rejects an invalid email without calling the backend", async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+  it.each([
+    ["a name of one character", { nama: "P" }, "Nama harus"],
+    ["an invalid email", { email: "bukan-email" }, "email yang valid"],
+    ["a password shorter than 8 characters", { sandi: "pendek" }, "minimal 8 karakter"],
+  ])("rejects %s without calling the backend", async (_label, values, message) => {
+    const api = stubApi();
     renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "bukan-email");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
+    await isiDaftar(values);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("alamat email yang valid");
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(api.calls("POST /api/sign-up")).toHaveLength(0);
   });
 
-  it("sends the email, then verifies the 8 digit code and goes to /masuk", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockImplementationOnce(() => jsonResponse({ email: "tes@contoh.com" }))
-      .mockImplementationOnce(() => jsonResponse({ ok: true }));
-    vi.stubGlobal("fetch", fetchMock);
+  it("creates the account, signs in and goes home", async () => {
+    let masuk = false;
+    const api = stubApi({
+      "POST /api/sign-up": () => {
+        masuk = true;
+        return json({ id: "1", name: "Putri Mas", role: "pelanggan" }, 201);
+      },
+      "GET /api/me": () =>
+        masuk ? json({ name: "Putri Mas", role: "pelanggan", avatarUrl: null }) : json(null, 401),
+    });
     const router = renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "tes@contoh.com");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
+    await isiDaftar({ nama: "  Putri Mas  ", email: " putri@contoh.com " });
 
-    const [url1, init1] = fetchMock.mock.calls[0];
-    expect(url1).toBe("/api/sign-up");
-    expect(init1.method).toBe("POST");
-    expect(JSON.parse(init1.body)).toEqual({ email: "tes@contoh.com" });
-
-    const kode = await screen.findByLabelText("Kode verifikasi");
-    await type(kode, "12a34567b8");
-    expect(kode).toHaveValue("12345678");
-    await click(screen.getByRole("button", { name: "Verifikasi" }));
-
-    const [url2, init2] = fetchMock.mock.calls[1];
-    expect(url2).toBe("/api/sign-up/verify");
-    expect(JSON.parse(init2.body)).toEqual({ code: "12345678" });
-    await waitFor(() => expect(router.state.location.pathname).toBe("/masuk"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    expect(api.calls("POST /api/sign-up")[0].body).toEqual({
+      name: "Putri Mas",
+      email: "putri@contoh.com",
+      password: "rahasia123",
+    });
+    expect((await screen.findAllByRole("button", { name: "Akun Putri Mas" })).length).toBe(2);
   });
 
-  it("requires exactly 8 digits before verifying", async () => {
-    const fetchMock = vi.fn().mockImplementationOnce(() => jsonResponse({ email: "a@b.co" }));
-    vi.stubGlobal("fetch", fetchMock);
-    renderAt("/daftar");
+  it("tells the user when the email is already registered", async () => {
+    stubApi({
+      "POST /api/sign-up": () =>
+        json(
+          { status: 409, code: "CONFLICT", errors: [{ message: "Email sudah terdaftar." }] },
+          409,
+        ),
+    });
+    const router = renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
-    await type(await screen.findByLabelText("Kode verifikasi"), "123");
-    await click(screen.getByRole("button", { name: "Verifikasi" }));
+    await isiDaftar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("8 digit");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole("alert")).toHaveTextContent("sudah terdaftar");
+    expect(router.state.location.pathname).toBe("/daftar");
   });
 
-  it("handles an empty 204 response when resending the code", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockImplementationOnce(() => jsonResponse({ email: "a@b.co" }))
-      .mockImplementationOnce(() => Promise.resolve(new Response(null, { status: 204 })));
-    vi.stubGlobal("fetch", fetchMock);
+  it("shows the backend validation failure as a generic message", async () => {
+    stubApi({
+      "POST /api/sign-up": () =>
+        json({ status: 400, code: "VALIDATION_FAILED", errors: [{ message: "invalid" }] }, 400),
+    });
     renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
-    await click(await screen.findByRole("button", { name: "Kirim ulang kode" }));
+    await isiDaftar();
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    expect(fetchMock.mock.calls[1][0]).toBe("/api/sign-up/resend");
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Pendaftaran gagal");
   });
 
   it("shows a friendly message when the server cannot be reached", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    stubApi({ "POST /api/sign-up": () => Promise.reject(new TypeError("Failed to fetch")) });
     renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
+    await isiDaftar();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Tidak dapat menghubungi server");
   });
 
-  it("shows the backend validation failure as a generic message", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() =>
-        jsonResponse(
-          { status: 400, code: "VALIDATION_FAILED", errors: [{ message: "invalid" }] },
-          400,
-        ),
-      ),
-    );
+  it("explains rate limiting when there are too many attempts", async () => {
+    stubApi({ "POST /api/sign-up": () => json({ status: 429, errors: [] }, 429) });
     renderAt("/daftar");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await click(screen.getByRole("button", { name: "Kirim kode" }));
+    await isiDaftar();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Pendaftaran gagal");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Terlalu banyak percobaan");
   });
 });
 
 describe("MasukPage", () => {
   it("is reachable at /masuk", async () => {
+    stubApi();
     renderAt("/masuk");
     expect(await screen.findByRole("heading", { name: "Masuk" })).toBeInTheDocument();
   });
 
-  it("says that login is not available yet when the backend has no such route", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => jsonResponse(null, 404)),
-    );
-    renderAt("/masuk");
-
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await type(screen.getByLabelText("Kata sandi"), "rahasia123");
-    await click(screen.getByRole("button", { name: "Masuk" }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("belum tersedia");
-  });
-
-  it("goes to the home page after a successful login", async () => {
-    const fetchMock = vi.fn(() => jsonResponse({ ok: true }));
-    vi.stubGlobal("fetch", fetchMock);
+  it("refreshes the signed-in user and goes home after a successful login", async () => {
+    let masuk = false;
+    const api = stubApi({
+      "POST /api/login": () => {
+        masuk = true;
+        return json({ name: "Reamura", role: "admin" });
+      },
+      "GET /api/me": () => (masuk ? json({ name: "Reamura", role: "admin" }) : json(null, 401)),
+    });
     const router = renderAt("/masuk");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await type(screen.getByLabelText("Kata sandi"), "rahasia123");
-    await click(screen.getByRole("button", { name: "Masuk" }));
+    type(await screen.findByLabelText("Email"), " a@b.co ");
+    type(screen.getByLabelText("Kata sandi"), "rahasia123");
+    click(screen.getByRole("button", { name: "Masuk" }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+    expect(api.calls("POST /api/login")[0].body).toEqual({
       email: "a@b.co",
       password: "rahasia123",
     });
+    expect((await screen.findAllByRole("button", { name: "Akun Reamura" })).length).toBe(2);
   });
 
   it("shows a wrong-credentials message on 401", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => jsonResponse({ status: 401, errors: [] }, 401)),
-    );
+    stubApi({ "POST /api/login": () => json({ status: 401, errors: [] }, 401) });
     renderAt("/masuk");
 
-    await type(await screen.findByLabelText("Email"), "a@b.co");
-    await type(screen.getByLabelText("Kata sandi"), "salah");
-    await click(screen.getByRole("button", { name: "Masuk" }));
+    type(await screen.findByLabelText("Email"), "a@b.co");
+    type(screen.getByLabelText("Kata sandi"), "salah");
+    click(screen.getByRole("button", { name: "Masuk" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Email atau kata sandi salah");
+  });
+
+  it("explains rate limiting when there are too many attempts", async () => {
+    stubApi({ "POST /api/login": () => json({ status: 429, errors: [] }, 429) });
+    renderAt("/masuk");
+
+    type(await screen.findByLabelText("Email"), "a@b.co");
+    type(screen.getByLabelText("Kata sandi"), "salah");
+    click(screen.getByRole("button", { name: "Masuk" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Terlalu banyak percobaan");
   });
 });
