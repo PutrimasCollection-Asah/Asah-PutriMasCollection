@@ -141,6 +141,21 @@ export function formToPayload(form) {
   };
 }
 
+/** Isian yang dikirim ke AI: hanya fakta produk, tanpa harga, stok, atau foto. */
+export function aiInput(form) {
+  const p = formToPayload(form);
+  return {
+    name: p.name,
+    category: p.category,
+    material: p.material,
+    size: p.size,
+    technique: p.technique,
+    motif: p.motif,
+    occasions: p.occasions,
+    traits: p.traits,
+  };
+}
+
 /** Pindahkan elemen `from` ke posisi `to` (untuk mengatur urutan foto). */
 export function move(list, from, to) {
   if (to < 0 || to >= list.length || from === to) return list;

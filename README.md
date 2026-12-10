@@ -19,6 +19,7 @@ Capstone Project Asah 2026 · Tim **A26-CS198**
 - [Data Science & model AI](#data-science--model-ai)
 - [Pengujian](#pengujian)
 - [Deploy](#deploy)
+- [Panduan penggunaan](PANDUAN-PENGGUNAAN.md)
 - [Catatan penting](#catatan-penting)
 
 ## Fitur
@@ -31,6 +32,7 @@ Capstone Project Asah 2026 · Tim **A26-CS198**
 | Favorit & Keranjang Konsultasi | `/favorit`, `/keranjang` | Tersimpan di browser; menyusun draf pesan WhatsApp (sapaan jam WITA, rincian, perkiraan total). Pesan **tidak pernah terkirim otomatis** |
 | Akun | `/masuk`, `/daftar` | Email + kata sandi, sesi lewat cookie |
 | Panel admin | `/admin` | Tambah/ubah/hapus produk, unggah foto dari kamera HP, atur stok, sembunyikan produk |
+| Tulis dengan AI | `/admin/produk/baru`, `/admin/produk/:id` | AI generatif (Google Gemini, lewat back-end) menulis draf deskripsi produk dari atribut yang diisi admin; setiap permintaan tercatat di tabel `app.ai_generations` |
 | Tentang & Mitra | `/tentang` | Profil, visi-misi, komitmen (Etika Pengrajin, Garansi Keaslian), mitra |
 | Pelatihan & Kontak | `/pelatihan`, `/kontak` | Informasi pelatihan tenun dan kontak studio |
 
@@ -41,10 +43,12 @@ dengan pesan yang jelas.
 
 | Bagian | Teknologi |
 |---|---|
-| Front-end (`frontend/`) | React 19, Vite, Tailwind CSS v4, React Router, Vitest |
+| Front-end (`frontend/`) | React 19, Vite, Tailwind CSS v4, React Router, Axios, Vitest |
 | Back-end (`backend/`) | Node.js, Express 5, TypeScript, TypeBox (validasi skema), postgres.js, Prisma (client), Biome, Vitest |
 | Database & infrastruktur | PostgreSQL 17, PgBouncer, Caddy, VictoriaLogs + Fluent Bit (Docker Compose) |
-| Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), pytest, Jupyter |
+| Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), FastAPI + Uvicorn (serving model, Swagger), pytest, Jupyter |
+| AI generatif | Google Gemini API (REST), dipanggil hanya dari back-end; kunci API tidak pernah sampai ke browser |
+| Deploy (gratis) | Netlify (front-end), Render (Express + FastAPI), Neon (PostgreSQL) — lihat [DEPLOY.md](DEPLOY.md) |
 
 ## Struktur repositori
 
@@ -110,12 +114,15 @@ docker compose up -d postgres pgbouncer
 ```
 
 Role dan skema `app` dibuat otomatis oleh `docker/postgres/init-db.sh` saat container pertama kali dibuat.
-Setelah itu jalankan migrasi website **sekali saja**, berurutan (contoh PowerShell):
+Setelah itu jalankan migrasi website (dari folder `backend/`, memakai `DB_MIGRATOR_URL` di `.env`):
 
-```powershell
-Get-Content sql\migrations\001_auth.sql -Raw | docker compose exec -T -e PGPASSWORD=<sandi_migrator> postgres psql -h 127.0.0.1 -U svc_putrimas_migrator -d putrimas
-Get-Content sql\migrations\002_products.sql -Raw | docker compose exec -T -e PGPASSWORD=<sandi_migrator> postgres psql -h 127.0.0.1 -U svc_putrimas_migrator -d putrimas
+```sh
+npm run migrate
 ```
+
+Skrip ini menjalankan `sql/migrations/001_auth.sql`, `002_products.sql`, dan `003_ai_generations.sql` berurutan,
+mencatatnya di `app.schema_migrations`, dan aman dijalankan ulang. Database lama yang sudah dimigrasi manual lewat
+`psql` dikenali (tabelnya sudah ada) sehingga tidak dijalankan dua kali.
 
 Saat server pertama kali berjalan dan tabel produk masih kosong, 22 produk katalog bawaan dimasukkan otomatis.
 
@@ -131,6 +138,13 @@ npm run dev:web      # Website: http://localhost:5173
 Vite meneruskan permintaan `/api/*` ke server di port 3000. Website tetap bisa dibuka tanpa server;
 katalog dan Panduan memakai data dan aturan cadangan.
 
+Opsional, layanan model FastAPI (terminal ketiga, dari folder `ml/`), lalu isi `ML_API_URL=http://127.0.0.1:8000`
+di `backend/.env` dan jalankan ulang server:
+
+```sh
+uvicorn src.serving.app:app --port 8000   # Swagger: http://127.0.0.1:8000/docs
+```
+
 ## Variabel lingkungan
 
 Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-commit `.env`.**
@@ -143,6 +157,9 @@ Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-
 | `NODE_ENV` | `development` atau `production` (cookie `Secure` di production) |
 | `LOG_LEVEL` | Tingkat log, mis. `info` |
 | `N_REVERSE_PROXY` | Jumlah reverse proxy di depan server (agar IP klien dan pembatas laju benar) |
+| `GEMINI_API_KEY` | Opsional. Kunci Google AI Studio untuk "Tulis dengan AI"; kosong = tombol menampilkan pesan bahwa fitur belum aktif |
+| `GEMINI_MODEL` | Opsional. Model Gemini (bawaan `gemini-flash-latest`) |
+| `ML_API_URL` | Opsional. URL layanan FastAPI; kosong = model dihitung langsung di Express |
 
 Front-end tidak butuh `.env` saat pengembangan.
 
@@ -178,15 +195,32 @@ Di website, semua alamat diawali `/api` (contoh: `/api/v1/products`).
 | GET, PUT, DELETE | `/admin/products/:id` | Lihat, ubah, hapus produk (admin) |
 | PATCH | `/admin/products/:id/stock` | Ubah stok (admin) |
 | POST | `/admin/media` | Unggah foto (admin) |
+| POST | `/admin/ai/product-description` | Draf deskripsi produk dari AI generatif (admin, dibatasi 20 permintaan/10 menit) |
+| GET | `/admin/ai/history` | Riwayat permintaan AI (admin) |
 
 Semua input divalidasi skema; input salah dibalas `400`. Rute admin membalas `401` jika belum masuk dan `403` jika
-bukan admin.
+bukan admin. Format error: `{ "status", "code", "errors": [{ "message" }] }`.
+
+Layanan model FastAPI (`ml/src/serving/app.py`) punya dokumentasi interaktif **Swagger UI** di `/docs`:
+
+| Method | Path | Fungsi |
+|---|---|---|
+| GET | `/health` | Status layanan dan versi model |
+| POST | `/v1/recommendations` | Peringkat produk untuk preferensi pembeli |
+| GET | `/v1/products/{slug}/similar` | Produk serupa |
+
+Jika `ML_API_URL` diisi, Express meminta peringkat ke FastAPI (batas tunggu 4 detik). Jika FastAPI mati, lambat, atau
+mengirim produk yang tidak dikenal, Express memakai salinan model yang sama secara lokal. Kolom `engine`
+(`fastapi`/`express`) di respons menunjukkan mana yang menjawab.
 
 ## Data Science & model AI
 
 Model rekomendasi **content-based hybrid**: vektor one-hot atribut produk digabung TF-IDF dari nama, deskripsi,
 bahan, teknik, dan motif, lalu dibandingkan dengan cosine similarity. Model dilatih di Python lalu diekspor ke
-backend, sehingga tidak perlu server Python terpisah. Test paritas memastikan hasil backend sama dengan Python.
+backend dan disajikan juga oleh **FastAPI** (`ml/src/serving`). Test paritas memastikan hasil backend sama dengan Python.
+
+Analisis data di `ml/notebooks/01_eda_kelayakan.ipynb` menjawab empat pertanyaan bisnis: celah acara × kategori,
+pilihan per anggaran untuk tiap acara, kelengkapan informasi produk, dan model rekomendasi yang paling tepat.
 
 ```sh
 cd ml
@@ -194,6 +228,7 @@ pip install -r requirements.txt
 python -m pytest -q                    # tes pipeline & model
 python -m src.recommender.evaluate     # perbandingan konfigurasi model
 python scripts/build_artifacts.py      # bangun ulang artefak untuk backend & frontend
+uvicorn src.serving.app:app --port 8000   # REST API model + Swagger di /docs
 ```
 
 Sumber data, kamus data, hasil evaluasi, dan keterbatasan model ada di [ml/README.md](ml/README.md).
@@ -219,11 +254,13 @@ CI GitHub Actions (`.github/workflows/ci.yaml`) menjalankan `prisma generate`, c
 
 ## Deploy
 
-- **Front-end**: `npm run build:web` menghasilkan `frontend/dist/`. Host statis (mis. Netlify) perlu fallback ke
-  `index.html` (`public/_redirects` sudah disiapkan) dan header keamanan dari `public/_headers`.
-- **API**: aktifkan baris proxy `/api/*` di `frontend/public/_redirects` dengan domain backend. Sebaiknya website dan
-  API berada di domain yang sama, karena cookie sesi (`SameSite=Lax`) tidak terkirim lintas situs.
-- **Back-end**: jalankan dengan `NODE_ENV=production`, atur `N_REVERSE_PROXY` sesuai jumlah proxy, pakai HTTPS.
+Langkah lengkap ada di **[DEPLOY.md](DEPLOY.md)**: Neon (database), Render (`render.yaml`: Express + FastAPI), dan
+Netlify (`netlify.toml`). Ringkasnya:
+
+- **Database**: buat proyek Neon, lalu `npm --prefix backend run migrate` dengan connection string Neon.
+- **Back-end & model**: Render Blueprint membaca `render.yaml`; isi `DB_APP_URL`, `GEMINI_API_KEY`, `ML_API_URL`.
+- **Front-end**: Netlify membaca `netlify.toml`. `frontend/public/_redirects` meneruskan `/api/*` ke back-end di
+  Render sehingga website dan API berada di domain yang sama (cookie sesi `SameSite=Lax` tetap terkirim).
 - Beri akun admin kata sandi panjang dan unik, dan backup database secara berkala.
 
 ## Catatan penting

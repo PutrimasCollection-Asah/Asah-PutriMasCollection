@@ -1,0 +1,82 @@
+# Panduan Penggunaan — Website Tenun PutriMas
+
+Panduan ini untuk dua pengguna: **calon pembeli** dan **pemilik UMKM (admin)**. Website bisa dibuka di laptop
+maupun ponsel. Cara menjalankan atau men-deploy website ada di [README.md](README.md) dan [DEPLOY.md](DEPLOY.md).
+
+## A. Calon pembeli
+
+### 1. Melihat katalog
+
+1. Buka halaman utama (`/`). Semua kain dan produk Putri Mas Collection tampil beserta foto dan harganya.
+2. Saring dengan tombol **Acara**, **Harga**, dan **Ciri Khas**, atau ketik nama produk di kolom pencarian.
+3. Klik produk untuk melihat detailnya: galeri foto, bahan, ukuran, teknik, motif, dan **Produk Serupa** yang
+   dipilih model AI.
+
+Jika ada informasi yang kosong (mis. ukuran), halaman menampilkan **Tanyakan via WhatsApp**.
+
+### 2. Memakai Panduan Pemilihan Kain (rekomendasi AI)
+
+1. Buka menu **Panduan** (`/panduan`).
+2. Pilih **acara** (wajib): Pernikahan & Adat, Wisuda, Formal, atau Kasual.
+3. Jika mau, pilih juga **kategori**, **anggaran**, dan **ciri khas** kain.
+4. Website menampilkan produk yang diurutkan model AI, lengkap dengan **% cocok** dan alasan kecocokannya.
+   Jika tidak ada produk yang persis cocok, website menampilkan **alternatif terdekat** dan menandainya.
+
+### 3. Favorit dan Keranjang Konsultasi
+
+1. Tekan ikon hati untuk menyimpan produk ke **Favorit** (`/favorit`).
+2. Tekan **Tambah ke Keranjang** untuk mengumpulkan produk yang ingin ditanyakan (`/keranjang`). Jumlah tiap
+   produk bisa diubah, dan perkiraan total ditampilkan.
+3. Tekan **Buka Draf di WhatsApp**. WhatsApp terbuka dengan pesan yang sudah tersusun (salam, daftar produk,
+   perkiraan total). Periksa atau ubah isinya, lalu **tekan kirim sendiri** di WhatsApp. Website tidak pernah
+   mengirim pesan secara otomatis.
+
+Favorit dan keranjang tersimpan di browser yang dipakai, tanpa perlu akun.
+
+### 4. Akun
+
+Daftar di **Daftar** (`/daftar`) dengan nama, email, dan kata sandi, lalu masuk di **Masuk** (`/masuk`).
+
+## B. Pemilik UMKM (admin)
+
+Akun admin dibuat sekali oleh tim (lihat README bagian "Menyiapkan akun admin"). Setelah masuk, buka menu akun
+lalu **Kelola Produk** (`/admin`).
+
+### 1. Daftar produk
+
+- **Stok**: ubah angka stok langsung di daftar. Stok 0 membuat produk tampil sebagai **Stok habis**.
+- **Sembunyikan / Tampilkan**: menyembunyikan produk dari katalog tanpa menghapusnya.
+- **Hapus**: menghapus produk selamanya (ada konfirmasi). Jika hanya ingin sementara, pilih Sembunyikan.
+
+### 2. Menambah atau mengubah produk
+
+Tekan **Tambah Produk Baru**, atau klik produk yang ingin diubah. Formulir terdiri dari lima langkah:
+
+1. **Foto Produk**: unggah foto dari galeri atau langsung dari kamera ponsel. Foto pertama menjadi foto utama.
+2. **Informasi Utama**: nama, kategori, harga, dan stok.
+3. **Deskripsi**: tulis sendiri, atau tekan **Tulis dengan AI** (lihat di bawah).
+4. **Spesifikasi**: bahan, ukuran, teknik, dan motif. Boleh dikosongkan jika belum tahu.
+5. **Cocok untuk**: acara dan ciri khas kain. Isian ini dipakai Panduan Pemilihan Kain untuk merekomendasikan
+   produk ke pembeli.
+
+Tekan **Simpan Produk** (atau **Simpan Perubahan**). Produk baru langsung muncul di katalog (kecuali disembunyikan).
+
+### 3. Tulis dengan AI
+
+1. Isi dulu **nama produk** (langkah 2). Semakin lengkap spesifikasi dan "Cocok untuk", semakin baik hasilnya.
+2. Di langkah 3, tekan **Tulis dengan AI**. Dalam beberapa detik, AI menulis draf deskripsi 2–4 kalimat dalam
+   bahasa Indonesia ke kolom deskripsi.
+3. **Periksa dan sesuaikan** isinya sebelum menyimpan. AI hanya memakai data yang diisi, tapi tetap bisa keliru.
+   Tekan **Batalkan** untuk mengembalikan deskripsi sebelumnya.
+
+Jika muncul pesan bahwa layanan AI belum aktif, kuota habis, atau terlalu lama menjawab, tulis deskripsi secara
+manual; fitur lain tetap berjalan. Setiap permintaan AI dicatat (waktu, nama produk, hasil, status) untuk evaluasi.
+
+## C. Jika ada kendala
+
+| Kendala | Penyebab dan solusi |
+|---|---|
+| Halaman pertama lambat (±1 menit) | Server gratis sedang "bangun" setelah lama tidak dipakai. Tunggu sebentar; katalog bawaan tetap tampil. |
+| Panduan menampilkan "aturan cadangan" | Server belum terjangkau. Hasil tetap relevan; muat ulang beberapa saat lagi. |
+| Menu Kelola Produk tidak muncul | Akun belum dijadikan admin, atau perlu keluar lalu masuk ulang. |
+| WhatsApp tidak terbuka | Pastikan WhatsApp terpasang (ponsel) atau WhatsApp Web sudah masuk (laptop). |

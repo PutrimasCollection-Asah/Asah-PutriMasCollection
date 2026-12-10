@@ -6,11 +6,14 @@ import helmet from "helmet";
 import { error } from "./middlewares/error_handler.ts";
 import { json } from "./middlewares/json.ts";
 import { requestLogger } from "./middlewares/request_logger.ts";
+import { aiWriterRoutes } from "./modules/ai_writer/module.ts";
+import type { AiDeps } from "./modules/ai_writer/service.ts";
 import authSession from "./modules/auth_sessions/module.ts";
 import type { AuthDeps } from "./modules/auth_sessions/service.ts";
 import { adminProductRoutes, productPublicRoutes } from "./modules/products/module.ts";
 import type { ProductDeps } from "./modules/products/service.ts";
 import catalogRoutes from "./modules/recommendations/module.ts";
+import type { RemoteModel } from "./modules/recommendations/remote.ts";
 import signupSession from "./modules/signup_sessions/module.ts";
 import userSession from "./modules/users/module.ts";
 import type { Config } from "./shared/config/config.ts";
@@ -24,6 +27,10 @@ export interface ServerDeps {
     auth?: AuthDeps;
     /** Tanpa ini, katalog dari database (`/v1/catalog`, `/v1/media`) dan rute `/admin` tidak dipasang. */
     products?: ProductDeps;
+    /** Tanpa ini, rute AI generatif (`/admin/ai`) tidak dipasang. */
+    ai?: AiDeps;
+    /** Layanan model FastAPI (`ML_API_URL`). Tanpa ini, model dihitung di server ini. */
+    ml?: RemoteModel;
 }
 
 export function createServer(
@@ -65,7 +72,14 @@ export function createServer(
     if (deps.auth) server.use("/sign-up", signupSession(deps.auth));
     // Katalog + model rekomendasi (data tim Data Science, model dari folder ml/).
     if (deps.products) server.use("/v1", productPublicRoutes(deps.products));
-    server.use("/v1", catalogRoutes());
+    server.use(
+        "/v1",
+        catalogRoutes(undefined, deps.ml, (err, what) =>
+            logger.warn({ err, what, ml: deps.ml?.url }, "ML API gagal; memakai model lokal"),
+        ),
+    );
+    // AI generatif (Gemini) untuk panel admin; dipasang sebelum `/admin` agar tidak tertangkap rute produk.
+    if (deps.auth && deps.ai) server.use("/admin/ai", aiWriterRoutes(deps.ai, deps.auth));
     // Panel admin: kelola produk, stok, dan foto. Perlu akun dengan role admin.
     if (deps.auth && deps.products) {
         server.use("/admin", adminProductRoutes(deps.products, deps.auth));

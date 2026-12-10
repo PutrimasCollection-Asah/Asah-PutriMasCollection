@@ -1,6 +1,8 @@
+import { createAiDeps } from "./modules/ai_writer/service.ts";
 import { createAuthDeps } from "./modules/auth_sessions/service.ts";
 import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
 import { DATA } from "./modules/recommendations/catalog.ts";
+import { createRemoteModel } from "./modules/recommendations/remote.ts";
 import { createServer } from "./server.ts";
 import { createConfig } from "./shared/config/config.ts";
 import { createDatabase } from "./shared/database/sql.ts";
@@ -15,6 +17,11 @@ function main() {
     const sql = createDatabase(conf.DB_APP_URL);
     const auth = createAuthDeps(sql, { secureCookies: conf.NODE_ENV === "production" });
     const products = createProductDeps(sql);
+    // AI generatif: aktif jika GEMINI_API_KEY diisi. Riwayatnya disimpan di app.ai_generations.
+    const ai = createAiDeps(sql, conf);
+    if (!ai.generator) root.warn("GEMINI_API_KEY kosong: fitur AI generatif dimatikan");
+    // Model rekomendasi disajikan layanan FastAPI (ml/src/serving) jika ML_API_URL diisi.
+    const ml = conf.ML_API_URL ? createRemoteModel({ url: conf.ML_API_URL }) : undefined;
 
     // Sekali saja: tabel produk yang masih kosong diisi katalog bawaan. Jika database belum
     // siap (mis. migrasi 002 belum dijalankan), server tetap berjalan; website memakai
@@ -27,7 +34,7 @@ function main() {
             root.warn({ err }, "product seeding skipped (database not ready?)");
         });
 
-    const app = createServer(conf, root, { auth, products });
+    const app = createServer(conf, root, { auth, products, ai, ml });
     // Di Express 5 callback `listen` juga dipanggil saat gagal (mis. port terpakai) dengan
     // error sebagai argumen; kegagalan itu ditangani `server.on("error")` di bawah.
     const server = app.listen(conf.PORT, conf.HOST, (err?: Error) => {

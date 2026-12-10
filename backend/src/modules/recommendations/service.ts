@@ -1,4 +1,5 @@
 import { type ContentModel, sortKey, toPercent } from "./model.ts";
+import type { RemoteRecommendation } from "./remote.ts";
 import type { Preferences, ProductFilter } from "./schema.ts";
 import type { CatalogData, Product } from "./types.ts";
 
@@ -141,6 +142,26 @@ export function recommendProducts(catalog: Catalog, prefs: Preferences): Recomme
         .sort((a, b) => sortKey(b.raw) - sortKey(a.raw) || a.id - b.id)
         .slice(0, prefs.limit)
         .map((x) => x.rec);
+}
+
+/**
+ * Hasil dari layanan FastAPI diubah ke bentuk yang sama dengan {@linkcode recommendProducts}.
+ * `null` jika ada produk yang tidak dikenal katalog ini (artefak model berbeda versi).
+ */
+export function fromRemote(
+    catalog: Catalog,
+    prefs: Preferences,
+    items: RemoteRecommendation[],
+): Recommendation[] | null {
+    if (items.some((i) => !catalog.bySlug.has(i.slug))) return null;
+    return items.map((i) => ({
+        slug: i.slug,
+        score: i.score,
+        similarity: i.similarity,
+        reasons: i.met.map((c) => describe(catalog, c, prefs, true)),
+        unmet: i.unmet.map((c) => describe(catalog, c, prefs, false)),
+        alternative: i.alternative,
+    }));
 }
 
 /** Produk serupa menurut cosine antarproduk. `null` jika slug tidak dikenal. */

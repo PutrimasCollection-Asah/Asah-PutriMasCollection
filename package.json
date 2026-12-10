@@ -10,5 +10,9 @@
         "test:web": "npm --prefix frontend test",
         "test:server": "npm --prefix backend test",
         "test:ml": "cd ml && python -m pytest -q"
+    },
+    "dependencies": {
+        "@neon/config": "^1.14.18",
+        "@neon/env": "^2.1.21"
     }
 }

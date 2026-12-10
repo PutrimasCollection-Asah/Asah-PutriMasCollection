@@ -1,3 +1,5 @@
+import axios from "axios";
+
 export const API_BASE = import.meta.env.VITE_API_URL ?? "/api";
 const BASE = API_BASE;
 
@@ -16,31 +18,58 @@ export class ApiError extends Error {
 }
 
 /**
- * Pembungkus fetch untuk backend.
+ * Klien Axios untuk backend.
+ *
+ * - Adapter `fetch` dipakai agar `AbortSignal.timeout()` dan unggahan Blob berjalan sama di browser
+ *   dan di tes. `fetch` dicari saat permintaan dikirim, sehingga tes bisa menggantinya. Cookie sesi
+ *   selalu ikut terkirim (`credentials: "include"`).
+ * - Body dikirim apa adanya (JSON sudah di-stringify oleh `api()`), respons dibaca sebagai teks lalu
+ *   di-parse sendiri agar respons kosong/bukan JSON tidak melempar error.
+ * - Semua status diterima di sini; `api()` yang memutuskan kapan melempar `ApiError`.
+ */
+export const http = axios.create({
+  baseURL: BASE,
+  adapter: "fetch",
+  // `Request: null` membuat Axios memanggil fetch(url, init) sehingga cookie sesi bisa diatur di sini.
+  env: {
+    fetch: (url, init) => globalThis.fetch(url, { ...init, credentials: "include" }),
+    Request: null,
+  },
+  withCredentials: true,
+  responseType: "text",
+  transformRequest: [(data) => data],
+  transformResponse: [(data) => data],
+  validateStatus: () => true,
+});
+
+function parseBody(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Pemanggil backend (memakai klien Axios `http`).
  *
  * - `json`: objek yang dikirim sebagai body JSON (header Content-Type ikut diset).
+ * - `body`: body mentah (mis. Blob foto), dipakai jika `json` tidak diisi.
  * - Respons kosong (misalnya 204) dikembalikan sebagai `null`.
- * - Status non-2xx melempar `ApiError`. Gangguan jaringan melempar `TypeError` dari fetch.
+ * - Status non-2xx melempar `ApiError`. Gangguan jaringan atau batas waktu melempar error Axios.
  */
-export async function api(path, { json, headers, ...options } = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    credentials: "include",
-    ...options,
+export async function api(path, { json, headers, method = "GET", body, signal } = {}) {
+  const res = await http.request({
+    url: path,
+    method,
+    signal,
     headers: { ...(json !== undefined && { "Content-Type": "application/json" }), ...headers },
-    body: json !== undefined ? JSON.stringify(json) : options.body,
+    data: json !== undefined ? JSON.stringify(json) : body,
   });
 
-  const text = await res.text();
-  let data = null;
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = null;
-    }
-  }
-
-  if (!res.ok) throw new ApiError(res.status, data);
+  const data = parseBody(res.data);
+  if (res.status < 200 || res.status >= 300) throw new ApiError(res.status, data);
   return data;
 }
 

@@ -134,13 +134,38 @@ Semua perintah dari folder `ml/`:
 python -m venv .venv && .venv\Scripts\activate   # Windows
 pip install -r requirements.txt
 
-python -m pytest -q                      # 680 test: pipeline, aturan, model
+python -m pytest -q                      # 698 test: pipeline, aturan, model, REST API
 python -m src.recommender.evaluate       # tabel perbandingan
 python scripts/build_artifacts.py        # bangun ulang katalog + model untuk server & web
-python scripts/build_notebook.py --run   # notebook EDA (notebooks/01_eda_kelayakan.ipynb)
+python scripts/build_notebook.py --run   # notebook EDA + pertanyaan bisnis (notebooks/01_eda_kelayakan.ipynb)
+uvicorn src.serving.app:app --port 8000  # REST API model; Swagger UI di http://127.0.0.1:8000/docs
 ```
 
 Setelah `build_artifacts.py`, jalankan juga test server dan web (`npm test` di root) agar paritas tetap terjaga.
+
+## Pertanyaan bisnis (notebook `01_eda_kelayakan.ipynb`)
+
+| Pertanyaan | Jawaban dari data (22 produk) |
+|---|---|
+| Kombinasi acara × kategori mana yang belum punya produk? | 8 dari 16 kombinasi kosong. Pernikahan hanya dilayani Kain Songket; aksesori dan syal hanya untuk kasual; songket tidak ada untuk kasual. Akibatnya 33,3% kombinasi Panduan berakhir sebagai alternatif. |
+| Apakah setiap acara punya pilihan di setiap anggaran? | Tidak. Pernikahan tanpa pilihan hemat; kasual hanya punya pilihan hemat. |
+| Seberapa lengkap informasi produk? | Ukuran kosong pada 13 produk (59%), bahan 5, motif 4, teknik 1; deskripsi lengkap. |
+| Model mana yang paling tepat? | Content-based hybrid (lihat Evaluasi): presisi sama dengan rule-based, skor seri jauh lebih sedikit. |
+
+Rekomendasi untuk UMKM: tambah produk pelengkap acara adat (selendang/syal atau aksesori songket, termasuk harga
+masuk), dan lengkapi ukuran lewat panel admin. Sel terakhir notebook mencocokkan ulang angka-angka ini dengan sumbernya.
+
+## REST API model (FastAPI, `src/serving/app.py`)
+
+| Method | Path | Body / query | Respons |
+|---|---|---|---|
+| `GET` | `/health` | – | `{ status, model: { version, source, generatedOn, products } }` |
+| `POST` | `/v1/recommendations` | `{ occasion*, category?, priceRange?, trait?, limit? (1–20) }` | `{ items: [{ slug, score, similarity, met, unmet, reasons, alternative }], total, alternative, model }` |
+| `GET` | `/v1/products/{slug}/similar` | `limit` 1–15 (default 4) | `{ items: [{ slug, score }], total, model }`, atau 404 |
+
+Dokumentasi interaktif: `/docs` (Swagger UI) dan `/openapi.json`. Format error sama dengan back-end Express
+(`{ status, code, errors: [{ message }] }`). Back-end memanggil layanan ini lewat `ML_API_URL` dan memakai model lokal
+jika layanan tidak menjawab. Deploy: layanan `putrimas-ml` di `render.yaml` (dependensi `requirements-api.txt`).
 
 ## Kontrak API (disajikan `backend`)
 
@@ -149,13 +174,13 @@ Setelah `build_artifacts.py`, jalankan juga test server dan web (`npm test` di r
 | `GET` | `/v1/products` | `category`, `occasion`, `priceRange`, `trait` (opsional) | `{ items, total, labels, source }` |
 | `GET` | `/v1/products/:slug` | – | produk, atau 404 |
 | `GET` | `/v1/products/:slug/similar` | `limit` 1–15 (default 4) | `{ items: [{ slug, score }], total, model }` |
-| `POST` | `/v1/recommendations` | `{ occasion*, category?, priceRange?, trait?, limit? }` | `{ items: [{ slug, score, similarity, reasons, unmet, alternative }], total, alternative, model }` |
+| `POST` | `/v1/recommendations` | `{ occasion*, category?, priceRange?, trait?, limit? }` | `{ items: [{ slug, score, similarity, reasons, unmet, alternative }], total, alternative, model, engine }` |
 
 Input yang tidak valid dibalas `400 VALIDATION_FAILED`. Dari browser, path diawali `/api` (proxy Vite saat dev, `_redirects` saat deploy).
 
 ## Pustaka
 
-pandas, openpyxl (baca xlsx), scikit-learn (`TfidfVectorizer`), numpy, pytest, jupyter.
+pandas, openpyxl (baca xlsx), scikit-learn (`TfidfVectorizer`), numpy, FastAPI + Uvicorn (serving), pytest + httpx, jupyter.
 
 ## File lama
 

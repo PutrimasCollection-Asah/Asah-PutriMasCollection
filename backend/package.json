@@ -6,7 +6,9 @@
         "build": "npx tsc -p tsconfig.build.json",
         "test": "npx vitest run",
         "lint": "biome check .",
-        "dev": "node --env-file-if-exists=.env --watch src/main.ts"
+        "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+        "start": "node dist/main.js",
+        "migrate": "node --env-file-if-exists=.env scripts/migrate.ts"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.9",

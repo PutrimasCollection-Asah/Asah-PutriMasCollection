@@ -1,0 +1,9 @@
+# Front-end di Netlify (gratis). Header keamanan: frontend/public/_headers.
+# Proxy /api ke back-end dan fallback SPA: frontend/public/_redirects.
+[build]
+  base = "frontend"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"

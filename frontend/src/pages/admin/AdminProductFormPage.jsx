@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 
 import { AdminGate } from "@/components/admin/AdminGate";
+import { AiDescribe } from "@/components/admin/AiDescribe";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { PhotoPicker } from "@/components/admin/PhotoPicker";
 import { StockStepper } from "@/components/admin/StockStepper";
@@ -435,9 +436,10 @@ function FormContent({ id }) {
             step={3}
             title="Deskripsi"
             optional
-            hint="Ceritakan keunikan kain: proses, makna motif, atau cara perawatan."
+            hint="Ceritakan keunikan kain: proses, makna motif, atau cara perawatan. Bisa dibantu AI."
           >
             <div data-field="description">
+              <AiDescribe form={form} onApply={set("description")} />
               <label htmlFor="p-desc" className="sr-only">
                 Deskripsi
               </label>

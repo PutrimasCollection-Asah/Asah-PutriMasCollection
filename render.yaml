@@ -1,0 +1,46 @@
+# Blueprint Render (paket gratis): back-end Express + layanan model FastAPI.
+# Render > New > Blueprint > pilih repositori ini. Nilai bertanda `sync: false` diisi saat membuat Blueprint.
+# Database: Neon (gratis), lihat DEPLOY.md. Front-end: Netlify (netlify.toml).
+services:
+  - type: web
+    name: putrimas-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    # --include=dev: TypeScript & Prisma CLI dibutuhkan saat build walau NODE_ENV=production.
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /v1/products?category=syal
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: LOG_LEVEL
+        value: info
+      # Browser -> Netlify (proxy /api) -> load balancer Render -> server.
+      - key: N_REVERSE_PROXY
+        value: "2"
+      # Connection string Neon (pooled), contoh: postgresql://...-pooler.../neondb?sslmode=require
+      - key: DB_APP_URL
+        sync: false
+      # Kunci Google AI Studio untuk fitur "Tulis dengan AI". Boleh dikosongkan (fitur dimatikan).
+      - key: GEMINI_API_KEY
+        sync: false
+      # URL layanan putrimas-ml di bawah, contoh: https://putrimas-ml.onrender.com
+      - key: ML_API_URL
+        sync: false
+
+  - type: web
+    name: putrimas-ml
+    runtime: python
+    plan: free
+    rootDir: ml
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn src.serving.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"

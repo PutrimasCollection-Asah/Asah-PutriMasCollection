@@ -16,4 +16,8 @@ export const adminApi = {
       headers: { "Content-Type": blob.type },
       signal,
     }),
+  /** Deskripsi produk dari AI generatif (Gemini, lewat back-end). @returns {Promise<{ description: string }>} */
+  aiDescribe: (input) => api("/admin/ai/product-description", { method: "POST", json: input }),
+  /** Riwayat hasil AI yang tersimpan di database. */
+  aiHistory: (limit = 10) => api(`/admin/ai/history?limit=${limit}`),
 };

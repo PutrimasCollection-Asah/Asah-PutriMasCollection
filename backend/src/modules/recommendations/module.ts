@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { withValidation } from "../../middlewares/validation.ts";
-import { createHandlers } from "./handler.ts";
+import { createHandlers, type OnFallback } from "./handler.ts";
+import type { RemoteModel } from "./remote.ts";
 import { getCatalog } from "./repo.ts";
 import * as schema from "./schema.ts";
 import type { Catalog } from "./service.ts";
@@ -11,10 +12,17 @@ import type { Catalog } from "./service.ts";
  *   GET  /v1/products/:slug           detail produk
  *   GET  /v1/products/:slug/similar   produk serupa (model content-based)
  *   POST /v1/recommendations          panduan pemilihan kain (model hybrid)
+ *
+ * Jika `remote` (layanan FastAPI, `ML_API_URL`) diberikan, rekomendasi dan produk serupa diminta
+ * ke sana lebih dulu; model lokal menjadi cadangan.
  */
-export default function catalogRoutes(catalog: Catalog = getCatalog()) {
+export default function catalogRoutes(
+    catalog: Catalog = getCatalog(),
+    remote?: RemoteModel,
+    onFallback?: OnFallback,
+) {
     const routes = Router();
-    const h = createHandlers(catalog);
+    const h = createHandlers(catalog, remote, onFallback);
 
     routes.get("/products", withValidation(schema.listProducts), h.list);
     routes.get("/products/:slug", withValidation(schema.getProduct), h.detail);
