@@ -1,8 +1,15 @@
 {
   "name": "putrimas",
   "compatibility_date": "2026-12-01",
+  "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Isi setelah back-end online, contoh: "https://<username-hf>-putrimas-api.hf.space"
+    "API_ORIGIN": "https://putrimas-api.vercel.app"
   }
 }
