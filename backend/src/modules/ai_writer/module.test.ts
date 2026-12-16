@@ -6,6 +6,7 @@ import { createPasswordHasher } from "../../shared/auth/password.ts";
 import { createLogger } from "../../shared/logger/logger.ts";
 import type { AuthDeps } from "../auth_sessions/service.ts";
 import {
+    AiBusy,
     AiNotConfigured,
     AiQuotaExceeded,
     AiTimeout,
@@ -91,7 +92,7 @@ describe("klien Gemini", () => {
         expect(body.contents).toHaveLength(5);
     });
 
-    it("memetakan kuota habis, kunci ditolak, dan jawaban kosong ke pesan yang jelas", async () => {
+    it("memetakan kuota habis, server sibuk, kunci ditolak, dan jawaban kosong ke pesan yang jelas", async () => {
         const gen = (status: number, body: unknown = {}) =>
             createGeminiGenerator({
                 apiKey: "kunci-rahasia-uji",
@@ -100,6 +101,8 @@ describe("klien Gemini", () => {
             }).generate(prompt, AbortSignal.timeout(1000));
 
         await expect(gen(429)).rejects.toBeInstanceOf(AiQuotaExceeded);
+        await expect(gen(503)).rejects.toBeInstanceOf(AiBusy);
+        await expect(gen(503)).rejects.toMatchObject({ code: "AI_BUSY", statusCode: 503 });
         await expect(gen(403)).rejects.toBeInstanceOf(AiNotConfigured);
         await expect(gen(500)).rejects.toMatchObject({ code: "AI_FAILED", statusCode: 502 });
         await expect(gen(200, { candidates: [] })).rejects.toMatchObject({ code: "AI_FAILED" });
@@ -296,6 +299,22 @@ describe("rute /admin/ai", () => {
         const body = await res.json();
         expect(body.code).toBe("AI_QUOTA_EXCEEDED");
         expect(body.errors[0].message).toMatch(/Kuota layanan AI gratis/);
+    });
+
+    it("server AI kelebihan beban: 503 AI_BUSY dan riwayat error tercatat", async () => {
+        const admin = await account("ibu@putrimas.test", true);
+        generator = {
+            model: "m",
+            generate: async () => {
+                throw new AiBusy();
+            },
+        };
+        const res = await post(INPUT, admin);
+        expect(res.status).toBe(503);
+        const body = await res.json();
+        expect(body.code).toBe("AI_BUSY");
+        expect(body.errors[0].message).toMatch(/Server AI sedang sibuk karena kelebihan beban/);
+        expect(aiRepo.all()[0]).toMatchObject({ status: "error", errorCode: "AI_BUSY" });
     });
 
     it("jawaban AI kosong setelah dirapikan dianggap gagal", async () => {

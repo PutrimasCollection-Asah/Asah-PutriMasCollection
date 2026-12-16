@@ -69,7 +69,7 @@ Tekan **Simpan Produk** (atau **Simpan Perubahan**). Produk baru langsung muncul
 3. **Periksa dan sesuaikan** isinya sebelum menyimpan. AI hanya memakai data yang diisi, tapi tetap bisa keliru.
    Tekan **Batalkan** untuk mengembalikan deskripsi sebelumnya.
 
-Jika muncul pesan bahwa layanan AI belum aktif, kuota habis, atau terlalu lama menjawab, tulis deskripsi secara
+Jika muncul pesan bahwa layanan AI belum aktif, sedang sibuk, kuota habis, atau terlalu lama menjawab, tulis deskripsi secara
 manual; fitur lain tetap berjalan. Setiap permintaan AI dicatat (waktu, nama produk, hasil, status) untuk evaluasi.
 
 ## C. Jika ada kendala

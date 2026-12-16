@@ -1,6 +1,3 @@
-# Proxy API ke backend (khusus Netlify). Harus di atas fallback SPA.
-# Ganti putrimas-api.onrender.com jika nama layanan Render-mu berbeda (lihat DEPLOY.md).
-# Tanpa baris ini, /api/* dijawab index.html dan fitur akun tidak jalan.
-/api/*  https://putrimas-api.onrender.com/:splat  200
-
-/* /index.html 200
+# Dikosongkan untuk Cloudflare Workers: fallback SPA diatur di wrangler.jsonc (not_found_handling).
+# Cloudflare tidak mendukung proxy ke domain luar lewat file ini. Proxy /api ke back-end
+# nanti dibuat sebagai Worker/Function setelah back-end punya URL.

@@ -20,6 +20,12 @@ export const AiQuotaExceeded = createClientError(
     503,
     "Kuota layanan AI gratis sedang habis. Coba lagi nanti, atau tulis deskripsi secara manual.",
 );
+/** Gemini membalas 503 UNAVAILABLE: modelnya sedang kelebihan beban, biasanya hanya sementara. */
+export const AiBusy = createClientError(
+    "AI_BUSY",
+    503,
+    "Server AI sedang sibuk karena kelebihan beban. Tunggu sebentar lalu coba lagi, atau tulis deskripsi secara manual.",
+);
 export const AiFailed = createClientError(
     "AI_FAILED",
     502,
@@ -81,6 +87,7 @@ export function createGeminiGenerator(opts: GeminiOptions): TextGenerator {
             }
 
             if (res.status === 429) throw new AiQuotaExceeded();
+            if (res.status === 503) throw new AiBusy();
             if (res.status === 401 || res.status === 403) {
                 throw new AiNotConfigured(
                     "Kunci API layanan AI ditolak. Hubungi pengelola website, atau tulis deskripsi secara manual.",
