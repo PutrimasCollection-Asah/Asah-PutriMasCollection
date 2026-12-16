@@ -1,15 +1,16 @@
-// Pintu masuk Vercel (serverless). Merakit server yang sama dengan src/main.ts, tetapi
-// diekspor sebagai handler, bukan app.listen(). Di host biasa (Docker/VPS) tetap pakai src/main.ts.
+// Pintu masuk Vercel (serverless), dipanggil lewat api/index.js setelah dikompilasi ke dist/vercel.js.
+// Merakit server yang sama dengan src/main.ts, tetapi diekspor sebagai handler, bukan app.listen().
+// Di host biasa (Docker/VPS) tetap pakai src/main.ts.
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createAiDeps } from "../src/modules/ai_writer/service.ts";
-import { createAuthDeps } from "../src/modules/auth_sessions/service.ts";
-import { createProductDeps, seedFromCatalog } from "../src/modules/products/service.ts";
-import { DATA } from "../src/modules/recommendations/catalog.ts";
-import { createRemoteModel } from "../src/modules/recommendations/remote.ts";
-import { createServer } from "../src/server.ts";
-import { createConfig } from "../src/shared/config/config.ts";
-import { createDatabase } from "../src/shared/database/sql.ts";
-import { createLogger } from "../src/shared/logger/logger.ts";
+import { createAiDeps } from "./modules/ai_writer/service.ts";
+import { createAuthDeps } from "./modules/auth_sessions/service.ts";
+import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
+import { DATA } from "./modules/recommendations/catalog.ts";
+import { createRemoteModel } from "./modules/recommendations/remote.ts";
+import { createServer } from "./server.ts";
+import { createConfig } from "./shared/config/config.ts";
+import { createDatabase } from "./shared/database/sql.ts";
+import { createLogger } from "./shared/logger/logger.ts";
 
 // HOST dan PORT wajib di skema konfigurasi, tetapi tidak dipakai di serverless.
 process.env.HOST ||= "0.0.0.0";
