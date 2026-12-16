@@ -92,3 +92,6 @@ export function createServer(
 
     return server;
 }
+
+// Ekspor default dicari deteksi Express otomatis Vercel; lihat vercel.ts (dirakit lazy, aman diimpor tes).
+export { default } from "./vercel.ts";
