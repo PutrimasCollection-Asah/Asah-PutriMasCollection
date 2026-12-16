@@ -1,0 +1,351 @@
+"""Dasbor Pemantau Bisnis — PutriMas Collection (Streamlit).
+
+Menampilkan indikator bisnis katalog UMKM, analisis celah acara × kategori & anggaran,
+kualitas kelengkapan data produk, serta hasil evaluasi model rekomendasi AI.
+
+Jalankan dari folder ml/:
+    streamlit run dashboard/app.py
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+DASHBOARD_DIR = Path(__file__).resolve().parent
+ML_ROOT = DASHBOARD_DIR.parent
+for p in (str(DASHBOARD_DIR), str(ML_ROOT)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+from loader import (  # noqa: E402
+    compute_kpis,
+    load_from_api,
+    load_from_uploaded_file,
+    load_metrics,
+    load_primary_products,
+)
+from src.recommender.dataset import LABELS  # noqa: E402
+
+st.set_page_config(
+    page_title="Dasbor Bisnis — Tenun PutriMas",
+    page_icon="🧶",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+BRAND_MAROON = "#7B1E2B"
+BRAND_GOLD = "#C59B40"
+BRAND_SCALE = ["#FBF6EE", "#EED6A3", "#D89D53", "#A64B3C", "#7B1E2B"]
+
+
+def fmt_rp(value: int | float) -> str:
+    return f"Rp{int(round(value)):,}".replace(",", ".")
+
+
+# ── Sidebar: Sumber Data & Filter ─────────────────────────────────────────────
+st.sidebar.title("🧶 Tenun PutriMas")
+st.sidebar.caption("Dasbor Pemantau Bisnis UMKM · Tim A26-CS198")
+
+st.sidebar.subheader("1. Sumber Data")
+source_mode = st.sidebar.radio(
+    "Pilih sumber data",
+    options=[
+        "Data Primer UMKM (Bawaan)",
+        "Upload File (.xlsx / .csv)",
+        "Live API Backend (/api/v1/catalog)",
+    ],
+    index=0,
+)
+
+products: list[dict] = []
+source_caption = ""
+
+if source_mode == "Data Primer UMKM (Bawaan)":
+    products = load_primary_products()
+    source_caption = "Sumber: Data primer asli UMKM (`database_putrimas_preview.xlsx` + `produk_tambahan_katalog_pdf.csv`, 22 produk). Sheet dummy tidak digunakan."
+elif source_mode == "Upload File (.xlsx / .csv)":
+    uploaded = st.sidebar.file_uploader(
+        "Unggah workbook (.xlsx) atau CSV katalog",
+        type=["xlsx", "csv"],
+        help="Gunakan format kolom yang sama dengan sheet `produk` (minimal `nama_produk` dan `harga_rp`).",
+    )
+    if uploaded is not None:
+        try:
+            products = load_from_uploaded_file(uploaded.name, uploaded.getvalue())
+            source_caption = f"Sumber: File unggahan `{uploaded.name}` ({len(products)} produk aktif diproses lewat pipeline cleaning)."
+        except Exception as exc:
+            st.sidebar.error(f"Gagal memproses file: {exc}")
+            products = load_primary_products()
+            source_caption = "Fallback ke data primer UMKM bawaan karena file unggahan tidak valid."
+    else:
+        st.sidebar.info("Belum ada file diunggah — menampilkan data primer bawaan.")
+        products = load_primary_products()
+        source_caption = "Sumber: Data primer asli UMKM bawaan (unggah `.xlsx`/`.csv` di sidebar untuk memperbarui data)."
+else:
+    default_api = os.getenv("CATALOG_API_URL", "http://127.0.0.1:3000/api/v1/catalog")
+    api_url = st.sidebar.text_input("URL Endpoint Katalog", value=default_api)
+    if st.sidebar.button("Muat Ulang dari API", use_container_width=True) or api_url:
+        try:
+            products = load_from_api(api_url)
+            source_caption = f"Sumber: Live API `{api_url}` ({len(products)} produk)."
+        except Exception as exc:
+            st.sidebar.warning(f"API tidak terjangkau ({exc}). Menampilkan data primer bawaan.")
+            products = load_primary_products()
+            source_caption = "Fallback ke data primer UMKM bawaan (API backend belum aktif)."
+
+st.sidebar.divider()
+st.sidebar.subheader("2. Filter Analisis")
+
+cat_options = list(LABELS["category"].keys())
+occ_options = list(LABELS["occasion"].keys())
+price_options = list(LABELS["priceRange"].keys())
+trait_options = list(LABELS["trait"].keys())
+
+selected_cats = st.sidebar.multiselect(
+    "Kategori Produk",
+    options=cat_options,
+    default=cat_options,
+    format_func=lambda k: LABELS["category"][k],
+)
+selected_occs = st.sidebar.multiselect(
+    "Acara",
+    options=occ_options,
+    default=occ_options,
+    format_func=lambda k: LABELS["occasion"][k],
+)
+selected_prices = st.sidebar.multiselect(
+    "Rentang Anggaran",
+    options=price_options,
+    default=price_options,
+    format_func=lambda k: LABELS["priceRange"][k],
+)
+selected_traits = st.sidebar.multiselect(
+    "Ciri Khas (opsional)",
+    options=trait_options,
+    default=[],
+    format_func=lambda k: LABELS["trait"][k],
+)
+
+all_prices = [p["price"] for p in products] or [0, 7_000_000]
+min_p, max_p = min(all_prices), max(all_prices)
+if min_p < max_p:
+    price_bounds = st.sidebar.slider(
+        "Batas Harga (Rp)",
+        min_value=min_p,
+        max_value=max_p,
+        value=(min_p, max_p),
+        step=25_000,
+    )
+else:
+    price_bounds = (min_p, max_p)
+
+
+def matches_filter(p: dict) -> bool:
+    if selected_cats and p["category"] not in selected_cats:
+        return False
+    if selected_occs and not (set(p["occasions"]) & set(selected_occs)):
+        return False
+    if selected_prices and p["priceRange"] not in selected_prices:
+        return False
+    if selected_traits and not (set(p["traits"]) & set(selected_traits)):
+        return False
+    if not (price_bounds[0] <= p["price"] <= price_bounds[1]):
+        return False
+    return True
+
+
+filtered = [p for p in products if matches_filter(p)]
+
+# ── Header & KPI ──────────────────────────────────────────────────────────────
+st.title("Dasbor Pemantau Bisnis — PutriMas Collection")
+st.caption(source_caption)
+
+kpis = compute_kpis(filtered)
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Produk Terpilih", f"{kpis['total']} / {len(products)}")
+col2.metric("Median Harga", fmt_rp(kpis["median_price"]))
+col3.metric(
+    "Celah Acara × Kategori",
+    f"{kpis['gap_count']} / 16",
+    help="Jumlah kombinasi acara dan kategori yang belum memiliki produk (nilai 0).",
+)
+if kpis["low_stock_count"] is not None:
+    col4.metric("Stok Menipis (≤ 1)", f"{kpis['low_stock_count']} produk")
+else:
+    col4.metric("Kelengkapan Atribut", f"{kpis['completeness_pct']}%")
+
+if not filtered:
+    st.warning("Tidak ada produk yang cocok dengan kombinasi filter saat ini. Longgarkan filter di sidebar.")
+    st.stop()
+
+df = pd.DataFrame(filtered)
+occ_df = df.explode("occasions")
+
+# ── Tabs Visualisasi ──────────────────────────────────────────────────────────
+tab_gap, tab_quality, tab_eval, tab_table = st.tabs(
+    [
+        "📊 Celah Katalog & Strategi",
+        "🔍 Harga & Kelengkapan Data",
+        "🤖 Evaluasi Model AI",
+        "📋 Tabel Katalog",
+    ]
+)
+
+with tab_gap:
+    c1, c2 = st.columns(2)
+
+    with c1:
+        st.subheader("Matriks Acara × Kategori")
+        ct_cat = pd.crosstab(occ_df["occasions"], occ_df["category"]).reindex(
+            index=occ_options, columns=cat_options, fill_value=0
+        )
+        ct_cat.index = [LABELS["occasion"][i] for i in ct_cat.index]
+        ct_cat.columns = [LABELS["category"][c] for c in ct_cat.columns]
+        fig_cat = px.imshow(
+            ct_cat,
+            text_auto=True,
+            color_continuous_scale=BRAND_SCALE,
+            aspect="auto",
+            labels={"x": "Kategori", "y": "Acara", "color": "Jumlah Produk"},
+        )
+        fig_cat.update_layout(margin=dict(l=10, r=10, t=20, b=10), coloraxis_showscale=False)
+        st.plotly_chart(fig_cat, use_container_width=True)
+
+    with c2:
+        st.subheader("Matriks Acara × Rentang Anggaran")
+        ct_price = pd.crosstab(occ_df["occasions"], occ_df["priceRange"]).reindex(
+            index=occ_options, columns=price_options, fill_value=0
+        )
+        ct_price.index = [LABELS["occasion"][i] for i in ct_price.index]
+        ct_price.columns = [LABELS["priceRange"][c] for c in ct_price.columns]
+        fig_price = px.imshow(
+            ct_price,
+            text_auto=True,
+            color_continuous_scale=BRAND_SCALE,
+            aspect="auto",
+            labels={"x": "Rentang Anggaran", "y": "Acara", "color": "Jumlah Produk"},
+        )
+        fig_price.update_layout(margin=dict(l=10, r=10, t=20, b=10), coloraxis_showscale=False)
+        st.plotly_chart(fig_price, use_container_width=True)
+
+    st.subheader("Rekomendasi Bisnis dari Data")
+    st.markdown(
+        """
+        - **Tutup celah acara Pernikahan & Adat:** Saat ini pernikahan hanya dilayani kategori *Kain Songket* (tanpa pilihan anggaran hemat < Rp500 rb). Menambah produk pelengkap (selendang/syal atau aksesori songket) berpotensi mengurangi rasio hasil alternatif di Panduan Pemilihan Kain (33,3%).
+        - **Perluas pilihan Kasual kelas menengah/premium:** Kategori *Kasual* saat ini hanya tersedia di rentang hemat (< Rp500 rb).
+        - **Lengkapi atribut ukuran di Panel Admin:** Mayoritas produk belum mencantumkan ukuran, sehingga calon pembeli masih harus bertanya lewat WhatsApp.
+        """
+    )
+
+with tab_quality:
+    c1, c2 = st.columns(2)
+
+    with c1:
+        st.subheader("Sebaran Harga per Kategori")
+        df_plot = df.copy()
+        df_plot["Kategori"] = df_plot["category"].map(LABELS["category"])
+        fig_box = px.box(
+            df_plot,
+            x="Kategori",
+            y="price",
+            points="all",
+            hover_data=["name", "code"],
+            color_discrete_sequence=[BRAND_MAROON],
+            labels={"price": "Harga (Rp)", "Kategori": "Kategori"},
+        )
+        fig_box.update_layout(margin=dict(l=10, r=10, t=20, b=10))
+        st.plotly_chart(fig_box, use_container_width=True)
+
+    with c2:
+        st.subheader("Kelengkapan Informasi Produk")
+        attr_labels = {
+            "description": "Deskripsi",
+            "technique": "Teknik Pembuatan",
+            "motif": "Motif",
+            "material": "Bahan",
+            "size": "Ukuran",
+        }
+        comp_rows = [
+            {
+                "Atribut": label,
+                "Terisi (%)": round(float(df[col].notna().mean() * 100), 1),
+                "Kosong": int(df[col].isna().sum()),
+            }
+            for col, label in attr_labels.items()
+        ]
+        comp_df = pd.DataFrame(comp_rows)
+        fig_comp = px.bar(
+            comp_df,
+            x="Terisi (%)",
+            y="Atribut",
+            orientation="h",
+            text="Terisi (%)",
+            hover_data=["Kosong"],
+            color_discrete_sequence=[BRAND_GOLD],
+            range_x=[0, 105],
+        )
+        fig_comp.update_layout(margin=dict(l=10, r=10, t=20, b=10))
+        st.plotly_chart(fig_comp, use_container_width=True)
+
+    st.subheader("Daftar Produk yang Perlu Dilengkapi Atributnya")
+    missing_mask = df[["material", "size", "technique", "motif"]].isna().any(axis=1)
+    incomplete = df.loc[missing_mask, ["code", "name", "categoryName", "material", "size", "technique", "motif"]].copy()
+    incomplete = incomplete.fillna("— (kosong)")
+    incomplete.columns = ["Kode", "Nama Produk", "Kategori", "Bahan", "Ukuran", "Teknik", "Motif"]
+    st.dataframe(incomplete, use_container_width=True, hide_index=True)
+
+with tab_eval:
+    metrics = load_metrics()
+    if not metrics:
+        st.info("File evaluasi `ml/data/eval/metrics.json` belum tersedia. Jalankan `python -m src.recommender.evaluate`.")
+    else:
+        st.subheader("A. Evaluasi Data Uji Skenario Relevansi (24 Skenario Terpisah)")
+        rel = metrics.get("relevansi_label_umkm")
+        if isinstance(rel, dict):
+            rel_df = pd.DataFrame(rel).T.reset_index().rename(columns={"index": "Konfigurasi"})
+            st.dataframe(rel_df, use_container_width=True, hide_index=True)
+
+        c1, c2 = st.columns(2)
+        with c1:
+            st.subheader("B. Panduan Pemilihan Kain (576 Kombinasi)")
+            guide_df = pd.DataFrame(metrics["panduan"]).T.reset_index().rename(columns={"index": "Konfigurasi"})
+            fig_tie = px.bar(
+                guide_df,
+                x="Konfigurasi",
+                y="rasio_seri@3",
+                text="rasio_seri@3",
+                color_discrete_sequence=[BRAND_MAROON],
+                labels={"rasio_seri@3": "Rasio Skor Seri di Top-3 (lebih rendah lebih baik)"},
+            )
+            fig_tie.update_layout(margin=dict(l=10, r=10, t=20, b=10))
+            st.plotly_chart(fig_tie, use_container_width=True)
+
+        with c2:
+            st.subheader("C. Produk Serupa (Leave-One-Out, 22 Produk)")
+            sim_df = pd.DataFrame(metrics["produk_serupa"]).T.reset_index().rename(columns={"index": "Konfigurasi"})
+            st.dataframe(sim_df, use_container_width=True, hide_index=True)
+
+with tab_table:
+    st.subheader(f"Daftar Produk Terfilter ({len(filtered)} produk)")
+    display_df = df[["code", "name", "categoryName", "price", "priceRange", "occasions", "traits", "size"]].copy()
+    display_df["price"] = display_df["price"].map(fmt_rp)
+    display_df["priceRange"] = display_df["priceRange"].map(LABELS["priceRange"])
+    display_df["occasions"] = display_df["occasions"].map(lambda xs: ", ".join(LABELS["occasion"][x] for x in xs))
+    display_df["traits"] = display_df["traits"].map(lambda xs: ", ".join(LABELS["trait"][x] for x in xs))
+    display_df["size"] = display_df["size"].fillna("—")
+    display_df.columns = ["Kode", "Nama Produk", "Kategori", "Harga", "Segmen", "Acara", "Ciri Khas", "Ukuran"]
+    st.dataframe(display_df, use_container_width=True, hide_index=True)
+
+    csv_bytes = display_df.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        "Unduh Data Terfilter (CSV)",
+        data=csv_bytes,
+        file_name="katalog_putrimas_terfilter.csv",
+        mime="text/csv",
+    )

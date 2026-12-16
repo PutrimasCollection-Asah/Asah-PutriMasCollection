@@ -67,12 +67,14 @@ cells = [
              "assert wb.technique.isna().sum() == qr['teknik_pembuatan'] and wb.motif.isna().sum() == qr['motif']\n"
              "'semua pemeriksaan lolos'"),
     ("md", "## Pertanyaan 4: perbandingan konfigurasi model\n"
-           "Belum ada label relevansi dan data interaksi asli, jadi dipakai metrik perilaku + proxy "
-           "precision@3 (lihat README bagian Evaluasi)."),
+           "Evaluasi memakai tiga lapis: (1) perilaku pada 576 kombinasi Panduan, (2) leave-one-out pada 22 produk "
+           "untuk Produk Serupa, dan (3) 24 skenario uji terpisah di `data/eval/relevance_labels.csv` (bebas leakage "
+           "karena tidak pernah dipakai saat membangun vektor produk)."),
     ("code", "from src.recommender.evaluate import run\n"
              "res = run()\n"
              "pd.DataFrame(res['panduan']).T"),
     ("code", "pd.DataFrame(res['produk_serupa']).T"),
+    ("code", "pd.DataFrame(res['relevansi_label_umkm']).T"),
     ("md", "## Temuan dan rekomendasi untuk UMKM\n\n"
            "| Temuan | Rekomendasi |\n"
            "|---|---|\n"

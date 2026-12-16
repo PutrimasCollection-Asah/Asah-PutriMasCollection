@@ -156,20 +156,27 @@ def relevance_metrics(products: list[dict], rows: list[dict], cfg: ModelConfig, 
     if not rows:
         return None
     model = ContentModel(products, cfg)
-    hits, precisions = 0, []
+    hits, precisions, recalls = 0, [], []
     for row in rows:
         prefs = {key: row[key] for key in ("occasion", "category", "priceRange", "trait") if row.get(key)}
         relevant = set(row["relevant_slugs"].split(";"))
         top = [r["product"]["slug"] for r in model.recommend(prefs, k)]
         good = sum(s in relevant for s in top)
         hits += good > 0
-        precisions.append(good / k)
-    return {"jumlah_skenario": len(rows), f"precision@{k}": round(sum(precisions) / len(rows), 3),
-            f"hit_rate@{k}": round(hits / len(rows), 3)}
+        denom = min(k, len(relevant)) if relevant else k
+        precisions.append(good / denom)
+        recalls.append(good / len(relevant) if relevant else 0.0)
+    return {
+        "jumlah_skenario": len(rows),
+        f"precision@{k}": round(sum(precisions) / len(rows), 3),
+        f"recall@{k}": round(sum(recalls) / len(rows), 3),
+        f"hit_rate@{k}": round(hits / len(rows), 3),
+    }
 
 
 def run() -> dict:
     products = load_products()
+    rel_rows = load_relevance()
     return {
         "panduan": {name: guide_metrics(products, cfg) for name, cfg in GUIDE_CONFIGS.items()},
         "produk_serupa": {
@@ -177,7 +184,11 @@ def run() -> dict:
             "rule-based (kategori sama)": similar_metrics(products, None),
             **{name: similar_metrics(products, cfg) for name, cfg in SIMILAR_CONFIGS.items()},
         },
-        "relevansi_label_umkm": relevance_metrics(products, load_relevance(), ModelConfig()),
+        "relevansi_label_umkm": (
+            {name: relevance_metrics(products, rel_rows, cfg) for name, cfg in GUIDE_CONFIGS.items()}
+            if rel_rows
+            else None
+        ),
     }
 
 

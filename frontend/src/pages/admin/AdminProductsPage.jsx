@@ -239,12 +239,20 @@ function ListContent() {
             <span className="hidden sm:inline"> Perubahan langsung tampil di website.</span>
           </p>
         </div>
-        <Link
-          to="/admin/produk/baru"
-          className="hidden h-12 items-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground shadow-float hover:bg-primary-glow md:inline-flex"
-        >
-          <Icon name="add" className="text-[22px]" /> Tambah Produk
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/admin/dasbor"
+            className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground hover:border-primary hover:text-primary md:h-12"
+          >
+            <Icon name="bar_chart" className="text-[20px]" /> Dasbor Bisnis
+          </Link>
+          <Link
+            to="/admin/produk/baru"
+            className="hidden h-12 items-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground shadow-float hover:bg-primary-glow md:inline-flex"
+          >
+            <Icon name="add" className="text-[22px]" /> Tambah Produk
+          </Link>
+        </div>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-2 md:mt-6 md:grid-cols-4 md:gap-3">

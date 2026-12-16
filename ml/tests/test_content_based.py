@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from src.recommender import ContentModel, ModelConfig, load_products, rules
-from src.recommender.evaluate import all_prefs, guide_metrics, similar_metrics
+from src.recommender.evaluate import all_prefs, guide_metrics, load_relevance, relevance_metrics, similar_metrics
 from src.recommender.text import tokenize
 
 PRODUCTS = load_products()
@@ -66,3 +66,16 @@ def test_export_contains_everything_the_backend_needs():
     assert len(out["vocabulary"]) == len(out["idf"])
     assert len(out["vectors"]) == len(out["slugs"]) == 22
     assert len(out["vectors"][0]) == len(out["attrFeatures"]) + len(out["vocabulary"])
+
+
+def test_relevance_labels_valid_and_pass_threshold():
+    rows = load_relevance()
+    assert len(rows) >= 15
+    valid_slugs = {p["slug"] for p in PRODUCTS}
+    for row in rows:
+        slugs = row["relevant_slugs"].split(";")
+        assert slugs and all(s in valid_slugs for s in slugs)
+    metrics = relevance_metrics(PRODUCTS, rows, ModelConfig())
+    assert metrics is not None
+    assert metrics["precision@3"] >= 0.8
+    assert metrics["hit_rate@3"] >= 0.9

@@ -93,5 +93,36 @@
       "rasio_seri@3": 0.091
     }
   },
-  "relevansi_label_umkm": null
+  "relevansi_label_umkm": {
+    "rule-based (baseline)": {
+      "jumlah_skenario": 24,
+      "precision@3": 1.0,
+      "recall@3": 0.913,
+      "hit_rate@3": 1.0
+    },
+    "hybrid blend 0.2": {
+      "jumlah_skenario": 24,
+      "precision@3": 1.0,
+      "recall@3": 0.913,
+      "hit_rate@3": 1.0
+    },
+    "hybrid blend 0.4 (dipilih)": {
+      "jumlah_skenario": 24,
+      "precision@3": 1.0,
+      "recall@3": 0.913,
+      "hit_rate@3": 1.0
+    },
+    "hybrid blend 0.6": {
+      "jumlah_skenario": 24,
+      "precision@3": 1.0,
+      "recall@3": 0.913,
+      "hit_rate@3": 1.0
+    },
+    "content-only (blend 1.0)": {
+      "jumlah_skenario": 24,
+      "precision@3": 1.0,
+      "recall@3": 0.913,
+      "hit_rate@3": 1.0
+    }
+  }
 }

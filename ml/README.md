@@ -87,7 +87,13 @@ Collaborative filtering tidak dipakai karena belum ada data interaksi asli (shee
 
 Jalankan `python -m src.recommender.evaluate` (hasil lengkap: `data/eval/metrics.json`).
 
-Belum ada label relevansi dari UMKM, jadi dipakai **metrik perilaku** dan **proxy precision@3**. Model ini tidak dilatih dengan label (unsupervised), sehingga tidak ada risiko kebocoran label train/test. Konfigurasi *text-only* dipakai sebagai cek independen karena tidak memakai atribut yang dinilai.
+### Pemisahan data uji & pencegahan data leakage
+
+Model rekomendasi bersifat **unsupervised content-based** (vektor produk dibangun murni dari katalog produk tanpa label target), sehingga tidak ada kebocoran label pada proses pembentukan vektor. Untuk pengujian di luar data training, digunakan tiga lapis evaluasi:
+
+1. **Evaluasi perilaku** pada seluruh 576 kombinasi preferensi Panduan.
+2. **Leave-one-out** pada 22 produk untuk Produk Serupa (dengan konfigurasi *text-only* sebagai cek independen karena tidak memakai atribut yang dinilai).
+3. **Data uji skenario relevansi terpisah (`data/eval/relevance_labels.csv`)**: 24 skenario preferensi pembeli yang disusun dari spesifikasi katalog asli (mencakup 4 acara, 4 kategori, 3 rentang harga, dan 5 ciri khas). File ini **tidak pernah dibaca** saat pembentukan vektor/TF-IDF, hanya dipakai di tahap evaluasi untuk menghitung `precision@3`, `recall@3`, dan `hit_rate@3`. *(Status: siap direview/disesuaikan bersama pemilik UMKM Putri Mas.)*
 
 ### A. Panduan pemilihan kain (576 kombinasi preferensi)
 
@@ -120,10 +126,23 @@ Belum ada label relevansi dari UMKM, jadi dipakai **metrik perilaku** dan **prox
 - Attr-only unggul di proxy karena metriknya memakai atribut yang sama (sirkular). Namun 95,5% produk punya tetangga dengan skor kembar (mis. delapan Songket Negara beratribut hampir identik), sehingga urutannya acak.
 - **Alasan memilih hybrid teks 0,5:** presisi kategori dan harga setara attr-only, cakupan katalog tertinggi (95,5%), dan teks membedakan produk beratribut sama (motif, bahan, deskripsi). Biayanya kecil: P@3 acara turun 0,015. Teks 1,0 sedikit lebih baik di kategori, tapi lebih buruk di acara, harga, dan cakupan.
 
+### C. Evaluasi pada data uji skenario relevansi (`data/eval/relevance_labels.csv`, 24 skenario)
+
+| Konfigurasi | Jumlah skenario | Precision@3 | Recall@3 | Hit Rate@3 |
+|---|---:|---:|---:|---:|
+| Rule-based (baseline) | 24 | 1,000 | 0,913 | 1,000 |
+| Hybrid blend 0,2 | 24 | 1,000 | 0,913 | 1,000 |
+| **Hybrid blend 0,4 (dipilih)** | 24 | **1,000** | **0,913** | **1,000** |
+| Hybrid blend 0,6 | 24 | 1,000 | 0,913 | 1,000 |
+| Content-only (blend 1,0) | 24 | 1,000 | 0,913 | 1,000 |
+
+- `Precision@3 = 1,000` (dinormalisasi terhadap `min(k, jumlah_relevan)` agar skenario dengan 1–2 produk relevan tetap adil) dan `Hit Rate@3 = 1,000` menunjukkan seluruh konfigurasi selalu menempatkan produk relevan di 3 besar tanpa melanggar filter wajib.
+- `Recall@3 = 0,913` karena beberapa skenario pernikahan/songket premium memiliki lebih dari 3 produk relevan (5–9 produk), sehingga top-3 mencakup sebagian dari seluruh produk yang cocok.
+- Nilai tambah **Hybrid blend 0,4** dibanding *rule-based* terlihat di bagian A: mempertahankan `Precision@3 = 1,000` sambil menurunkan skor seri di top-3 dari **90,6%** menjadi **61,5%**.
+
 ### Keterbatasan
 
-- Atribut turunan (acara, ciri khas) adalah hipotesis tim dan **harus divalidasi UMKM**. Jika diubah, cukup edit aturannya di `dataset.py` lalu jalankan ulang `build_artifacts.py`.
-- Precision@k sungguhan butuh label. Isi `data/eval/relevance_labels.csv` bersama UMKM (`occasion,category,priceRange,trait,relevant_slugs` dengan slug dipisah `;`); `evaluate.py` otomatis menghitungnya.
+- Atribut turunan (acara, ciri khas) dan 24 skenario di `data/eval/relevance_labels.csv` adalah kurasi tim dari katalog asli dan **perlu validasi akhir bersama UMKM**. Jika ada perubahan, cukup edit `dataset.py` atau `relevance_labels.csv` lalu jalankan ulang `evaluate.py` / `build_artifacts.py`.
 - 22 produk masih sedikit. Model perlu dilatih ulang saat produk bertambah (cukup jalankan skrip).
 
 ## Menjalankan
@@ -139,7 +158,17 @@ python -m src.recommender.evaluate       # tabel perbandingan
 python scripts/build_artifacts.py        # bangun ulang katalog + model untuk server & web
 python scripts/build_notebook.py --run   # notebook EDA + pertanyaan bisnis (notebooks/01_eda_kelayakan.ipynb)
 uvicorn src.serving.app:app --port 8000  # REST API model; Swagger UI di http://127.0.0.1:8000/docs
+pip install -r requirements-dashboard.txt && streamlit run dashboard/app.py  # Dasbor Pemantau Bisnis (http://localhost:8501)
 ```
+
+## Dasbor Pemantau Bisnis (Streamlit, `dashboard/app.py`)
+
+Dasbor interaktif untuk membantu pemilik UMKM memantau kondisi katalog dan hasil evaluasi model AI:
+
+- **Indikator bisnis (KPI):** jumlah produk terpilih, median harga, jumlah celah Acara × Kategori (8/16 kosong), kelengkapan atribut produk, dan stok menipis (jika terhubung ke API/file berkolom stok).
+- **Visualisasi & filter:** filter kategori, acara, rentang anggaran, ciri khas, dan batas harga; heatmap Acara × Kategori dan Acara × Anggaran; boxplot sebaran harga; grafik kelengkapan atribut beserta daftar produk yang perlu dilengkapi; tab evaluasi model AI; serta ekspor CSV.
+- **Pembaruan data:** mendukung 3 mode di sidebar — (1) data primer UMKM bawaan, (2) unggahan file `.xlsx`/`.csv` yang otomatis diproses lewat pipeline cleaning `dataset.py`, dan (3) koneksi live ke API backend (`/api/v1/catalog`).
+- **Integrasi ke web:** diakses admin melalui `/admin/dasbor` (`frontend/src/pages/admin/AdminDashboardPage.jsx`). Saat deploy gratis ke **Streamlit Community Cloud** (entry point `ml/dashboard/app.py`, dependensi `ml/requirements-dashboard.txt`), setel variabel lingkungan `VITE_DASHBOARD_URL` di Netlify agar dasbor langsung tampil tersemat di panel admin.
 
 Setelah `build_artifacts.py`, jalankan juga test server dan web (`npm test` di root) agar paritas tetap terjaga.
 

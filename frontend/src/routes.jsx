@@ -1,4 +1,5 @@
 import RootLayout from "@/layouts/RootLayout";
+import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminProductFormPage from "@/pages/admin/AdminProductFormPage";
 import AdminProductsPage from "@/pages/admin/AdminProductsPage";
 import AboutPage from "@/pages/AboutPage";
@@ -31,6 +32,7 @@ export const routes = [
       { path: "masuk", element: <MasukPage /> },
       { path: "produk/:slug", element: <ProductPage /> },
       { path: "admin", element: <AdminProductsPage /> },
+      { path: "admin/dasbor", element: <AdminDashboardPage /> },
       { path: "admin/produk/baru", element: <AdminProductFormPage /> },
       { path: "admin/produk/:id", element: <AdminProductFormPage /> },
       { path: "*", element: <NotFoundPage /> },
