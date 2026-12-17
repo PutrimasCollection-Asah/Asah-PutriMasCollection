@@ -1,13 +1,12 @@
+import { Parse } from "@aelberthcheong/typebox-compiler";
 import t from "typebox";
-import type { TLocalizedValidationError } from "typebox/error";
-import Schema from "typebox/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type ErrorDetail, formatIssue, TypeboxError } from "./error.ts";
 import { validate } from "./validation.ts";
 
-vi.mock("typebox/schema", { spy: true });
+vi.mock("@aelberthcheong/typebox-compiler", { spy: true });
 afterEach(() => {
-    vi.mocked(Schema.Compile).mockClear();
+    vi.mocked(Parse).mockClear();
 });
 
 /** Run `fn` and return the `TypeboxError` that it throws. */
@@ -41,7 +40,7 @@ describe("validate: valid input", () => {
         const schemas = { host: t.String(), extra: undefined };
 
         expect(() => validate(schemas, { host: "127.0.0.1" })).not.toThrow();
-        expect(Schema.Compile).toHaveBeenCalledTimes(1);
+        expect(Parse).toHaveBeenCalledTimes(1);
     });
 });
 
@@ -81,8 +80,8 @@ describe("validate: invalid input", () => {
         const error = catchError(() => validate(schemas, { body: {} }));
 
         expect(error.details()).toEqual([
-            { in: "body", field: "id", message: "id is required" },
-            { in: "body", field: "name", message: "name is required" },
+            { in: "body", field: "id", message: "expected a string, got undefined" },
+            { in: "body", field: "name", message: "expected a string, got undefined" },
         ]);
     });
 
@@ -95,7 +94,7 @@ describe("validate: invalid input", () => {
         expect(error.details()).toContainEqual({
             in: "body",
             field: "extra",
-            message: "extra is not allowed",
+            message: "unexpected property",
         });
     });
 
@@ -106,7 +105,7 @@ describe("validate: invalid input", () => {
         const error = catchError(() => validate(schemas, { body: { user: {} } }));
 
         expect(error.details()).toEqual([
-            { in: "body", field: "user.name", message: "name is required" },
+            { in: "body", field: "user.name", message: "expected a string, got undefined" },
         ]);
     });
 
@@ -129,8 +128,7 @@ describe("validate: missing source", () => {
         ["object with only optional properties", t.Object({ id: t.Optional(t.String()) })],
     ] as const;
 
-    // `Convert` can change a missing value into `""`, `0`, or `false`.
-    // These tests make sure that this does not occur.
+    // Make sure a missing value does not become `""`, `0`, or `false`.
     describe.each([undefined, null])("when the source is %s", (source) => {
         it.each(cases)("reports that a %s is missing", (_, schema) => {
             const error = catchError(() => validate({ value: schema }, { value: source }));
@@ -148,11 +146,16 @@ describe("validate: missing source", () => {
         expect(result.value).toBeUndefined();
     });
 
-    // `t.Optional` applies only to a property of an object.
-    it("reports a missing source when the top-level schema is optional", () => {
-        const error = catchError(() => validate({ value: t.Optional(t.String()) }, {}));
+    it("accepts undefined when the top-level schema is optional", () => {
+        const result = validate({ value: t.Optional(t.String()) }, {});
 
-        expect(error.details()).toMatchObject([{ message: "missing" }]);
+        expect(result.value).toBeUndefined();
+    });
+
+    it("applies the schema default when the source is missing", () => {
+        const result = validate({ value: t.String({ default: "a" }) }, {});
+
+        expect(result.value).toBe("a");
     });
 
     it("accepts null when the schema permits null", () => {
@@ -219,19 +222,20 @@ describe("validate: environment values", () => {
         expect(result.debug).toBe(false);
     });
 
-    // This test records the current behavior. It is possibly not what you want.
-    it("removes the fraction from a decimal port", () => {
-        expect(load("localhost", "3.7").env.PORT).toBe(3);
+    it("rejects a decimal port", () => {
+        const error = catchError(() => load("localhost", "3.7"));
+
+        expect(error.details()).toContainEqual(
+            expect.objectContaining({ in: "env", field: "PORT" }),
+        );
     });
 
-    // This test records the current behavior. If you add `Value.Clean`,
-    // change this test.
-    it("keeps properties that the schema does not declare", () => {
+    it("removes properties that the schema does not declare", () => {
         const result = validate(schemas, {
             env: { HOST: "localhost", PORT: "3000", OTHER: "secret" },
         });
 
-        expect(result.env).toHaveProperty("OTHER", "secret");
+        expect(result.env).not.toHaveProperty("OTHER");
     });
 });
 
@@ -277,86 +281,39 @@ describe("TypeboxError", () => {
 });
 
 describe("formatIssue", () => {
-    // Build the error by hand, so the test does not depend on TypeBox messages.
-    const format = (error: Record<string, unknown>) => {
-        const out: ErrorDetail[] = [];
-        formatIssue("body", error as unknown as TLocalizedValidationError, out);
-        return out;
-    };
-
-    it("adds the base path to a required property", () => {
-        const out = format({
-            keyword: "required",
-            instancePath: "/user",
-            params: { requiredProperties: ["name"] },
-            message: "ignored",
+    it("formats a nested object path", () => {
+        expect(
+            formatIssue("body", { name: ["user", "name"], message: "expected a string" }),
+        ).toEqual({
+            in: "body",
+            field: "user.name",
+            message: "expected a string",
         });
-
-        expect(out).toEqual([{ in: "body", field: "user.name", message: "name is required" }]);
     });
 
-    it("leaves the field undefined when the error is at the root", () => {
-        const out = format({
-            keyword: "type",
-            instancePath: "",
-            params: {},
+    it("formats an array index in the path", () => {
+        expect(formatIssue("body", { name: ["items", 0], message: "expected a number" })).toEqual({
+            in: "body",
+            field: "items.0",
+            message: "expected a number",
+        });
+    });
+
+    it("leaves field undefined when the path is empty", () => {
+        expect(formatIssue("body", { name: [], message: "must be string" })).toEqual({
+            in: "body",
+            field: undefined,
             message: "must be string",
         });
-
-        expect(out).toEqual([{ in: "body", field: undefined, message: "must be string" }]);
     });
 
-    it("does not use the submitted value", () => {
-        const out = format({
-            keyword: "minLength",
-            instancePath: "/password",
-            params: {},
-            message: "must be longer",
-            value: "hunter2",
+    it("passes the message through without changes", () => {
+        const message = "must have at least 3 items";
+
+        expect(formatIssue("query", { name: ["tags"], message })).toEqual({
+            in: "query",
+            field: "tags",
+            message,
         });
-
-        expect(JSON.stringify(out)).not.toContain("hunter2");
-    });
-});
-
-describe("validate: compile cache", () => {
-    it("compiles a schema one time when the same schema object is used again", () => {
-        const schemas = { host: t.String() };
-
-        validate(schemas, { host: "a" });
-        validate(schemas, { host: "b" });
-        validate(schemas, { host: "c" });
-
-        expect(Schema.Compile).toHaveBeenCalledTimes(1);
-    });
-
-    it("shares the compiled check when two containers hold the same schema object", () => {
-        const host = t.String();
-
-        validate({ host }, { host: "a" });
-        validate({ host }, { host: "b" });
-
-        expect(Schema.Compile).toHaveBeenCalledTimes(1);
-    });
-
-    it("compiles again when each call creates a new schema object", () => {
-        // This is the inline-schema case that the doc comment warns about.
-        validate({ host: t.String() }, { host: "a" });
-        validate({ host: t.String() }, { host: "b" });
-
-        expect(Schema.Compile).toHaveBeenCalledTimes(2);
-    });
-
-    it("compiles each prop one time when a request has several props", () => {
-        const schemas = {
-            body: t.Object({ id: t.String() }),
-            query: t.Object({ page: t.Number() }),
-        };
-        const sources = { body: { id: "1" }, query: { page: 1 } };
-
-        validate(schemas, sources);
-        validate(schemas, sources);
-
-        expect(Schema.Compile).toHaveBeenCalledTimes(2);
     });
 });

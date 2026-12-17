@@ -27,8 +27,9 @@ export type ValidatedHandler<S extends Schemas<string>> = (
 ) => unknown;
 
 /**
- * {@linkcode withValidation} validates params, body, and query with the given schemas.
- * Stores the validated and parsed result(s) in `res.locals.input`.
+ * {@linkcode withValidation} parses params, body, and query with `@aelberthcheong/typebox-compiler`.
+ * It coerces string numbers and booleans in params and query, removes undeclared properties,
+ * and stores the result in `res.locals.input`.
  */
 export function withValidation<const S extends Schemas<string>>(schemas: S) {
     return (req: Request, res: Response, next: NextFunction) => {

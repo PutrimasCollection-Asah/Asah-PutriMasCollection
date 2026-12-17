@@ -1,49 +1,26 @@
-import type t from "typebox";
-import Schema from "typebox/schema";
-import { Settings } from "typebox/system";
-import Value from "typebox/value";
+import { Parse } from "@aelberthcheong/typebox-compiler";
+import type { StaticDecode, TSchema } from "typebox";
 import { type ErrorDetail, formatIssue, TypeboxError } from "./error.ts";
 
-export type Schemas<T extends string> = { [U in T]?: t.TSchema };
+export type Schemas<T extends string> = { [U in T]?: TSchema };
 
 export type Parsed<S extends Schemas<string>> = {
-    [K in keyof S]: S[K] extends t.TSchema ? t.Static<S[K]> : never;
+    [K in keyof S]: S[K] extends TSchema ? StaticDecode<S[K]> : never;
 };
 
 /** The maximum number of error items in one failed validation. */
-const MAX_ISSUES = 20;
-Settings.Set({ maxErrors: MAX_ISSUES });
+export const MAX_ISSUES = 20;
 
 /**
- * Memoizes compiled schemas.
+ * {@linkcode validate} parses, coerces, and checks properties against their schemas.
  *
- * Uses a `WeakMap` so the garbage collector can free a schema once it's no longer
- * referenced. Ephemeral schemas (e.g. per-tenant, config, or test schemas) can be
- * freed automatically, while module-scoped route schemas persist for the lifetime
- * of the process.
- *
- * @see https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/WeakMap
- */
-const memo = new WeakMap<t.TSchema, ReturnType<typeof Schema.Compile>>();
-const compile = (s: t.TSchema) => {
-    let m = memo.get(s);
-    if (!m) {
-        m = Schema.Compile(s);
-        memo.set(s, m);
-    }
-    return m;
-};
-
-/**
- * {@linkcode validate} perform validation, parsing and coerce properties against their schemas.
- *
- * Notes
- * - Do not change {@linkcode schemas} object after it has been passed into the function.
- *   As the compiled schema would differ from the modified schema.
- * - The function does not convert a source that is `undefined` or `null`.
- *   If the schema does not accept the source, the function reports one
- *   `missing` item for that prop. This is also true for a schema that has
- *   only optional properties.
+ * Notes:
+ * - Do not change {@linkcode schemas} after you pass it to this function.
+ * - `@aelberthcheong/typebox-compiler` compiles each schema one time and caches it by object reference.
+ * - It coerces numeric and boolean strings, applies defaults, and removes undeclared properties.
+ * - It returns new objects and arrays, so it does not change the source.
+ * - A missing source (`undefined` or `null`) that the schema rejects gives one `missing` item.
+ * - A schema `default` or a top-level `t.Optional` accepts a missing source.
  *
  * @param schemas - The schema for each prop, for example `body` or `query`.
  * @param sources - The data to check. Use the same prop names as `schemas`.
@@ -68,7 +45,7 @@ const compile = (s: t.TSchema) => {
  * const search = (req: Request) =>
  *     validate(query, { body: req.body === undefined ? {} : req.body });
  *
- * // Wrong: Each call creates a new schema, thus each call compiles it.
+ * // Wrong: Each call creates a new schema, so each call compiles it.
  * //        Do not use an inline schema.
  * const handler = (req: Request) =>
  *     validate({ body: t.Object({ id: t.String() }) }, { body: req.body });
@@ -81,36 +58,30 @@ export function validate<const S extends Schemas<string>>(
     const parsed: Record<string, unknown> = {};
     const detail: ErrorDetail[] = [];
 
-    for (const [prop, schema] of Object.entries(schemas) as [string, t.TSchema | undefined][]) {
+    for (const [prop, schema] of Object.entries(schemas) as [string, TSchema | undefined][]) {
         if (!schema) {
             continue;
         }
 
         const source = sources[prop];
-        const missing = source === undefined || source === null;
+        const result = Parse(schema, source);
 
-        // `Convert` mutates value in place, so passed in a clone
-        const input = missing ? source : Value.Convert(schema, structuredClone(source));
-        const check = compile(schema);
-
-        if (check.Check(input)) {
-            parsed[prop] = input;
+        if (result.success) {
+            parsed[prop] = result.data;
             continue;
         }
 
-        // The source is missing and the schema does not accept it.
-        // Do not run the slow error walk.
-        if (missing) {
+        // Report one `missing` item when the source is `undefined` or `null`.
+        if (source === undefined || source === null) {
             detail.push({ in: prop, message: "missing" });
             continue;
         }
 
-        const [, errs] = check.Errors(input);
-        for (const err of errs) {
+        for (const issue of result.issues) {
             if (detail.length >= MAX_ISSUES) {
                 break;
             }
-            formatIssue(prop, err, detail);
+            detail.push(formatIssue(prop, issue));
         }
     }
 
