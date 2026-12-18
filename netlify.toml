@@ -1,9 +1,18 @@
-# Front-end di Netlify (gratis). Header keamanan: frontend/public/_headers.
-# Proxy /api ke back-end dan fallback SPA: frontend/public/_redirects.
+# Frontend dilayani Cloudflare. Netlify hanya membangun API Express.
 [build]
-  base = "frontend"
-  command = "npm ci && npm run build"
-  publish = "dist"
+  base = "backend"
+  command = "npx prisma generate && npm run build"
+  publish = "netlify/public"
+  functions = "netlify/functions"
 
 [build.environment]
   NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
