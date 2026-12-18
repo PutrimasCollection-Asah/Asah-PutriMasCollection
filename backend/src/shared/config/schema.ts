@@ -10,6 +10,8 @@ export const config = {
     NODE_ENV: t.Enum(["development", "production", "test"]),
     LOG_LEVEL: t.Enum(["debug", "info", "warn", "error"]),
     N_REVERSE_PROXY: t.Integer({ minimum: 0, maximum: 3 }),
+    AI_RELAY_KEY: optional(t.String({ pattern: "^[a-f0-9]{64}$" })),
+    AI_PROVIDER: optional(t.Enum(["local", "gemini", "off"])),
     /** Kunci Google Gemini untuk fitur AI generatif. Kosong: fitur AI dimatikan dengan pesan jelas. */
     GEMINI_API_KEY: optional(t.String({ minLength: 10, maxLength: 200 })),
     /** Nama model Gemini; bawaan `gemini-flash-latest`. */

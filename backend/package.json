@@ -35,6 +35,7 @@
         "pino-http": "^11.0.0",
         "postgres": "^4.1.1",
         "rate-limiter-flexible": "^11.4.1",
+        "serverless-http": "^4.0.0",
         "typebox": "^1.4.7"
     }
 }

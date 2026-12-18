@@ -14,6 +14,7 @@ import { adminProductRoutes, productPublicRoutes } from "./modules/products/modu
 import type { ProductDeps } from "./modules/products/service.ts";
 import catalogRoutes from "./modules/recommendations/module.ts";
 import type { RemoteModel } from "./modules/recommendations/remote.ts";
+import { type ShopStore, shopRoutes } from "./modules/shop/module.ts";
 import signupSession from "./modules/signup_sessions/module.ts";
 import userSession from "./modules/users/module.ts";
 import type { Config } from "./shared/config/config.ts";
@@ -23,6 +24,7 @@ import type { Logger } from "./shared/logger/logger.ts";
 const RouteNotFoundError = createClientError("NOT_FOUND", 404, "Not Found");
 
 export interface ServerDeps {
+    shop?: ShopStore;
     /** Tanpa ini, rute akun (`/sign-up`, `/login`, `/logout`, `/me`) tidak dipasang. */
     auth?: AuthDeps;
     /** Tanpa ini, katalog dari database (`/v1/catalog`, `/v1/media`) dan rute `/admin` tidak dipasang. */
@@ -72,6 +74,8 @@ export function createServer(
     if (deps.auth) server.use("/sign-up", signupSession(deps.auth));
     // Katalog + model rekomendasi (data tim Data Science, model dari folder ml/).
     if (deps.products) server.use("/v1", productPublicRoutes(deps.products));
+    if (deps.auth && deps.shop && deps.products)
+        server.use("/v1/shop", shopRoutes(deps.auth, deps.products, deps.shop));
     server.use(
         "/v1",
         catalogRoutes(undefined, deps.ml, (err, what) =>

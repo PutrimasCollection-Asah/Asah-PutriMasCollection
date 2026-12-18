@@ -14,7 +14,7 @@ import { type AiGeneration, type AiRepo, createAiRepo } from "./repo.ts";
 /** Semua yang dibutuhkan fitur AI generatif. Diberikan dari luar agar mudah diuji. */
 export interface AiDeps {
     repo: AiRepo;
-    /** `null` jika `GEMINI_API_KEY` belum diisi: fitur dimatikan dengan pesan yang jelas. */
+    /** `null` jika penyedia tidak aktif: fitur dimatikan dengan pesan yang jelas. */
     generator: TextGenerator | null;
     limits: { generate: RateLimit };
     /** Batas tunggu jawaban model sebelum dianggap lambat. */
@@ -23,6 +23,8 @@ export interface AiDeps {
 }
 
 export interface AiConfig {
+    AI_PROVIDER?: "local" | "gemini" | "off" | undefined;
+    AI_RELAY_KEY?: string | undefined;
     GEMINI_API_KEY?: string | undefined;
     GEMINI_MODEL?: string | undefined;
 }
@@ -30,18 +32,54 @@ export interface AiConfig {
 /** Alias Google untuk model Flash terbaru, agar tidak perlu diganti saat versi lama dipensiunkan. */
 export const DEFAULT_GEMINI_MODEL = "gemini-flash-latest";
 
+export function selectGenerator(conf: AiConfig): TextGenerator | null {
+    return (conf.AI_PROVIDER ?? "local") === "local"
+        ? {
+              model: "Qwen2.5-1.5B-Instruct",
+              async generate(_prompt, signal, input) {
+                  const response = await fetch(
+                      conf.AI_RELAY_KEY
+                          ? "https://putrimas-ai.reamura.workers.dev/generate"
+                          : "http://127.0.0.1:8000/internal/product-description",
+                      {
+                          method: "POST",
+                          headers: {
+                              "Content-Type": "application/json",
+                              ...(conf.AI_RELAY_KEY
+                                  ? { Authorization: `Bearer ${conf.AI_RELAY_KEY}` }
+                                  : {}),
+                          },
+                          redirect: "error",
+                          signal,
+                          body: JSON.stringify(input),
+                      },
+                  );
+                  if (!response.ok)
+                      throw new AiFailed(
+                          "AI lokal belum siap atau draf tidak lolos pemeriksaan. Cek Docker dan isian produk, atau tulis manual.",
+                      );
+                  const result = (await response.json()) as { description: string; model: string };
+                  if (result.model !== this.model || typeof result.description !== "string")
+                      throw new AiFailed();
+                  return result.description;
+              },
+          }
+        : conf.AI_PROVIDER === "gemini" && conf.GEMINI_API_KEY
+          ? createGeminiGenerator({
+                apiKey: conf.GEMINI_API_KEY,
+                model: conf.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
+            })
+          : null;
+}
+
 export function createAiDeps(db: Database, conf: AiConfig): AiDeps {
+    const local = (conf.AI_PROVIDER ?? "local") === "local";
     return {
         repo: createAiRepo(db),
-        generator: conf.GEMINI_API_KEY
-            ? createGeminiGenerator({
-                  apiKey: conf.GEMINI_API_KEY,
-                  model: conf.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
-              })
-            : null,
+        generator: selectGenerator(conf),
         // Kuota gratis Gemini terbatas; 20 permintaan per 10 menit per admin sudah cukup longgar.
         limits: { generate: { points: 20, duration: 10 * 60 } },
-        timeoutMs: 20_000,
+        timeoutMs: local ? (conf.AI_RELAY_KEY ? 43_000 : 240_000) : 20_000,
         now: () => Date.now(),
     };
 }
@@ -87,6 +125,7 @@ export async function describeProduct(
         const raw = await deps.generator.generate(
             buildDescriptionPrompt(input),
             AbortSignal.timeout(deps.timeoutMs),
+            input,
         );
         const description = cleanDescription(raw);
         if (!description) {

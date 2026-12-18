@@ -10,7 +10,7 @@ import { type AiDeps, describeProduct, history } from "./service.ts";
  * Dipasang di `/admin/ai`, khusus akun admin. Layanan AI generatif hanya dipanggil dari back-end;
  * API key tidak pernah sampai ke browser.
  *
- *   POST /admin/ai/product-description   tulis deskripsi produk dari isian formulir (Gemini)
+ *   POST /admin/ai/product-description   tulis deskripsi produk dari isian formulir
  *   GET  /admin/ai/history?limit=10      riwayat hasil AI (berhasil & gagal) dari database
  */
 export function aiWriterRoutes(deps: AiDeps, auth: AuthDeps) {

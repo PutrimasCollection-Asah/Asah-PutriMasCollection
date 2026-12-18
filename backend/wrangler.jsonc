@@ -1,0 +1,11 @@
+{
+  "name": "putrimas-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "alias": { "pino": "./node_modules/pino/pino.js" },
+  "durable_objects": {"bindings":[{"name":"API","class_name":"PutrimasApi"}]},
+  "migrations": [{"tag":"v1","new_sqlite_classes":["PutrimasApi"]}]
+}

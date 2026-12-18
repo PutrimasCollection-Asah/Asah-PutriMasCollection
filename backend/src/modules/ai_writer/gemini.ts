@@ -1,5 +1,5 @@
 import { createClientError } from "../../shared/errors/error.ts";
-import type { Prompt } from "./prompt.ts";
+import type { DescriptionInput, Prompt } from "./prompt.ts";
 
 /**
  * Kegagalan layanan AI. Semuanya membawa pesan yang bisa langsung ditampilkan ke admin, dan selalu
@@ -36,7 +36,7 @@ export const AiFailed = createClientError(
 export interface TextGenerator {
     /** Nama model, disimpan di riwayat. */
     model: string;
-    generate(prompt: Prompt, signal: AbortSignal): Promise<string>;
+    generate(prompt: Prompt, signal: AbortSignal, input?: DescriptionInput): Promise<string>;
 }
 
 export interface GeminiOptions {

@@ -8,13 +8,14 @@ import { createAuthDeps } from "./modules/auth_sessions/service.ts";
 import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
 import { DATA } from "./modules/recommendations/catalog.ts";
 import { createRemoteModel } from "./modules/recommendations/remote.ts";
+import { createShopStore } from "./modules/shop/module.ts";
 import { createConfig } from "./shared/config/config.ts";
 import { createDatabase } from "./shared/database/sql.ts";
 import { createLogger } from "./shared/logger/logger.ts";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => unknown;
 
-async function assemble(): Promise<Handler> {
+export async function assemble(logDestination?: { write(msg: string): void }): Promise<Handler> {
     // HOST dan PORT wajib di skema konfigurasi, tetapi tidak dipakai di serverless.
     process.env.HOST ||= "0.0.0.0";
     process.env.PORT ||= "8080";
@@ -24,18 +25,20 @@ async function assemble(): Promise<Handler> {
     // Dimuat saat dibutuhkan agar tidak ada impor melingkar dengan server.ts.
     const { createServer } = await import("./server.ts");
     const conf = createConfig();
-    const root = createLogger(conf.LOG_LEVEL);
+    const root = createLogger(conf.LOG_LEVEL, logDestination);
     const sql = createDatabase(conf.DB_APP_URL);
     const auth = createAuthDeps(sql, { secureCookies: conf.NODE_ENV === "production" });
     const products = createProductDeps(sql);
     const ai = createAiDeps(sql, conf);
     const ml = conf.ML_API_URL ? createRemoteModel({ url: conf.ML_API_URL }) : undefined;
-    const app = createServer(conf, root, { auth, products, ai, ml });
+    const app = createServer(conf, root, { auth, products, ai, ml, shop: createShopStore(sql) });
 
-    // Mengisi tabel produk dari katalog bawaan sekali per instance baru; kegagalan tidak menghentikan server.
-    await seedFromCatalog(products, DATA.products).catch((err: unknown) => {
+    // Mengisi tabel produk dari katalog bawaan sekali per instance baru. Kegagalan tidak menghentikan
+    // server, dan startup menunggu paling lama 3 detik agar database yang lambat tidak menggantung request.
+    const seeding = seedFromCatalog(products, DATA.products).catch((err: unknown) => {
         root.warn({ err }, "product seeding skipped (database not ready?)");
     });
+    await Promise.race([seeding, new Promise((resolve) => setTimeout(resolve, 3000))]);
     return app;
 }
 

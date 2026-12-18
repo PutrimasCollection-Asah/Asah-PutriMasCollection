@@ -18,6 +18,7 @@ const MARKER: Record<string, string> = {
     "001_auth.sql": "users",
     "002_products.sql": "products",
     "003_ai_generations.sql": "ai_generations",
+    "004_customer_shop.sql": "customer_shop",
 };
 
 /** Baris perintah psql (mis. `\set ON_ERROR_STOP on`) tidak dimengerti server; dibuang. */

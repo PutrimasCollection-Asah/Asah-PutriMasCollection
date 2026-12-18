@@ -14,6 +14,16 @@ const validEnv = {
 const names = Object.keys(validEnv) as (keyof typeof validEnv)[];
 
 beforeEach(() => {
+    // Keep local credentials out of assertion diffs when running tests with an env file.
+    for (const key of [
+        "AI_RELAY_KEY",
+        "AI_PROVIDER",
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "ML_API_URL",
+    ]) {
+        vi.stubEnv(key, undefined);
+    }
     for (const name of names) {
         vi.stubEnv(name, validEnv[name]);
     }

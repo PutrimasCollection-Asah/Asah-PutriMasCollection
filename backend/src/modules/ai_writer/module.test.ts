@@ -1,5 +1,5 @@
 import type { AddressInfo } from "node:net";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepo } from "../../../test/support/memory_repo.ts";
 import { createServer } from "../../server.ts";
 import { createPasswordHasher } from "../../shared/auth/password.ts";
@@ -15,7 +15,7 @@ import {
 } from "./gemini.ts";
 import { buildDescriptionPrompt, cleanDescription, DESCRIPTION_MAX } from "./prompt.ts";
 import { createMemoryAiRepo } from "./repo.ts";
-import type { AiDeps } from "./service.ts";
+import { type AiDeps, selectGenerator } from "./service.ts";
 
 const INPUT = {
     name: "Selendang Songket Merah",
@@ -27,6 +27,28 @@ const INPUT = {
     occasions: ["pernikahan" as const],
     traits: ["tenun-songket" as const, "sutra" as const],
 };
+
+it("lokal tidak mengirim data ke Gemini saat FastAPI gagal", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 502 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+        const gen = selectGenerator({ GEMINI_API_KEY: "dummy-key-only" });
+        await expect(
+            gen?.generate(buildDescriptionPrompt(INPUT), AbortSignal.timeout(1000), INPUT),
+        ).rejects.toMatchObject({ code: "AI_FAILED" });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledWith(
+            "http://127.0.0.1:8000/internal/product-description",
+            expect.objectContaining({ body: JSON.stringify(INPUT), redirect: "error" }),
+        );
+        expect(selectGenerator({ AI_PROVIDER: "off" })).toBeNull();
+        expect(
+            selectGenerator({ AI_PROVIDER: "gemini", GEMINI_API_KEY: "dummy-key-only" })?.model,
+        ).toContain("gemini");
+    } finally {
+        vi.unstubAllGlobals();
+    }
+});
 
 describe("prompt terstruktur", () => {
     it("berisi aturan gaya, contoh few-shot, lalu isian produk", () => {
@@ -199,6 +221,24 @@ describe("rute /admin/ai", () => {
                 ?.split(";")[0] ?? ""
         );
     }
+
+    it.skipIf(process.env.RUN_LOCAL_RAG !== "1")(
+        "admin dengan FastAPI dan Qwen lokal",
+        async () => {
+            generator = selectGenerator({ AI_PROVIDER: "local" });
+            aiDeps.timeoutMs = 240000;
+            try {
+                const res = await post(INPUT, await account("admin@local.test", true));
+                expect(res.status).toBe(200);
+                const body = await res.json();
+                expect(body.description).toContain(INPUT.name);
+                expect(aiRepo.all()[0]?.model).toBe("Qwen2.5-1.5B-Instruct");
+            } finally {
+                aiDeps.timeoutMs = 50;
+            }
+        },
+        250000,
+    );
 
     it("khusus admin: 401 belum masuk, 403 pelanggan", async () => {
         expect((await post(INPUT)).status).toBe(401);
