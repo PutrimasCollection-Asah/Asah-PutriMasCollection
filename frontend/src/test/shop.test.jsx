@@ -145,36 +145,74 @@ describe("keamanan input", () => {
 });
 
 describe("halaman Favorit & Keranjang", () => {
+  function customer(initial = {}) {
+    let state = { revision: 0, wishlist: [], cart: [], recommendations: [], ...initial };
+    const api = stubApi({
+      "GET /api/me": () => json({ id: "ayu", role: "pelanggan", name: "Ayu Lestari" }),
+      "GET /api/v1/shop": () => json(state),
+      "PUT /api/v1/shop": (body) => {
+        state = { ...state, ...body, revision: state.revision + 1 };
+        return json(state);
+      },
+    });
+    return { ...api, shop: () => state };
+  }
   function renderAt(path) {
     const router = createMemoryRouter(routes, { initialEntries: [path] });
     render(<RouterProvider router={router} />);
     return router;
   }
 
+  it.each(["/favorit", "/keranjang"])(
+    "tamu diarahkan dari %s tanpa membaca pilihan lama",
+    async (path) => {
+      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify([MASKER]));
+      const { calls } = stubApi();
+      const router = renderAt(path);
+      await waitFor(() => expect(router.state.location.pathname).toBe("/masuk"));
+      expect(calls("GET /api/v1/shop")).toHaveLength(0);
+      expect(calls("PUT /api/v1/shop")).toHaveLength(0);
+    },
+  );
+
+  it("menolak akun admin di halaman favorit", async () => {
+    const { calls } = stubApi({
+      "GET /api/me": () => json({ name: "Admin", role: "admin", id: "admin" }),
+    });
+    renderAt("/favorit");
+    expect(await screen.findByText("Khusus akun pelanggan")).toBeVisible();
+    expect(calls("GET /api/v1/shop")).toHaveLength(0);
+  });
+
+  it("menampilkan hasil model dari akun dan mengabaikan daftar tamu", async () => {
+    localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify([BULAN]));
+    customer({ wishlist: [MASKER], recommendations: [BULAN] });
+    renderAt("/favorit");
+    const title = await screen.findByText("Rekomendasi dari favoritmu");
+    expect(within(title.parentElement).getByText(getProduct(BULAN).name)).toBeVisible();
+    expect(screen.getByText(/1 produk · total harga/)).toBeVisible();
+  });
+
   it("menyimpan favorit dari kartu katalog dan menampilkan jumlahnya di header", async () => {
-    stubApi();
+    const { shop } = customer();
     renderAt("/");
-    const btn = (
-      await screen.findAllByRole("button", { name: "Simpan Masker Songket ke favorit" })
-    )[0];
-    fireEvent.click(btn);
-    await waitFor(() =>
-      expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.wishlist))).toEqual([MASKER]),
-    );
-    expect(screen.getAllByRole("link", { name: "Favorit (1)" }).length).toBeGreaterThan(0);
+    const button = () => screen.getAllByLabelText("Simpan Masker Songket ke favorit")[0];
+    await waitFor(() => expect(button()).toBeEnabled(), { timeout: 4000 });
+    fireEvent.click(button());
+    await waitFor(() => expect(shop().wishlist).toEqual([MASKER]));
+    expect(localStorage.getItem(STORAGE_KEYS.wishlist)).toBeNull();
+    expect((await screen.findAllByRole("link", { name: "Favorit (1)" })).length).toBeGreaterThan(0);
   });
 
   it("keranjang menampilkan total dan draf; tombol hanya membuka draf (tidak mengirim)", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true, now: wita("08:15") });
-    const { fetchMock } = stubApi({ "GET /api/me": () => json({ name: "Ayu Lestari" }) });
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
-    localStorage.setItem(
-      STORAGE_KEYS.cart,
-      JSON.stringify([
+    const { fetchMock } = customer({
+      cart: [
         { slug: MASKER, qty: 2 },
         { slug: BULAN, qty: 1 },
-      ]),
-    );
+      ],
+    });
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     renderAt("/keranjang");
 
     expect(await screen.findByTestId("cart-total")).toHaveTextContent("Rp 850.000");
@@ -195,7 +233,8 @@ describe("halaman Favorit & Keranjang", () => {
     expect(
       fetchMock.mock.calls.every(
         ([u, init]) =>
-          ["/api/me", "/api/v1/catalog"].includes(u) && (init?.method ?? "GET") === "GET",
+          ["/api/me", "/api/v1/catalog", "/api/v1/shop"].includes(u) &&
+          (init?.method ?? "GET") === "GET",
       ),
     ).toBe(true);
 
@@ -208,18 +247,16 @@ describe("halaman Favorit & Keranjang", () => {
   });
 
   it("mengubah jumlah memperbarui total, dan hapus mengosongkan keranjang", async () => {
-    stubApi();
-    localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify([{ slug: MASKER, qty: 1 }]));
+    customer({ cart: [{ slug: MASKER, qty: 1 }] });
     renderAt("/keranjang");
     fireEvent.click(await screen.findByRole("button", { name: "Tambah jumlah Masker Songket" }));
-    expect(screen.getByTestId("cart-total")).toHaveTextContent("Rp 150.000");
+    await waitFor(() => expect(screen.getByTestId("cart-total")).toHaveTextContent("Rp 150.000"));
     fireEvent.click(screen.getByRole("button", { name: "Hapus Masker Songket dari keranjang" }));
     expect(await screen.findByText("Keranjang masih kosong")).toBeInTheDocument();
   });
 
   it("Favorit bisa dipindahkan semua ke keranjang", async () => {
-    stubApi();
-    localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify([MASKER, BULAN]));
+    const { shop } = customer({ wishlist: [MASKER, BULAN] });
     renderAt("/favorit");
     const header = await screen.findByRole("heading", { name: "Favorit Saya" });
     expect(
@@ -227,7 +264,7 @@ describe("halaman Favorit & Keranjang", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Masukkan Semua ke Keranjang/ }));
     await waitFor(() =>
-      expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.cart))).toEqual([
+      expect(shop().cart).toEqual([
         { slug: MASKER, qty: 1 },
         { slug: BULAN, qty: 1 },
       ]),

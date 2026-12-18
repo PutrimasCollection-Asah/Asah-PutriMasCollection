@@ -19,7 +19,7 @@ const STATIC_CATALOG = { products: PRODUCTS, getProduct: getStatic };
  *
  * @param {import("@/data/products").GuidePrefs} prefs
  * @param {{ request?: typeof api, catalog?: { products: import("@/data/products").Product[], getProduct: (slug: string) => import("@/data/products").Product | undefined } }} [options]
- * @returns {Promise<{ items: import("@/data/products").Recommendation[], source: "model" | "lokal" }>}
+ * @returns {Promise<{ items: import("@/data/products").Recommendation[], source: "model" | "lokal", engine?: "express" | "fastapi" }>}
  */
 export async function fetchRecommendations(
   prefs,
@@ -29,7 +29,7 @@ export async function fetchRecommendations(
   if (!prefs?.occasion) return { items: [], source: "lokal" };
   try {
     const json = Object.fromEntries(Object.entries(prefs).filter(([, v]) => v !== undefined));
-    const { items } = await request("/v1/recommendations", {
+    const { items, engine } = await request("/v1/recommendations", {
       method: "POST",
       json: { ...json, limit: 12 },
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -44,7 +44,7 @@ export async function fetchRecommendations(
     const merged = extra.length
       ? [...fromModel, ...extra].sort((a, b) => b.score - a.score)
       : fromModel;
-    return { items: merged, source: "model" };
+    return { items: merged, source: "model", engine };
   } catch (err) {
     console.warn("Rekomendasi dari server gagal, memakai aturan lokal:", err);
     return local();

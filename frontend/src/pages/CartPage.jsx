@@ -12,6 +12,7 @@ import {
   buildDraft,
   cartLines,
   cartSummary,
+  maxQtyFor,
   draftAllowance,
   formatWait,
   greeting,
@@ -29,7 +30,7 @@ function initialName(user) {
 }
 
 export default function CartPage() {
-  const { cart, setQty, removeFromCart, clearCart } = useShop();
+  const { cart, setQty, removeFromCart, clearCart, saving } = useShop();
   const { getProduct } = useCatalog();
   const { user } = useAuth();
   const [name, setName] = useState(() => initialName(user));
@@ -159,6 +160,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => removeFromCart(p.slug)}
+                        disabled={saving}
                         aria-label={`Hapus ${p.name} dari keranjang`}
                         className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
                       >
@@ -170,7 +172,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => setQty(p.slug, qty - 1)}
-                          disabled={qty <= 1}
+                          disabled={saving || qty <= 1}
                           aria-label={`Kurangi jumlah ${p.name}`}
                           className="grid size-8 place-items-center rounded-full disabled:opacity-40"
                         >
@@ -185,7 +187,7 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => setQty(p.slug, qty + 1)}
-                          disabled={qty >= LIMITS.qtyMax}
+                          disabled={saving || qty >= maxQtyFor(p)}
                           aria-label={`Tambah jumlah ${p.name}`}
                           className="grid size-8 place-items-center rounded-full disabled:opacity-40"
                         >
@@ -202,9 +204,9 @@ export default function CartPage() {
             </ul>
             <button
               type="button"
-              onClick={() => {
-                clearCart();
-                toast("Keranjang dikosongkan");
+              disabled={saving}
+              onClick={async () => {
+                if (await clearCart()) toast("Keranjang dikosongkan");
               }}
               className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
@@ -265,7 +267,7 @@ export default function CartPage() {
             <button
               type="button"
               onClick={openDraft}
-              disabled={waiting}
+              disabled={waiting || saving}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-whatsapp text-base font-semibold text-whatsapp-foreground shadow-sm hover:bg-whatsapp-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon name="chat" />

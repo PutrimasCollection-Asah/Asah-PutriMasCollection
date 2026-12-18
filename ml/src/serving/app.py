@@ -221,3 +221,8 @@ def recommend(prefs: Preferences) -> RecommendResponse:
 )
 def similar(slug: str, limit: int = Query(default=4, ge=1, le=15)) -> SimilarResponse:
     return get_service().similar(slug, limit)
+
+# Fitur ini hanya diaktifkan oleh Compose lokal yang terikat ke loopback.
+if os.getenv("LOCAL_WRITER") == "1":
+    from .writer import register
+    register(app, get_service)

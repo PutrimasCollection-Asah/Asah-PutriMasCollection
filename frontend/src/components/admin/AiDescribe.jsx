@@ -7,7 +7,7 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 /**
- * Tombol "Tulis dengan AI" untuk deskripsi produk. Model generatif (Gemini) dipanggil lewat back-end;
+ * Tombol "Tulis dengan AI" untuk deskripsi produk. Model generatif dipanggil lewat back-end;
  * hasilnya mengisi kolom deskripsi dan bisa dibatalkan. Saat AI gagal, lambat, atau kuotanya habis,
  * pesan dari server ditampilkan dan admin tetap bisa menulis sendiri.
  */
@@ -22,7 +22,11 @@ export function AiDescribe({ form, onApply }) {
     setState("loading");
     setMessage("");
     try {
-      const { description } = await adminApi.aiDescribe(aiInput(form));
+      const { description, model, historySaved } = await adminApi.aiDescribe(aiInput(form));
+      setMessage(
+        (model ? "Model " + model + ". " : "") +
+          (historySaved === false ? "Draf ini tidak masuk riwayat AI. " : ""),
+      );
       setPrevious(form.description);
       onApply(description);
       setState("done");
@@ -85,7 +89,7 @@ export function AiDescribe({ form, onApply }) {
         ) : state === "done" ? (
           <p role="status" className="mt-2 flex items-start gap-1 text-sm text-foreground">
             <Icon name="check_circle" className="text-[18px] text-primary" />
-            Deskripsi ditulis AI. Periksa dan sesuaikan isinya sebelum menyimpan.
+            Deskripsi ditulis AI. {message}Periksa dan sesuaikan isinya sebelum menyimpan.
           </p>
         ) : state === "error" ? (
           <p role="alert" className="mt-2 flex items-start gap-1 text-sm text-destructive">
@@ -94,7 +98,7 @@ export function AiDescribe({ form, onApply }) {
           </p>
         ) : (
           <p className="mt-2 text-xs text-muted-foreground">
-            AI hanya membantu menyusun kalimat dari isian; tidak ada data yang dikarang.
+            AI menyusun draf dari isian produk. Periksa bahan, ukuran, dan motif sebelum menyimpan.
           </p>
         )}
       </div>

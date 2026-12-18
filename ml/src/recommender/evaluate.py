@@ -10,13 +10,13 @@ A. Panduan pemilihan kain: semua kombinasi preferensi (576 kombinasi)
    - rasio_seri@3: porsi kombinasi yang 3 hasil teratasnya punya skor sama
      (urutan tidak informatif, pengguna melihat angka kembar)
 
-B. Produk serupa: leave-one-out pada 16 produk, metrik proxy precision@3
+B. Produk serupa: leave-one-out pada katalog, metrik proxy precision@3
    - kategori sama, acara beririsan, rentang harga sama, dan cakupan katalog
    Konfigurasi "text-only" penting karena tidak memakai atribut yang dinilai,
    sehingga menjadi cek independen bahwa teks deskripsi memang informatif.
 
-Kalau ``data/eval/relevance_labels.csv`` sudah diisi bersama UMKM, precision@k
-sungguhan dihitung juga.
+Label skenario disusun tim dan perlu ditinjau UMKM. F1 memakai k slot tetap,
+precision historis memakai min(k, jumlah relevan) sebagai penyebut.
 
 Jalankan: python -m src.recommender.evaluate
 """
@@ -156,12 +156,13 @@ def relevance_metrics(products: list[dict], rows: list[dict], cfg: ModelConfig, 
     if not rows:
         return None
     model = ContentModel(products, cfg)
-    hits, precisions, recalls = 0, [], []
+    hits, precisions, recalls, f1 = 0, [], [], []
     for row in rows:
         prefs = {key: row[key] for key in ("occasion", "category", "priceRange", "trait") if row.get(key)}
         relevant = set(row["relevant_slugs"].split(";"))
         top = [r["product"]["slug"] for r in model.recommend(prefs, k)]
         good = sum(s in relevant for s in top)
+        f1.append(2 * good / (k + len(relevant)))
         hits += good > 0
         denom = min(k, len(relevant)) if relevant else k
         precisions.append(good / denom)
@@ -170,6 +171,7 @@ def relevance_metrics(products: list[dict], rows: list[dict], cfg: ModelConfig, 
         "jumlah_skenario": len(rows),
         f"precision@{k}": round(sum(precisions) / len(rows), 3),
         f"recall@{k}": round(sum(recalls) / len(rows), 3),
+        f"f1@{k}": round(sum(f1) / len(rows), 3),
         f"hit_rate@{k}": round(hits / len(rows), 3),
     }
 

@@ -93,7 +93,7 @@ Model rekomendasi bersifat **unsupervised content-based** (vektor produk dibangu
 
 1. **Evaluasi perilaku** pada seluruh 576 kombinasi preferensi Panduan.
 2. **Leave-one-out** pada 22 produk untuk Produk Serupa (dengan konfigurasi *text-only* sebagai cek independen karena tidak memakai atribut yang dinilai).
-3. **Data uji skenario relevansi terpisah (`data/eval/relevance_labels.csv`)**: 24 skenario preferensi pembeli yang disusun dari spesifikasi katalog asli (mencakup 4 acara, 4 kategori, 3 rentang harga, dan 5 ciri khas). File ini **tidak pernah dibaca** saat pembentukan vektor/TF-IDF, hanya dipakai di tahap evaluasi untuk menghitung `precision@3`, `recall@3`, dan `hit_rate@3`. *(Status: siap direview/disesuaikan bersama pemilik UMKM Putri Mas.)*
+3. **Data uji skenario relevansi terpisah (`data/eval/relevance_labels.csv`)**: 24 skenario preferensi pembeli yang disusun dari spesifikasi katalog asli (mencakup 4 acara, 4 kategori, 3 rentang harga, dan 5 ciri khas). File ini **tidak pernah dibaca** saat pembentukan vektor/TF-IDF, hanya dipakai di tahap evaluasi untuk menghitung `precision@3`, `recall@3`, `f1@3`, dan `hit_rate@3`. *(Status: siap direview/disesuaikan bersama pemilik UMKM Putri Mas.)*
 
 ### A. Panduan pemilihan kain (576 kombinasi preferensi)
 
@@ -168,7 +168,7 @@ Dasbor interaktif untuk membantu pemilik UMKM memantau kondisi katalog dan hasil
 - **Indikator bisnis (KPI):** jumlah produk terpilih, median harga, jumlah celah Acara × Kategori (8/16 kosong), kelengkapan atribut produk, dan stok menipis (jika terhubung ke API/file berkolom stok).
 - **Visualisasi & filter:** filter kategori, acara, rentang anggaran, ciri khas, dan batas harga; heatmap Acara × Kategori dan Acara × Anggaran; boxplot sebaran harga; grafik kelengkapan atribut beserta daftar produk yang perlu dilengkapi; tab evaluasi model AI; serta ekspor CSV.
 - **Pembaruan data:** mendukung 3 mode di sidebar — (1) data primer UMKM bawaan, (2) unggahan file `.xlsx`/`.csv` yang otomatis diproses lewat pipeline cleaning `dataset.py`, dan (3) koneksi live ke API backend (`/api/v1/catalog`).
-- **Integrasi ke web:** diakses admin melalui `/admin/dasbor` (`frontend/src/pages/admin/AdminDashboardPage.jsx`). Saat deploy gratis ke **Streamlit Community Cloud** (entry point `ml/dashboard/app.py`, dependensi `ml/requirements-dashboard.txt`), setel variabel lingkungan `VITE_DASHBOARD_URL` di Netlify agar dasbor langsung tampil tersemat di panel admin.
+- Admin dapat membuka `/admin/dasbor` untuk memfilter katalog dan menguji rekomendasi. Untuk menyematkan Streamlit, gunakan `ml/dashboard/app.py` dan `ml/dashboard/requirements.txt`. Atur `CATALOG_API_URL` pada server Streamlit serta `VITE_DASHBOARD_URL` saat build frontend sesuai [panduan Cloudflare](../DEPLOY.md).
 
 Setelah `build_artifacts.py`, jalankan juga test server dan web (`npm test` di root) agar paritas tetap terjaga.
 
@@ -205,7 +205,7 @@ jika layanan tidak menjawab. Deploy: layanan `putrimas-ml` di `render.yaml` (dep
 | `GET` | `/v1/products/:slug/similar` | `limit` 1–15 (default 4) | `{ items: [{ slug, score }], total, model }` |
 | `POST` | `/v1/recommendations` | `{ occasion*, category?, priceRange?, trait?, limit? }` | `{ items: [{ slug, score, similarity, reasons, unmet, alternative }], total, alternative, model, engine }` |
 
-Input yang tidak valid dibalas `400 VALIDATION_FAILED`. Dari browser, path diawali `/api` (proxy Vite saat dev, `_redirects` saat deploy).
+Input yang tidak valid dibalas `400 VALIDATION_FAILED`. Dari browser, path diawali `/api` (proxy Vite saat pengembangan dan Worker saat deploy).
 
 ## Pustaka
 

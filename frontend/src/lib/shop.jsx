@@ -1,116 +1,142 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { useCatalog } from "@/lib/catalog-context";
 import { ShopContext } from "@/lib/shop-context";
-import {
-  LIMITS,
-  STORAGE_KEYS,
-  clampQty,
-  isSlugLike,
-  maxQtyFor,
-  parseCart,
-  parseWishlist,
-  readJSON,
-  writeJSON,
-} from "@/lib/shop-core";
+import { LIMITS, clampQty, maxQtyFor } from "@/lib/shop-core";
 
-const readWishlist = () => parseWishlist(readJSON(STORAGE_KEYS.wishlist), isSlugLike);
-const readCart = () => parseCart(readJSON(STORAGE_KEYS.cart), isSlugLike);
-
-/**
- * Favorit & Keranjang Konsultasi, disimpan di browser (localStorage) tanpa login.
- * Perubahan di tab lain ikut tersinkron lewat event `storage`.
- *
- * Yang disimpan adalah slug apa adanya (asal bentuknya wajar), sehingga produk baru dari
- * admin tidak hilang dari keranjang selagi katalog server masih dimuat. Yang ditampilkan
- * hanya produk yang ada di katalog saat ini; jumlah dibatasi stok.
- */
 export function ShopProvider({ children }) {
+  const { user, loading } = useAuth();
+  const account = user?.role === "pelanggan" ? user.id : null;
+  return (
+    <AccountShop key={account || "anonymous"} account={account} loading={loading}>
+      {children}
+    </AccountShop>
+  );
+}
+
+function AccountShop({ account, loading, children }) {
   const { getProduct } = useCatalog();
-  const [storedWishlist, setWishlist] = useState(readWishlist);
-  const [storedCart, setCart] = useState(readCart);
-  const wishlist = useMemo(
-    () => storedWishlist.filter((slug) => getProduct(slug)),
-    [storedWishlist, getProduct],
-  );
-  const cart = useMemo(
-    () => storedCart.filter((x) => getProduct(x.slug)),
-    [storedCart, getProduct],
-  );
-
-  useEffect(() => writeJSON(STORAGE_KEYS.wishlist, storedWishlist), [storedWishlist]);
-  useEffect(() => writeJSON(STORAGE_KEYS.cart, storedCart), [storedCart]);
-
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const lock = useRef(false);
+  const [reload, setReload] = useState(0);
   useEffect(() => {
-    function onStorage(e) {
-      if (e.key === STORAGE_KEYS.wishlist) setWishlist(readWishlist());
-      if (e.key === STORAGE_KEYS.cart) setCart(readCart());
+    if (!account) return;
+    const controller = new AbortController();
+    api("/v1/shop", {
+      headers: { "X-Shop-Account": account },
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+    })
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setData(result);
+          setFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [account, reload]);
+
+  const wishlist = data?.wishlist ?? [];
+  const cart = data?.cart ?? [];
+  const ready = Boolean(account && data && !failed);
+  async function save(changes) {
+    if (!ready || lock.current) return false;
+    lock.current = true;
+    setSaving(true);
+    try {
+      const updated = await api("/v1/shop", {
+        method: "PUT",
+        headers: { "X-Shop-Account": account },
+        json: { revision: data.revision, wishlist, cart, ...changes },
+        signal: AbortSignal.timeout(12000),
+      });
+      setData(updated);
+      return true;
+    } catch (error) {
+      toast.error(
+        error.status === 409
+          ? "Daftar atau akun berubah. Muat ulang halaman."
+          : error.status === 400
+            ? "Periksa stok dan jumlah produk."
+            : "Gagal menyimpan. Periksa koneksi dan sesi akun.",
+      );
+      setFailed(true);
+      setData(null);
+      return false;
+    } finally {
+      lock.current = false;
+      setSaving(false);
     }
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }
 
-  /** Tambah/hapus favorit. Mengembalikan `true` jika sekarang menjadi favorit. */
-  const toggleWishlist = useCallback(
-    (slug) => {
-      const on = !wishlist.includes(slug);
-      setWishlist((prev) =>
-        prev.includes(slug)
-          ? prev.filter((s) => s !== slug)
-          : parseWishlist([...prev, slug], isSlugLike),
-      );
-      return on;
+  async function toggleWishlist(slug) {
+    const on = !wishlist.includes(slug);
+    if (on && wishlist.length >= LIMITS.wishlistMax) {
+      toast.error("Favorit maksimal 50 produk.");
+      return null;
+    }
+    return (await save({ wishlist: on ? [...wishlist, slug] : wishlist.filter((s) => s !== slug) }))
+      ? on
+      : null;
+  }
+
+  async function addItems(slugs) {
+    const next = cart.slice();
+    let count = 0,
+      reason = "habis",
+      qty = 0,
+      max = 0;
+    for (const slug of slugs) {
+      max = maxQtyFor(getProduct(slug));
+      if (!max) continue;
+      const i = next.findIndex((x) => x.slug === slug);
+      if (i < 0 && next.length >= LIMITS.cartItemsMax) {
+        reason = "penuh";
+        continue;
+      }
+      qty = (next[i]?.qty ?? 0) + 1;
+      if (qty > max) {
+        reason = "maks";
+        continue;
+      }
+      next[i < 0 ? next.length : i] = { slug, qty };
+      count++;
+    }
+    if (!count) return { ok: false, reason, max };
+    if (!(await save({ cart: next }))) return { ok: false, reason: "gagal" };
+    return { ok: true, count, qty };
+  }
+  const value = {
+    ready,
+    saving,
+    failed,
+    loading: loading || Boolean(account && !data && !failed),
+    retry: () => {
+      setFailed(false);
+      setReload((n) => n + 1);
     },
-    [wishlist],
-  );
-
-  /** `{ ok: true, qty }` atau `{ ok: false, reason: "penuh" | "maks" | "habis" }`. */
-  const addToCart = useCallback(
-    (slug, qty = 1) => {
-      const max = maxQtyFor(getProduct(slug));
-      if (max === 0) return { ok: false, reason: "habis" };
-      const existing = cart.find((x) => x.slug === slug);
-      if (!existing && cart.length >= LIMITS.cartItemsMax) return { ok: false, reason: "penuh" };
-      if (existing && existing.qty >= max) return { ok: false, reason: "maks", max };
-      const next = clampQty((existing?.qty ?? 0) + qty, max);
-      setCart((prev) =>
-        parseCart([...prev.filter((x) => x.slug !== slug), { slug, qty: next }], isSlugLike),
-      );
-      return { ok: true, qty: next };
-    },
-    [cart, getProduct],
-  );
-
-  const setQty = useCallback(
-    (slug, qty) => {
-      const max = maxQtyFor(getProduct(slug));
-      setCart((prev) =>
-        prev.map((x) => (x.slug === slug ? { ...x, qty: clampQty(qty, max || 1) } : x)),
-      );
-    },
-    [getProduct],
-  );
-
-  const removeFromCart = useCallback((slug) => {
-    setCart((prev) => prev.filter((x) => x.slug !== slug));
-  }, []);
-
-  const clearCart = useCallback(() => setCart([]), []);
-
-  const value = useMemo(
-    () => ({
-      wishlist,
-      cart,
-      toggleWishlist,
-      isWishlisted: (slug) => wishlist.includes(slug),
-      inCart: (slug) => cart.some((x) => x.slug === slug),
-      addToCart,
-      setQty,
-      removeFromCart,
-      clearCart,
-    }),
-    [wishlist, cart, toggleWishlist, addToCart, setQty, removeFromCart, clearCart],
-  );
-
+    wishlist,
+    cart,
+    recommendations: data?.recommendations ?? [],
+    toggleWishlist,
+    isWishlisted: (slug) => wishlist.includes(slug),
+    inCart: (slug) => cart.some((x) => x.slug === slug),
+    addToCart: (slug) => addItems([slug]),
+    addItems,
+    setQty: (slug, qty) =>
+      save({
+        cart: cart.map((x) =>
+          x.slug === slug ? { slug, qty: clampQty(qty, maxQtyFor(getProduct(slug))) } : x,
+        ),
+      }),
+    removeFromCart: (slug) => save({ cart: cart.filter((x) => x.slug !== slug) }),
+    clearCart: () => save({ cart: [] }),
+  };
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

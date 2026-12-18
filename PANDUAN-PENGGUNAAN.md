@@ -24,14 +24,16 @@ Jika ada informasi yang kosong (mis. ukuran), halaman menampilkan **Tanyakan via
 
 ### 3. Favorit dan Keranjang Konsultasi
 
-1. Tekan ikon hati untuk menyimpan produk ke **Favorit** (`/favorit`).
+1. Masuk atau daftar sebagai pelanggan. Tekan ikon hati untuk menyimpan produk ke **Favorit** (`/favorit`). Jika diarahkan untuk masuk dari katalog, tekan lagi ikon hati setelah kembali.
 2. Tekan **Tambah ke Keranjang** untuk mengumpulkan produk yang ingin ditanyakan (`/keranjang`). Jumlah tiap
    produk bisa diubah, dan perkiraan total ditampilkan.
 3. Tekan **Buka Draf di WhatsApp**. WhatsApp terbuka dengan pesan yang sudah tersusun (salam, daftar produk,
    perkiraan total). Periksa atau ubah isinya, lalu **tekan kirim sendiri** di WhatsApp. Website tidak pernah
    mengirim pesan secara otomatis.
 
-Favorit dan keranjang tersimpan di browser yang dipakai, tanpa perlu akun.
+Favorit dan keranjang mengikuti akun pelanggan. Masuk dengan akun yang sama di perangkat lain untuk melihatnya kembali. Pilihan lama dari mode tamu tidak dipindahkan otomatis. Tamu tetap bisa menjelajahi katalog dan panduan. Akun admin menggunakan panel pengelolaan.
+
+Di bagian **Rekomendasi dari favoritmu**, hingga empat produk lain dipilih dari kemiripan dengan seluruh favorit. Produk yang sudah disimpan dan produk habis tidak ditampilkan di bagian ini. Tambahkan atau hapus favorit untuk memperbarui saran. Jika daftar berubah di perangkat lain, muat ulang halaman sebelum menyimpan kembali.
 
 ### 4. Akun
 
@@ -64,8 +66,7 @@ Tekan **Simpan Produk** (atau **Simpan Perubahan**). Produk baru langsung muncul
 ### 3. Tulis dengan AI
 
 1. Isi dulu **nama produk** (langkah 2). Semakin lengkap spesifikasi dan "Cocok untuk", semakin baik hasilnya.
-2. Di langkah 3, tekan **Tulis dengan AI**. Dalam beberapa detik, AI menulis draf deskripsi 2–4 kalimat dalam
-   bahasa Indonesia ke kolom deskripsi.
+2. Di langkah 3, tekan **Tulis dengan AI**. Tunggu draf bahasa Indonesia muncul di kolom deskripsi. Pada mode lokal, permintaan pertama memuat model sehingga bisa lebih lama.
 3. **Periksa dan sesuaikan** isinya sebelum menyimpan. AI hanya memakai data yang diisi, tapi tetap bisa keliru.
    Tekan **Batalkan** untuk mengembalikan deskripsi sebelumnya.
 

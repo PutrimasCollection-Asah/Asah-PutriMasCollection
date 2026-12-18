@@ -9,3 +9,8 @@ temp/
 docs/
 .neon
 .env.local
+
+.dev.vars
+.wrangler/
+
+.netlify/

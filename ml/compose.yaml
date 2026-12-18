@@ -1,0 +1,40 @@
+services:
+  fastapi:
+    build:
+      context: .
+      args:
+        WITH_WRITER: "1"
+    environment:
+      LOCAL_WRITER: "1"
+      MALLOC_ARENA_MAX: "2"
+      MALLOC_MMAP_THRESHOLD_: "131072"
+      VECTOR_DB: /app/embeddings.sqlite
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - type: bind
+        source: ${QWEN_DIR:-${USERPROFILE}/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B-Instruct/snapshots/989aa7980e4cf806f80c7fef2b1adb7bc71aa306}
+        target: /models/qwen
+        read_only: true
+        bind:
+          create_host_path: false
+    ports: ["127.0.0.1:8000:7860"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
+      interval: 30s
+      timeout: 8s
+      start_period: 20s
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    environment:
+      CATALOG_API_URL: ${CATALOG_API_URL:-https://putrimas.reamura.workers.dev/api/v1/catalog}
+    ports: ["127.0.0.1:8501:8501"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 30s
+      timeout: 8s
+      start_period: 20s

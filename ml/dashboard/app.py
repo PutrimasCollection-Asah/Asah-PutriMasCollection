@@ -60,7 +60,7 @@ source_mode = st.sidebar.radio(
         "Upload File (.xlsx / .csv)",
         "Live API Backend (/api/v1/catalog)",
     ],
-    index=0,
+    index=2 if os.getenv("CATALOG_API_URL") else 0,
 )
 
 products: list[dict] = []
@@ -88,16 +88,15 @@ elif source_mode == "Upload File (.xlsx / .csv)":
         products = load_primary_products()
         source_caption = "Sumber: Data primer asli UMKM bawaan (unggah `.xlsx`/`.csv` di sidebar untuk memperbarui data)."
 else:
-    default_api = os.getenv("CATALOG_API_URL", "http://127.0.0.1:3000/api/v1/catalog")
-    api_url = st.sidebar.text_input("URL Endpoint Katalog", value=default_api)
-    if st.sidebar.button("Muat Ulang dari API", use_container_width=True) or api_url:
-        try:
-            products = load_from_api(api_url)
-            source_caption = f"Sumber: Live API `{api_url}` ({len(products)} produk)."
-        except Exception as exc:
-            st.sidebar.warning(f"API tidak terjangkau ({exc}). Menampilkan data primer bawaan.")
-            products = load_primary_products()
-            source_caption = "Fallback ke data primer UMKM bawaan (API backend belum aktif)."
+    api_url = os.getenv("CATALOG_API_URL") or "http://127.0.0.1:3000/v1/catalog"
+    st.sidebar.button("Muat Ulang dari API", width="stretch")
+    try:
+        products = load_from_api(api_url, timeout=15)
+        source_caption = f"Sumber: Katalog website ({len(products)} produk)."
+    except Exception:
+        st.sidebar.warning("Katalog website tidak dapat dimuat. Menampilkan data primer bawaan.")
+        products = load_primary_products()
+        source_caption = "Data primer UMKM bawaan. Stok terbaru tidak tersedia."
 
 st.sidebar.divider()
 st.sidebar.subheader("2. Filter Analisis")
@@ -185,7 +184,7 @@ if not filtered:
     st.stop()
 
 df = pd.DataFrame(filtered)
-occ_df = df.explode("occasions")
+occ_df = df.explode("occasions", ignore_index=True)
 
 # ── Tabs Visualisasi ──────────────────────────────────────────────────────────
 tab_gap, tab_quality, tab_eval, tab_table = st.tabs(
@@ -215,7 +214,7 @@ with tab_gap:
             labels={"x": "Kategori", "y": "Acara", "color": "Jumlah Produk"},
         )
         fig_cat.update_layout(margin=dict(l=10, r=10, t=20, b=10), coloraxis_showscale=False)
-        st.plotly_chart(fig_cat, use_container_width=True)
+        st.plotly_chart(fig_cat, width="stretch")
 
     with c2:
         st.subheader("Matriks Acara × Rentang Anggaran")
@@ -232,7 +231,7 @@ with tab_gap:
             labels={"x": "Rentang Anggaran", "y": "Acara", "color": "Jumlah Produk"},
         )
         fig_price.update_layout(margin=dict(l=10, r=10, t=20, b=10), coloraxis_showscale=False)
-        st.plotly_chart(fig_price, use_container_width=True)
+        st.plotly_chart(fig_price, width="stretch")
 
     st.subheader("Rekomendasi Bisnis dari Data")
     st.markdown(
@@ -260,7 +259,7 @@ with tab_quality:
             labels={"price": "Harga (Rp)", "Kategori": "Kategori"},
         )
         fig_box.update_layout(margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_box, use_container_width=True)
+        st.plotly_chart(fig_box, width="stretch")
 
     with c2:
         st.subheader("Kelengkapan Informasi Produk")
@@ -291,16 +290,37 @@ with tab_quality:
             range_x=[0, 105],
         )
         fig_comp.update_layout(margin=dict(l=10, r=10, t=20, b=10))
-        st.plotly_chart(fig_comp, use_container_width=True)
+        st.plotly_chart(fig_comp, width="stretch")
 
     st.subheader("Daftar Produk yang Perlu Dilengkapi Atributnya")
     missing_mask = df[["material", "size", "technique", "motif"]].isna().any(axis=1)
     incomplete = df.loc[missing_mask, ["code", "name", "categoryName", "material", "size", "technique", "motif"]].copy()
     incomplete = incomplete.fillna("— (kosong)")
     incomplete.columns = ["Kode", "Nama Produk", "Kategori", "Bahan", "Ukuran", "Teknik", "Motif"]
-    st.dataframe(incomplete, use_container_width=True, hide_index=True)
+    st.dataframe(incomplete, width="stretch", hide_index=True)
 
 with tab_eval:
+    from src.recommender.monitor import compare
+
+    st.subheader("Perubahan katalog dan rekomendasi")
+    st.caption("Seluruh sumber terpilih dibandingkan dengan 22 produk awal, sebelum filter. "
+               "Pilih Live API untuk memeriksa katalog website.")
+    drift = compare(load_primary_products(), products)
+    a, b, c = st.columns(3)
+    a.metric("Produk baru / hilang", f"{drift['added']} / {drift['removed']}")
+    b.metric("Atribut berubah", drift["changed"])
+    c.metric("Urutan 3 teratas berubah", f"{drift['rank_changed']} dari {drift['cases']}")
+    if drift["model_changes"] is None:
+        st.warning("Data acuan atau label berubah. Perbandingan versi model ditangguhkan.")
+    else:
+        st.caption(f"Pada data acuan tetap, {drift['model_changes']} urutan berubah "
+                   f"antara {drift['reference_version']} dan {drift['version']}.")
+    if drift["model_changes"] or drift["added"] or drift["removed"] or drift["changed"] or drift["rank_changed"]:
+        st.warning("Periksa data dan perbarui label relevansi sebelum memutuskan pelatihan ulang.")
+    st.caption(f"F1@3 dengan label awal {drift['baseline_f1']} → {drift['current_f1']}. "
+               "Produk baru belum memiliki label. Perubahan peringkat bukan bukti penurunan kualitas.")
+    st.caption("F1 dihitung per skenario dengan tiga slot. Precision lama membagi dengan jumlah "
+               "label relevan jika jumlahnya kurang dari tiga. Tabel berikut memakai data awal.")
     metrics = load_metrics()
     if not metrics:
         st.info("File evaluasi `ml/data/eval/metrics.json` belum tersedia. Jalankan `python -m src.recommender.evaluate`.")
@@ -309,7 +329,7 @@ with tab_eval:
         rel = metrics.get("relevansi_label_umkm")
         if isinstance(rel, dict):
             rel_df = pd.DataFrame(rel).T.reset_index().rename(columns={"index": "Konfigurasi"})
-            st.dataframe(rel_df, use_container_width=True, hide_index=True)
+            st.dataframe(rel_df, width="stretch", hide_index=True)
 
         c1, c2 = st.columns(2)
         with c1:
@@ -324,12 +344,12 @@ with tab_eval:
                 labels={"rasio_seri@3": "Rasio Skor Seri di Top-3 (lebih rendah lebih baik)"},
             )
             fig_tie.update_layout(margin=dict(l=10, r=10, t=20, b=10))
-            st.plotly_chart(fig_tie, use_container_width=True)
+            st.plotly_chart(fig_tie, width="stretch")
 
         with c2:
             st.subheader("C. Produk Serupa (Leave-One-Out, 22 Produk)")
             sim_df = pd.DataFrame(metrics["produk_serupa"]).T.reset_index().rename(columns={"index": "Konfigurasi"})
-            st.dataframe(sim_df, use_container_width=True, hide_index=True)
+            st.dataframe(sim_df, width="stretch", hide_index=True)
 
 with tab_table:
     st.subheader(f"Daftar Produk Terfilter ({len(filtered)} produk)")
@@ -340,7 +360,7 @@ with tab_table:
     display_df["traits"] = display_df["traits"].map(lambda xs: ", ".join(LABELS["trait"][x] for x in xs))
     display_df["size"] = display_df["size"].fillna("—")
     display_df.columns = ["Kode", "Nama Produk", "Kategori", "Harga", "Segmen", "Acara", "Ciri Khas", "Ukuran"]
-    st.dataframe(display_df, use_container_width=True, hide_index=True)
+    st.dataframe(display_df, width="stretch", hide_index=True)
 
     csv_bytes = display_df.to_csv(index=False).encode("utf-8")
     st.download_button(

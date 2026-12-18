@@ -178,7 +178,7 @@ def compute_kpis(products: list[dict]) -> dict:
             "low_stock_count": None,
         }
     df = pd.DataFrame(products)
-    occ_df = df.explode("occasions")
+    occ_df = df.explode("occasions", ignore_index=True)
     all_occasions = list(LABELS["occasion"].keys())
     all_categories = list(LABELS["category"].keys())
     ct = pd.crosstab(occ_df["occasions"], occ_df["category"]).reindex(
@@ -191,7 +191,7 @@ def compute_kpis(products: list[dict]) -> dict:
 
     low_stock = None
     if "stock" in df.columns and df["stock"].notna().any():
-        low_stock = int((df["stock"].fillna(0) <= 1).sum())
+        low_stock = int((df["stock"].dropna() <= 1).sum())
 
     return {
         "total": int(len(df)),

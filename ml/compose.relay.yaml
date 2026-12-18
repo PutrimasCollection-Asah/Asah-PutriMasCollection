@@ -1,0 +1,11 @@
+services:
+  ai-connector:
+    build: ../deploy/ai-relay
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    restart: unless-stopped
+    secrets: [device_key]
+secrets:
+  device_key:
+    file: ../temp/putrimas-keys/device

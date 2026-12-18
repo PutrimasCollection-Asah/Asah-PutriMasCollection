@@ -29,10 +29,10 @@ Capstone Project Asah 2026 · Tim **A26-CS198**
 | Katalog | `/` | 22 produk asli UMKM beserta foto; filter Acara, Harga, Ciri Khas; pencarian `?q=` |
 | Panduan Pemilihan Kain | `/panduan` | Model AI content-based mengurutkan produk sesuai acara, kategori, anggaran, dan ciri khas, lengkap dengan "% cocok" dan alasannya |
 | Detail & Produk Serupa | `/produk/:slug` | Spesifikasi, galeri foto, dan produk serupa dari model AI |
-| Favorit & Keranjang Konsultasi | `/favorit`, `/keranjang` | Tersimpan di browser; menyusun draf pesan WhatsApp (sapaan jam WITA, rincian, perkiraan total). Pesan **tidak pernah terkirim otomatis** |
+| Favorit & Keranjang Konsultasi | `/favorit`, `/keranjang` | Tersimpan per akun pelanggan di PostgreSQL. Favorit menghasilkan hingga empat rekomendasi. Keranjang menyusun draf WhatsApp yang dikirim sendiri oleh pelanggan. |
 | Akun | `/masuk`, `/daftar` | Email + kata sandi, sesi lewat cookie |
 | Panel admin | `/admin` | Tambah/ubah/hapus produk, unggah foto dari kamera HP, atur stok, sembunyikan produk |
-| Tulis dengan AI | `/admin/produk/baru`, `/admin/produk/:id` | AI generatif (Google Gemini, lewat back-end) menulis draf deskripsi produk dari atribut yang diisi admin; setiap permintaan tercatat di tabel `app.ai_generations` |
+| Tulis dengan AI | `/admin/produk/baru`, `/admin/produk/:id` | AI generatif (Qwen lokal atau Gemini sesuai konfigurasi server) menulis draf deskripsi produk dari atribut yang diisi admin; setiap permintaan tercatat di tabel `app.ai_generations` |
 | Tentang & Mitra | `/tentang` | Profil, visi-misi, komitmen (Etika Pengrajin, Garansi Keaslian), mitra |
 | Pelatihan & Kontak | `/pelatihan`, `/kontak` | Informasi pelatihan tenun dan kontak studio |
 
@@ -47,8 +47,9 @@ dengan pesan yang jelas.
 | Back-end (`backend/`) | Node.js, Express 5, TypeScript, TypeBox (validasi skema), postgres.js, Prisma (client), Biome, Vitest |
 | Database & infrastruktur | PostgreSQL 17, PgBouncer, Caddy, VictoriaLogs + Fluent Bit (Docker Compose) |
 | Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), FastAPI + Uvicorn (serving model, Swagger), pytest, Jupyter |
-| AI generatif | Google Gemini API (REST), dipanggil hanya dari back-end; kunci API tidak pernah sampai ke browser |
-| Deploy (gratis) | Netlify (front-end), Render (Express + FastAPI), Neon (PostgreSQL) — lihat [DEPLOY.md](DEPLOY.md) |
+| AI generatif | [RAG lokal](LAPORAN-MENTOR-STEVANI.md) dengan Qwen, MiniLM dan SQLite. Gemini tersedia lewat konfigurasi eksplisit di server |
+| Dasbor admin | [Analisis katalog dan uji rekomendasi](LAPORAN-INTEGRASI-AI.md) di `/admin/dasbor`, dengan opsi Streamlit |
+| Deploy | Cloudflare Workers (React dan proxy API), Express, FastAPI, Neon (PostgreSQL) — lihat [DEPLOY.md](DEPLOY.md) |
 
 ## Struktur repositori
 
@@ -157,7 +158,8 @@ Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-
 | `NODE_ENV` | `development` atau `production` (cookie `Secure` di production) |
 | `LOG_LEVEL` | Tingkat log, mis. `info` |
 | `N_REVERSE_PROXY` | Jumlah reverse proxy di depan server (agar IP klien dan pembatas laju benar) |
-| `GEMINI_API_KEY` | Opsional. Kunci Google AI Studio untuk "Tulis dengan AI"; kosong = tombol menampilkan pesan bahwa fitur belum aktif |
+| `AI_PROVIDER` | `local` (bawaan, Docker pada mesin Express), `off` atau `gemini` |
+| `GEMINI_API_KEY` | Kunci Google AI Studio khusus mode `gemini` |
 | `GEMINI_MODEL` | Opsional. Model Gemini (bawaan `gemini-flash-latest`) |
 | `ML_API_URL` | Opsional. URL layanan FastAPI; kosong = model dihitung langsung di Express |
 
@@ -190,6 +192,7 @@ Di website, semua alamat diawali `/api` (contoh: `/api/v1/products`).
 | GET | `/v1/media/:id` | Foto unggahan admin |
 | POST | `/sign-up` | Daftar akun |
 | POST | `/login`, `/logout` | Masuk dan keluar |
+| GET, PUT | `/v1/shop` | Sesi pelanggan dan header `X-Shop-Account` yang cocok dengan ID dari `/me`. PUT membawa `revision`, `wishlist` (maksimal 50 slug) dan `cart` (maksimal 20 pasangan slug dan qty). Respons juga berisi `recommendations`. Bila mendapat 409, muat ulang daftar sebelum mencoba lagi. |
 | GET | `/me` | Akun yang sedang masuk |
 | GET, POST | `/admin/products` | Daftar dan tambah produk (admin) |
 | GET, PUT, DELETE | `/admin/products/:id` | Lihat, ubah, hapus produk (admin) |
@@ -254,13 +257,11 @@ CI GitHub Actions (`.github/workflows/ci.yaml`) menjalankan `prisma generate`, c
 
 ## Deploy
 
-Langkah lengkap ada di **[DEPLOY.md](DEPLOY.md)**: Neon (database), Render (`render.yaml`: Express + FastAPI), dan
-Netlify (`netlify.toml`). Ringkasnya:
+Lihat [konfigurasi Cloudflare Workers](DEPLOY.md) untuk website dan [laporan integrasi AI](LAPORAN-INTEGRASI-AI.md) untuk hasil pengujian.
 
 - **Database**: buat proyek Neon, lalu `npm --prefix backend run migrate` dengan connection string Neon.
-- **Back-end & model**: Render Blueprint membaca `render.yaml`; isi `DB_APP_URL`, `GEMINI_API_KEY`, `ML_API_URL`.
-- **Front-end**: Netlify membaca `netlify.toml`. `frontend/public/_redirects` meneruskan `/api/*` ke back-end di
-  Render sehingga website dan API berada di domain yang sama (cookie sesi `SameSite=Lax` tetap terkirim).
+- **Back-end & model**: Render Blueprint membaca `render.yaml`; isi `DB_APP_URL`, `AI_PROVIDER`, `ML_API_URL` dan kunci Gemini jika diperlukan.
+- **Front-end** memakai `frontend/worker/index.js` untuk meneruskan `/api/*` ke `API_ORIGIN`. Konfigurasi saat ini menunjuk Express di Vercel. Render adalah opsi lain.
 - Beri akun admin kata sandi panjang dan unik, dan backup database secara berkala.
 
 ## Catatan penting

@@ -24,7 +24,7 @@ export function stubApi(handlers = {}) {
     }
     calls.push({ key, body });
     const handler = handlers[key];
-    if (handler) return Promise.resolve(handler());
+    if (handler) return Promise.resolve(handler(body, init));
     if (key === "GET /api/me") return Promise.resolve(json(null, 401));
     return Promise.resolve(json(null, 404));
   });

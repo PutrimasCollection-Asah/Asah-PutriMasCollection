@@ -12,7 +12,7 @@ const ME_PATH = "/me";
 const LOGOUT_PATH = "/logout";
 
 /**
- * Menormalkan respons `/me` menjadi `{ name, role, photo }`.
+ * Menormalkan respons `/me` menjadi `{ id, name, role, photo }`.
  * Mengembalikan `null` jika responsnya tidak memuat identitas pengguna.
  */
 function toUser(data) {
@@ -21,8 +21,9 @@ function toUser(data) {
   const name = raw.name ?? raw.username ?? raw.email;
   if (!name) return null;
   return {
+    id: raw.id,
     name: String(name),
-    role: raw.role ?? "pelanggan",
+    role: raw.role,
     photo: raw.avatarUrl ?? raw.photo ?? null,
   };
 }
@@ -46,10 +47,19 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await api(LOGOUT_PATH, { method: "POST" });
     setUser(null);
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("putrimas-session");
+      channel.postMessage("logout");
+      channel.close();
+    }
   }, []);
 
   useEffect(() => {
     refresh();
+    if (typeof BroadcastChannel === "undefined") return;
+    const channel = new BroadcastChannel("putrimas-session");
+    channel.onmessage = () => setUser(null);
+    return () => channel.close();
   }, [refresh]);
 
   const value = useMemo(

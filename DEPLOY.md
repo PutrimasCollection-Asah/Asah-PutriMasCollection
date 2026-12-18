@@ -1,4 +1,43 @@
-# Deploy gratis: Neon + Render + Netlify
+# Cloudflare Workers dan dasbor AI
+
+## Lingkungan aktif
+
+- [Website di Cloudflare](https://putrimas.reamura.workers.dev) menggunakan [API Express di Vercel](https://putrimas-api.vercel.app/v1/catalog) dan PostgreSQL Neon. Migrasi `004_customer_shop.sql` harus tersedia sebelum rilis fitur akun. Jalankan migrasi dengan koneksi migrator yang ditujukan ke lingkungan yang tepat.
+- [Laporan rilis dan verifikasi](LAPORAN-DEPLOY-PELANGGAN.md) mencatat versi produksi, pengujian dan batas layanan lokal.
+
+## Menjalankan layanan Python di Docker
+
+Jalankan dari root proyek dengan Docker Desktop aktif.
+
+```powershell
+docker compose -p putrimas-ml -f ml/compose.yaml up -d --build
+docker compose -p putrimas-ml -f ml/compose.yaml ps
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8501/_stcore/health
+```
+
+Kedua container hanya membuka port lokal. Gunakan `ML_API_URL=http://127.0.0.1:8000` di `backend/.env` dan `VITE_DASHBOARD_URL=http://localhost:8501` di `frontend/.env.development.local`. Jalankan ulang `npm run dev:server` dan `npm run dev:web` setelah mengubah konfigurasi. Dasbor Docker membaca katalog publik Vercel secara default. Untuk memakai Express yang berjalan di komputer host, beri nilai `http://host.docker.internal:3000/v1/catalog` pada `CATALOG_API_URL` sebelum menjalankan Compose jika server menerima koneksi dari Docker.
+
+Untuk menghentikan layanan lokal gunakan `docker compose -p putrimas-ml -f ml/compose.yaml stop`.
+
+## Pindah ke hosting Python permanen
+
+Gunakan dua layanan terpisah dengan konteks build `ml/`. FastAPI memakai `Dockerfile` (port bawaan 7860, health check `/health`). Streamlit memakai `Dockerfile.dashboard` (port bawaan 8501, health check `/_stcore/health`). Keduanya membaca `PORT` bila disediakan platform. Aktifkan HTTPS dan dukungan WebSocket pada reverse proxy Streamlit. Untuk server sendiri, Compose dapat berjalan di belakang reverse proxy lokal. Jangan gunakan alamat localhost pada Vercel atau build publik.
+
+Setel `CATALOG_API_URL=https://putrimas.reamura.workers.dev/api/v1/catalog` di Streamlit. Untuk domain Docker khusus, tambahkan **origin HTTPS yang persis sama** ke validasi `streamlitUrl()` di `AdminDashboardPage.jsx` dan `frame-src` di `frontend/public/_headers` sebelum build. Domain `*.streamlit.app` sudah diizinkan. Lindungi layanan Streamlit secara terpisah bila menampilkan informasi nonpublik.
+
+Setel `ML_API_URL` pada Vercel dan deploy ulang backend. Uji dengan `POST /api/v1/recommendations` dan JSON `{"occasion":"wisuda","limit":3}`. Kolom `engine` harus bernilai `fastapi`. Rekomendasi dari favorit tetap dihitung di Express dengan artefak model katalog agar data akun tidak dikirim ke layanan Python.
+
+## Konfigurasi web dan opsi Streamlit Community Cloud
+
+1. Gunakan checkout lengkap repositori. Jalankan `npm --prefix frontend ci` dan `npm run build:web` dari root. Vite membaca `ml/data/eval/metrics.json` dari repositori saat build. Setelah evaluasi model diperbarui, ulangi build.
+2. Gunakan konfigurasi `frontend/wrangler.jsonc` dari folder `frontend`. Worker melayani `dist` dan meneruskan `/api/v1/...` ke `API_ORIGIN/v1/...`. Biarkan `VITE_API_URL` kosong dari konfigurasi build agar memakai nilai bawaan `/api`. Pertahankan origin produksi yang sudah berfungsi.
+3. Untuk model Python, jalankan FastAPI sesuai [panduan ML](ml/README.md) dan setel `ML_API_URL` di Express ke URL dasar FastAPI tanpa `/v1`. Verifikasi `/health` dan log permintaan FastAPI. Express juga dapat menghitung rekomendasi sendiri. Simpan `GEMINI_API_KEY` dan kredensial database di backend.
+4. Untuk Streamlit opsional, jalankan `python -m pip install -r ml/requirements-dashboard.txt` lalu `python -m streamlit run ml/dashboard/app.py`. Saat pengembangan isi `VITE_DASHBOARD_URL=http://localhost:8501` di `frontend/.env.local` dan mulai ulang Vite. Secara lokal Express melayani `http://127.0.0.1:3000/v1/catalog`.
+5. Di Streamlit Community Cloud gunakan `ml/dashboard/app.py` dengan `ml/dashboard/requirements.txt`. Setel `CATALOG_API_URL=https://<domain-website>/api/v1/catalog` di lingkungan Streamlit untuk memuat katalog publik otomatis. URL langsung Express memakai `/v1/catalog`. Gunakan hanya data yang boleh dilihat publik karena login admin website tidak melindungi URL Streamlit terpisah.
+6. Isi `VITE_DASHBOARD_URL=https://<nama-aplikasi>.streamlit.app/` saat build Cloudflare, lalu build ulang sebelum rilis. Tanpa variabel ini, filter, grafik, evaluasi dan uji rekomendasi tetap aktif. Setelah rilis, periksa `/api/v1/catalog`, masuk sebagai admin, buka `/admin/dasbor`, pilih Wisuda dan tekan **Uji rekomendasi**. Periksa juga iframe bila diaktifkan.
+
+## Alternatif lama dengan Neon, Render dan Netlify
 
 Susunan layanan (semuanya paket gratis):
 
@@ -37,7 +76,9 @@ Pastikan semua perubahan sudah ada di GitHub (branch `main`). Render dan Netlify
    Hasil yang diharapkan: `jalan 001_auth.sql`, `jalan 002_products.sql`, `jalan 003_ai_generations.sql`,
    lalu `Migrasi selesai.` Perintah ini aman dijalankan ulang.
 
-## 2. API key Gemini (fitur AI generatif)
+## 2. Pilihan penyedia deskripsi produk
+
+Mode bawaan `AI_PROVIDER=local` memakai [Docker lokal](LAPORAN-MENTOR-STEVANI.md). Backend Vercel tidak dapat menjangkau localhost laptop. Saat merilis backend ini, pilih `off` jika layanan lokal belum tersedia di mesin server. Mode `gemini` mengirim atribut produk ke Google dan hanya digunakan jika diizinkan. Langkah berikut khusus mode tersebut.
 
 1. Buka <https://aistudio.google.com/apikey>, masuk dengan akun Google tim, lalu **Create API key**.
 2. Simpan kuncinya untuk langkah 3. Paket gratis cukup untuk demo; jika kuota habis, website menampilkan
@@ -53,7 +94,8 @@ Pastikan semua perubahan sudah ada di GitHub (branch `main`). Render dan Netlify
    | Variabel | Isi |
    |---|---|
    | `DB_APP_URL` | connection string **Pooled** dari Neon |
-   | `GEMINI_API_KEY` | kunci dari langkah 2 |
+   | `AI_PROVIDER` | `off` atau `gemini` untuk server tanpa Qwen lokal |
+   | `GEMINI_API_KEY` | hanya untuk mode `gemini` |
    | `ML_API_URL` | URL layanan `putrimas-ml`, mis. `https://putrimas-ml.onrender.com` |
 
 4. Tunggu sampai keduanya **Live**, lalu cek:

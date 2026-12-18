@@ -1,4 +1,5 @@
 import RootLayout from "@/layouts/RootLayout";
+import { CustomerGate } from "@/components/site/CustomerGate";
 import AdminDashboardPage from "@/pages/admin/AdminDashboardPage";
 import AdminProductFormPage from "@/pages/admin/AdminProductFormPage";
 import AdminProductsPage from "@/pages/admin/AdminProductsPage";
@@ -25,8 +26,22 @@ export const routes = [
       { path: "panduan", element: <GuidePage /> },
       { path: "pelatihan", element: <TrainingPage /> },
       { path: "tentang", element: <AboutPage /> },
-      { path: "favorit", element: <WishlistPage /> },
-      { path: "keranjang", element: <CartPage /> },
+      {
+        path: "favorit",
+        element: (
+          <CustomerGate>
+            <WishlistPage />
+          </CustomerGate>
+        ),
+      },
+      {
+        path: "keranjang",
+        element: (
+          <CustomerGate>
+            <CartPage />
+          </CustomerGate>
+        ),
+      },
       { path: "kontak", element: <ContactPage /> },
       { path: "daftar", element: <DaftarPage /> },
       { path: "masuk", element: <MasukPage /> },

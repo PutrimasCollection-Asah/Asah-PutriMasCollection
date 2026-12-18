@@ -1,19 +1,41 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { LIMITS } from "@/lib/shop-core";
 import { useShop } from "@/lib/shop-context";
 import { cn } from "@/lib/utils";
 import { Icon } from "./Icon";
 
+function useCustomerAction() {
+  const { user } = useAuth();
+  const { ready, failed, retry } = useShop();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  return () => {
+    if (!user) {
+      navigate("/masuk?next=" + encodeURIComponent(pathname));
+      toast("Masuk sebagai pelanggan untuk menyimpan pilihanmu.");
+    } else if (user.role !== "pelanggan") toast.error("Fitur ini khusus pelanggan.");
+    else if (failed) {
+      retry();
+      toast("Memuat ulang daftar pelanggan…");
+    }
+    return ready;
+  };
+}
+
 /** Tombol hati untuk menyimpan/menghapus produk dari Favorit. */
 export function WishlistButton({ product, className, withLabel = false }) {
-  const { isWishlisted, toggleWishlist } = useShop();
+  const { isWishlisted, toggleWishlist, loading, saving } = useShop();
+  const allowed = useCustomerAction();
   const navigate = useNavigate();
   const on = isWishlisted(product.slug);
-  function onClick(e) {
+  async function onClick(e) {
     e.preventDefault();
     e.stopPropagation();
-    const nowOn = toggleWishlist(product.slug);
+    if (!allowed()) return;
+    const nowOn = await toggleWishlist(product.slug);
+    if (nowOn === null) return;
     toast(nowOn ? "Disimpan ke Favorit" : "Dihapus dari Favorit", {
       description: product.name,
       action: nowOn ? { label: "Lihat", onClick: () => navigate("/favorit") } : undefined,
@@ -24,6 +46,7 @@ export function WishlistButton({ product, className, withLabel = false }) {
       type="button"
       onClick={onClick}
       aria-pressed={on}
+      disabled={loading || saving}
       aria-label={on ? `Hapus ${product.name} dari favorit` : `Simpan ${product.name} ke favorit`}
       className={cn(
         withLabel
@@ -41,12 +64,15 @@ export function WishlistButton({ product, className, withLabel = false }) {
 
 /** Tambah produk ke Keranjang Konsultasi. `variant`: "icon" | "compact" | "full". Nonaktif saat stok habis. */
 export function AddToCartButton({ product, className, variant = "full" }) {
-  const { addToCart } = useShop();
+  const { addToCart, loading, saving } = useShop();
+  const allowed = useCustomerAction();
   const navigate = useNavigate();
-  function onClick(e) {
+  async function onClick(e) {
     e.preventDefault();
     e.stopPropagation();
-    const res = addToCart(product.slug);
+    if (!allowed()) return;
+    const res = await addToCart(product.slug);
+    if (res.reason === "gagal") return;
     if (!res.ok) {
       toast.error(
         res.reason === "penuh"
@@ -69,7 +95,7 @@ export function AddToCartButton({ product, className, variant = "full" }) {
   const common = {
     type: "button",
     onClick,
-    disabled: soldOut,
+    disabled: soldOut || loading || saving,
     "aria-label": label,
     title: soldOut ? "Stok habis" : "Tambah ke Keranjang",
   };

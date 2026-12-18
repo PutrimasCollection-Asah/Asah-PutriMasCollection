@@ -23,6 +23,13 @@ def test_load_primary_products_and_kpis():
     assert kpis["max_price"] == 7_000_000
 
 
+def test_unknown_stock_is_not_low_stock():
+    products = load_primary_products()[:3]
+    for product, stock in zip(products, [None, 1, 10]):
+        product["stock"] = stock
+    assert compute_kpis(products)["low_stock_count"] == 1
+
+
 def test_load_from_uploaded_csv():
     csv_data = (
         "id_produk,nama_produk,id_kategori,harga_rp,deskripsi,bahan,ukuran,teknik_pembuatan,motif,status_produk\n"

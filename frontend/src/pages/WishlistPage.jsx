@@ -8,16 +8,19 @@ import { useCatalog } from "@/lib/catalog-context";
 import { useShop } from "@/lib/shop-context";
 
 export default function WishlistPage() {
-  const { wishlist, addToCart } = useShop();
+  const { wishlist, addItems, saving, recommendations } = useShop();
   const { getProduct } = useCatalog();
   const products = wishlist.map(getProduct).filter(Boolean);
   const total = products.reduce((n, p) => n + (p.price ?? 0), 0);
 
-  function addAll() {
-    let added = 0;
-    for (const p of products) if (addToCart(p.slug).ok) added += 1;
-    if (added) toast.success(`${added} produk ditambahkan ke Keranjang`);
-    else toast.error("Keranjang sudah penuh atau jumlah sudah maksimal.");
+  const suggested = recommendations
+    .map(getProduct)
+    .filter((p) => p && p.stock !== 0 && !wishlist.includes(p.slug));
+  async function addAll() {
+    const result = await addItems(products.map((p) => p.slug));
+    if (result.ok)
+      toast.success(`${result.count} dari ${products.length} produk ditambahkan ke Keranjang`);
+    else if (result.reason !== "gagal") toast.error("Periksa stok dan batas jumlah keranjang.");
   }
 
   return (
@@ -36,7 +39,7 @@ export default function WishlistPage() {
             / <span className="font-medium text-foreground">Favorit</span>
           </nav>
           <p className="eyebrow mt-3 inline-flex items-center gap-1.5">
-            <Icon name="favorite" filled className="text-[16px]" /> Tersimpan di perangkat ini
+            <Icon name="favorite" filled className="text-[16px]" /> Tersimpan di akun saya
           </p>
           <h1 className="mt-2 text-[26px] font-bold leading-tight tracking-tight md:text-[34px]">
             Favorit Saya
@@ -51,6 +54,7 @@ export default function WishlistPage() {
           <button
             type="button"
             onClick={addAll}
+            disabled={saving}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-glow"
           >
             <Icon name="add_shopping_cart" className="text-[18px]" /> Masukkan Semua ke Keranjang
@@ -79,6 +83,21 @@ export default function WishlistPage() {
           >
             Jelajahi Katalog
           </Link>
+        </section>
+      )}
+      {products.length > 0 && (
+        <section className="space-y-4 border-t border-border pt-6">
+          <h2 className="text-xl font-semibold">Rekomendasi dari favoritmu</h2>
+          <p className="text-sm text-muted-foreground">
+            {suggested.length
+              ? "Pilihan lain berdasarkan kemiripan dengan produk yang kamu simpan."
+              : "Belum ada produk serupa lain yang tersedia."}
+          </p>
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+            {suggested.map((product) => (
+              <ProductCard key={product.slug} product={product} />
+            ))}
+          </div>
         </section>
       )}
     </div>

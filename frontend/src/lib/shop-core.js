@@ -8,8 +8,7 @@
  * Perlindungan spam/penyalahgunaan:
  * - Website tidak punya endpoint pengirim pesan, jadi tidak bisa dipakai sebagai relay spam.
  *   Pesan selalu keluar dari akun WhatsApp milik pengguna sendiri.
- * - Isi localStorage dianggap tidak tepercaya: hanya slug yang ada di katalog yang diterima,
- *   jumlah dibatasi, dan harga selalu diambil dari katalog (bukan dari storage).
+ * - Server memvalidasi isi daftar pelanggan. Harga selalu diambil dari katalog.
  * - Nama pengguna disaring: tautan/domain dibuang, lalu hanya huruf, spasi, titik, apostrof,
  *   dan tanda hubung yang tersisa (tanpa angka atau baris baru), maksimal 40 karakter.
  * - Panjang draf dibatasi, dan pembukaan draf diberi jeda (30 detik) serta kuota per jam.
@@ -31,6 +30,7 @@ export const LIMITS = Object.freeze({
 });
 
 export const STORAGE_KEYS = Object.freeze({
+  // Kunci lama hanya untuk tes kompatibilitas. Jangan muat daftar tamu ke akun.
   wishlist: "putrimas:favorit:v1",
   cart: "putrimas:keranjang:v1",
   drafts: "putrimas:draf-wa:v1",

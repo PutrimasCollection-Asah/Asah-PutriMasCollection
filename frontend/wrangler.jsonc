@@ -8,6 +8,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
+  "services": [{"binding":"WRITER","service":"putrimas-ai"}],
   "vars": {
     // Isi setelah back-end online, contoh: "https://<username-hf>-putrimas-api.hf.space"
     "API_ORIGIN": "https://putrimas-api.vercel.app"
