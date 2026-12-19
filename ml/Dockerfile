@@ -11,6 +11,7 @@ RUN if [ "$WITH_WRITER" = "1" ]; then \
     python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2',local_dir='/models/embedding',allow_patterns=['config.json','model.safetensors','tokenizer.json','tokenizer_config.json','vocab.txt','special_tokens_map.json'])"; fi
 COPY src ./src
 COPY data/processed/catalog.json ./data/processed/catalog.json
+COPY data/processed/fabric-examples.json ./data/processed/fabric-examples.json
 COPY models ./models
 RUN useradd -m -u 1000 app && chown -R app /app
 USER app

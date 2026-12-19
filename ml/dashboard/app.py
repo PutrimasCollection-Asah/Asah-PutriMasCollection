@@ -42,6 +42,7 @@ st.set_page_config(
 BRAND_MAROON = "#7B1E2B"
 BRAND_GOLD = "#C59B40"
 BRAND_SCALE = ["#FBF6EE", "#EED6A3", "#D89D53", "#A64B3C", "#7B1E2B"]
+BROWSER = sys.platform == "emscripten"
 
 
 def fmt_rp(value: int | float) -> str:
@@ -60,7 +61,7 @@ source_mode = st.sidebar.radio(
         "Upload File (.xlsx / .csv)",
         "Live API Backend (/api/v1/catalog)",
     ],
-    index=2 if os.getenv("CATALOG_API_URL") else 0,
+    index=2 if BROWSER or os.getenv("CATALOG_API_URL") else 0,
 )
 
 products: list[dict] = []
@@ -70,30 +71,40 @@ if source_mode == "Data Primer UMKM (Bawaan)":
     products = load_primary_products()
     source_caption = "Sumber: Data primer asli UMKM (`database_putrimas_preview.xlsx` + `produk_tambahan_katalog_pdf.csv`, 22 produk). Sheet dummy tidak digunakan."
 elif source_mode == "Upload File (.xlsx / .csv)":
+    if BROWSER:
+        st.sidebar.caption("Berkas diproses di browser untuk analisis saja. Katalog toko tidak berubah.")
+    st.sidebar.caption("Gunakan sheet produk dengan kolom nama_produk dan harga_rp. Maksimal 500 baris, 5 MB.")
     uploaded = st.sidebar.file_uploader(
         "Unggah workbook (.xlsx) atau CSV katalog",
         type=["xlsx", "csv"],
+        max_upload_size=5,
         help="Gunakan format kolom yang sama dengan sheet `produk` (minimal `nama_produk` dan `harga_rp`).",
     )
     if uploaded is not None:
         try:
             products = load_from_uploaded_file(uploaded.name, uploaded.getvalue())
-            source_caption = f"Sumber: File unggahan `{uploaded.name}` ({len(products)} produk aktif diproses lewat pipeline cleaning)."
+            source_caption = f"Berkas unggahan · {len(products)} produk aktif dengan harga positif."
         except Exception as exc:
-            st.sidebar.error(f"Gagal memproses file: {exc}")
-            products = load_primary_products()
-            source_caption = "Fallback ke data primer UMKM bawaan karena file unggahan tidak valid."
+            st.error(str(exc) if isinstance(exc, ValueError) and str(exc).startswith(
+                ("File harus", "Berkas", "Nama produk", "Tidak ada", "Isi workbook", "Analisis", "Teks per", "Ada kolom")
+            ) else "Berkas tidak dapat dibaca. Periksa format, nama kolom dan nilai angka.")
+            st.stop()
     else:
-        st.sidebar.info("Belum ada file diunggah — menampilkan data primer bawaan.")
-        products = load_primary_products()
-        source_caption = "Sumber: Data primer asli UMKM bawaan (unggah `.xlsx`/`.csv` di sidebar untuk memperbarui data)."
+        st.info("Pilih berkas Excel atau CSV di panel sumber data untuk memulai analisis.")
+        st.stop()
 else:
     api_url = os.getenv("CATALOG_API_URL") or "http://127.0.0.1:3000/v1/catalog"
-    st.sidebar.button("Muat Ulang dari API", width="stretch")
+    if BROWSER:
+        st.sidebar.caption("Muat ulang halaman untuk mengambil katalog terbaru dari website.")
+    else:
+        st.sidebar.button("Muat Ulang dari API", width="stretch")
     try:
         products = load_from_api(api_url, timeout=15)
         source_caption = f"Sumber: Katalog website ({len(products)} produk)."
     except Exception:
+        if BROWSER:
+            st.error("Katalog website belum tersedia. Muat ulang halaman atau pilih sumber data lain.")
+            st.stop()
         st.sidebar.warning("Katalog website tidak dapat dimuat. Menampilkan data primer bawaan.")
         products = load_primary_products()
         source_caption = "Data primer UMKM bawaan. Stok terbaru tidak tersedia."
@@ -164,6 +175,8 @@ filtered = [p for p in products if matches_filter(p)]
 # ── Header & KPI ──────────────────────────────────────────────────────────────
 st.title("Dasbor Pemantau Bisnis — PutriMas Collection")
 st.caption(source_caption)
+if BROWSER:
+    st.caption("Buka panel kiri untuk mengunggah Excel atau CSV dan mengatur filter.")
 
 kpis = compute_kpis(filtered)
 col1, col2, col3, col4 = st.columns(4)
@@ -234,13 +247,11 @@ with tab_gap:
         st.plotly_chart(fig_price, width="stretch")
 
     st.subheader("Rekomendasi Bisnis dari Data")
-    st.markdown(
-        """
-        - **Tutup celah acara Pernikahan & Adat:** Saat ini pernikahan hanya dilayani kategori *Kain Songket* (tanpa pilihan anggaran hemat < Rp500 rb). Menambah produk pelengkap (selendang/syal atau aksesori songket) berpotensi mengurangi rasio hasil alternatif di Panduan Pemilihan Kain (33,3%).
-        - **Perluas pilihan Kasual kelas menengah/premium:** Kategori *Kasual* saat ini hanya tersedia di rentang hemat (< Rp500 rb).
-        - **Lengkapi atribut ukuran di Panel Admin:** Mayoritas produk belum mencantumkan ukuran, sehingga calon pembeli masih harus bertanya lewat WhatsApp.
-        """
-    )
+    for occasion, counts in ct_cat.iterrows():
+        missing = counts.index[counts == 0].tolist()
+        if missing:
+            st.write(f"Untuk {occasion}, pertimbangkan menambah pilihan {', '.join(missing)}.")
+    st.caption("Celah dihitung dari hasil filter. Periksa seluruh katalog sebelum mengambil keputusan.")
 
 with tab_quality:
     c1, c2 = st.columns(2)
@@ -305,7 +316,15 @@ with tab_eval:
     st.subheader("Perubahan katalog dan rekomendasi")
     st.caption("Seluruh sumber terpilih dibandingkan dengan 22 produk awal, sebelum filter. "
                "Pilih Live API untuk memeriksa katalog website.")
-    drift = compare(load_primary_products(), products)
+    if st.button("Hitung ulang perubahan model"):
+        st.session_state.pop("last_comparison", None)
+    previous = st.session_state.get("last_comparison")
+    if previous is None or previous[0] != products:
+        with st.spinner("Menghitung peringkat dan F1@3 pada seluruh skenario…"):
+            drift = compare(load_primary_products(), products)
+        st.session_state["last_comparison"] = (products, drift)
+    else:
+        drift = previous[1]
     a, b, c = st.columns(3)
     a.metric("Produk baru / hilang", f"{drift['added']} / {drift['removed']}")
     b.metric("Atribut berubah", drift["changed"])
@@ -362,7 +381,10 @@ with tab_table:
     display_df.columns = ["Kode", "Nama Produk", "Kategori", "Harga", "Segmen", "Acara", "Ciri Khas", "Ukuran"]
     st.dataframe(display_df, width="stretch", hide_index=True)
 
-    csv_bytes = display_df.to_csv(index=False).encode("utf-8")
+    # Cegah nilai dari unggahan dibaca sebagai rumus saat ekspor dibuka di Excel.
+    csv_bytes = display_df.map(
+        lambda v: "'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v
+    ).to_csv(index=False).encode("utf-8-sig")
     st.download_button(
         "Unduh Data Terfilter (CSV)",
         data=csv_bytes,

@@ -1,4 +1,5 @@
 import { ContactBlock } from "@/components/site/ContactBlock";
+import { StudioAssistant } from "@/components/site/StudioAssistant";
 import { Icon } from "@/components/site/Icon";
 import { Seo } from "@/components/site/Seo";
 import { SITE, waLink } from "@/data/site";
@@ -48,6 +49,7 @@ export default function ContactPage() {
         </p>
       </section>
 
+      <StudioAssistant />
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SERVICES.map((s) => (
           <a

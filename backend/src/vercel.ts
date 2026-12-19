@@ -4,10 +4,11 @@
 // src/main.ts yang ikut mengimpor server.ts tidak membutuhkan DB_APP_URL. Docker/VPS: src/main.ts.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createAiDeps } from "./modules/ai_writer/service.ts";
+import type { TextGenerator } from "./modules/ai_writer/gemini.ts";
 import { createAuthDeps } from "./modules/auth_sessions/service.ts";
 import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
 import { DATA } from "./modules/recommendations/catalog.ts";
-import { createRemoteModel } from "./modules/recommendations/remote.ts";
+import { createRemoteModel, type RemoteModel } from "./modules/recommendations/remote.ts";
 import { createShopStore } from "./modules/shop/module.ts";
 import { createConfig } from "./shared/config/config.ts";
 import { createDatabase } from "./shared/database/sql.ts";
@@ -15,7 +16,11 @@ import { createLogger } from "./shared/logger/logger.ts";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => unknown;
 
-export async function assemble(logDestination?: { write(msg: string): void }): Promise<Handler> {
+export async function assemble(
+    logDestination?: { write(msg: string): void },
+    writer?: TextGenerator,
+    privateModel?: RemoteModel,
+): Promise<Handler> {
     // HOST dan PORT wajib di skema konfigurasi, tetapi tidak dipakai di serverless.
     process.env.HOST ||= "0.0.0.0";
     process.env.PORT ||= "8080";
@@ -30,7 +35,8 @@ export async function assemble(logDestination?: { write(msg: string): void }): P
     const auth = createAuthDeps(sql, { secureCookies: conf.NODE_ENV === "production" });
     const products = createProductDeps(sql);
     const ai = createAiDeps(sql, conf);
-    const ml = conf.ML_API_URL ? createRemoteModel({ url: conf.ML_API_URL }) : undefined;
+    if (writer) ai.generator = writer;
+    const ml = privateModel ?? (conf.ML_API_URL ? createRemoteModel({ url: conf.ML_API_URL }) : undefined);
     const app = createServer(conf, root, { auth, products, ai, ml, shop: createShopStore(sql) });
 
     // Mengisi tabel produk dari katalog bawaan sekali per instance baru. Kegagalan tidak menghentikan

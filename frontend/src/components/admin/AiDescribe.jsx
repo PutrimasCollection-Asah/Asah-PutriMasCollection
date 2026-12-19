@@ -22,10 +22,17 @@ export function AiDescribe({ form, onApply }) {
     setState("loading");
     setMessage("");
     try {
-      const { description, model, historySaved } = await adminApi.aiDescribe(aiInput(form));
+      const { description, model, historySaved, references, id } = await adminApi.aiDescribe(
+        aiInput(form),
+      );
       setMessage(
         (model ? "Model " + model + ". " : "") +
-          (historySaved === false ? "Draf ini tidak masuk riwayat AI. " : ""),
+          (references?.length
+            ? "Contoh gaya dari " + references.join(", ") + ". "
+            : references
+              ? "Menggunakan contoh katalog cadangan. "
+              : "") +
+          (historySaved === false || id === "" ? "Draf ini tidak masuk riwayat AI. " : ""),
       );
       setPrevious(form.description);
       onApply(description);

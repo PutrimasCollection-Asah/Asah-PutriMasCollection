@@ -47,3 +47,41 @@ def test_load_from_uploaded_csv():
 def test_load_from_uploaded_rejects_invalid_format():
     with pytest.raises(ValueError, match="Format file"):
         load_from_uploaded_file("data.txt", b"hello")
+
+
+def test_excel_selection_and_recalculation():
+    import io
+    from openpyxl import Workbook
+    from src.recommender.monitor import compare
+
+    book = Workbook()
+    book.active.title = "petunjuk"
+    sheet = book.create_sheet("produk")
+    sheet.append(["nama_produk", "harga_rp", "kategori", "bahan", "stok", "status_produk"])
+    sheet.append(["Syal Uji Awan", 200000, "syal", "Katun", 3, "aktif"])
+    sheet.append(["Songket Uji Senja", 800000, "songket", "Sutra", 1, "aktif"])
+    sheet.append(["Dompet Nonaktif", 100000, "aksesori", "Katun", 2, "nonaktif"])
+    buf = io.BytesIO()
+    book.save(buf)
+    rows = load_from_uploaded_file("uji.xlsx", buf.getvalue())
+    assert len(rows) == 2
+    assert compute_kpis(rows)["median_price"] == 500000
+    baseline = load_primary_products()
+    delta = compare(baseline, rows)
+    assert delta["added"] == 2 and delta["removed"] == 22
+    assert delta["model_changes"] == 0
+    assert delta["rank_changed"] == delta["cases"] == 24
+    assert delta["current_f1"] == 0
+    assert compare(baseline, baseline)["rank_changed"] == 0
+
+
+@pytest.mark.parametrize("filename,content", [
+    ("data.xlsx", b"broken"),
+    ("data.csv", b"nama_produk,harga_rp\nSyal A,123\nSyal A,321"),
+    ("data.csv", b"nama_produk,harga_rp\n" + b"A,1\n" * 501),
+    ("data.csv", b"name,price,harga_rp\nSyal,1,2"),
+    ("data.csv", b"name,price\nSyal,0"),
+])
+def test_invalid_uploads_do_not_fall_back_to_catalog(filename, content):
+    with pytest.raises(ValueError):
+        load_from_uploaded_file(filename, content)

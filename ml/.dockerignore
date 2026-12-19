@@ -7,6 +7,7 @@
 !data/
 !data/processed/
 !data/processed/catalog.json
+!data/processed/fabric-examples.json
 !data/eval/
 !data/eval/metrics.json
 !data/eval/relevance_labels.csv

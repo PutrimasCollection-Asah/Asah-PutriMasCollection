@@ -1,0 +1,13 @@
+# Python 3.14, Pyodide 314.0.7. Hanya untuk build Cloudflare.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+fastapi==0.168.3
+idna==3.22
+opentelemetry-api==1.46.2
+pydantic==2.12.5
+https://cdn.jsdelivr.net/pyodide/v314.0.7/full/pydantic_core-2.41.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl#sha256=54703fa42a0d4d574283cfb8f08050ba7820c9a42b0a21bc1286407d9a9e54da
+starlette==1.11.1
+typing-extensions==4.16.0
+typing-inspection==0.4.5
+workers-runtime-sdk==1.9.7

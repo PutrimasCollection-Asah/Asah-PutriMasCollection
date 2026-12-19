@@ -22,7 +22,10 @@ export interface AiDeps {
     now: () => number;
 }
 
+export type RelayFetch = (url: string, init: RequestInit) => Promise<Response>;
+
 export interface AiConfig {
+    relayFetch?: RelayFetch | undefined;
     AI_PROVIDER?: "local" | "gemini" | "off" | undefined;
     AI_RELAY_KEY?: string | undefined;
     GEMINI_API_KEY?: string | undefined;
@@ -37,7 +40,8 @@ export function selectGenerator(conf: AiConfig): TextGenerator | null {
         ? {
               model: "Qwen2.5-1.5B-Instruct",
               async generate(_prompt, signal, input) {
-                  const response = await fetch(
+                  const send = conf.relayFetch ?? fetch;
+                  const response = await send(
                       conf.AI_RELAY_KEY
                           ? "https://putrimas-ai.reamura.workers.dev/generate"
                           : "http://127.0.0.1:8000/internal/product-description",
@@ -49,7 +53,7 @@ export function selectGenerator(conf: AiConfig): TextGenerator | null {
                                   ? { Authorization: `Bearer ${conf.AI_RELAY_KEY}` }
                                   : {}),
                           },
-                          redirect: "error",
+                          redirect: conf.relayFetch ? "manual" : "error",
                           signal,
                           body: JSON.stringify(input),
                       },
@@ -85,6 +89,7 @@ export function createAiDeps(db: Database, conf: AiConfig): AiDeps {
 }
 
 export interface GeneratedDescription {
+    references?: string[];
     id: string;
     description: string;
     model: string;
@@ -122,10 +127,14 @@ export async function describeProduct(
 
     try {
         if (!deps.generator) throw new AiNotConfigured();
+        let references: string[] | undefined;
         const raw = await deps.generator.generate(
             buildDescriptionPrompt(input),
             AbortSignal.timeout(deps.timeoutMs),
             input,
+            (codes) => {
+                references = codes;
+            },
         );
         const description = cleanDescription(raw);
         if (!description) {
@@ -134,7 +143,7 @@ export async function describeProduct(
             );
         }
         const saved = await record(description, null);
-        return { id: saved?.id ?? "", description, model };
+        return { id: saved?.id ?? "", description, model, ...(references ? { references } : {}) };
     } catch (cause) {
         const error =
             cause instanceof ClientError

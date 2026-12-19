@@ -70,3 +70,12 @@ it("embeds Streamlit and preserves query parameters", () => {
     "https://demo.streamlit.app/?x=1&embed=true",
   );
 });
+
+it("uses the protected Cloudflare page for the embedded and full dashboards", () => {
+  show("/admin/streamlit");
+  expect(screen.getByTitle(/Streamlit/)).toHaveAttribute("src", "/admin/streamlit?embed=true");
+  expect(screen.getByRole("link", { name: /Buka Dasbor Penuh/ })).toHaveAttribute(
+    "href",
+    "/admin/streamlit",
+  );
+});

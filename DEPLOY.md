@@ -1,9 +1,46 @@
 # Cloudflare Workers dan dasbor AI
 
+## Indeks kain dan demonstrasi lokal
+
+Produksi sudah memakai binding privat `FABRICS` ke `putrimas-kain-v1` (cosine, 1.024 dimensi). Jangan membuat ulang indeks saat rilis biasa. Jangan mengunggah `backend/.env` atau memakai kunci editorial di aplikasi web.
+
+1. Untuk memperbarui contoh, periksa kode, nama, nama kategori, bahan, teknik dan motif terhadap katalog yang sudah terbit. Skrip menolak perubahan sidik data. Hanya setelah memverifikasi izin publikasi seluruh atribut, sesuaikan nilai `reviewed` untuk salinan yang disetujui. Pastikan proyek Gemini tetap tanpa billing.
+2. Dari root, buat folder `temp` bila belum ada. Jalankan `node --env-file=backend/.env backend/scripts/generate-fabric.mjs`. Periksa `temp/fabric-review.json` terhadap sumber asli. Salin hasil terkoreksi ke `ml/data/processed/fabric-examples.json`. Langkah ini manual agar keluaran model tidak otomatis terbit.
+3. Dari backend jalankan `npx wrangler dev --config scripts/fabric/wrangler.jsonc --ip 127.0.0.1 --port 8794`. Binding remote memakai kuota Cloudflare. Jangan deploy skrip ini. Di PowerShell lain jalankan perintah berikut. Tunggu indeks selesai sebelum verifikasi.
+
+```powershell
+$headers = @{ 'x-putrimas-build' = 'fabric-v1' }
+Invoke-RestMethod -Method Post -Headers $headers -Uri http://127.0.0.1:8794/seed
+Invoke-RestMethod -Method Post -Headers $headers -Uri http://127.0.0.1:8794/verify
+```
+
+4. Verifikasi jumlah, dimensi dan hasil pencarian. Hentikan proses dengan Ctrl+C. Upsert tidak menghapus kode lama. Jika menghapus produk atau memindah kategori, gunakan indeks versi baru dan verifikasi sebelum mengganti binding. Rilis ulang backend privat agar contoh teks dan indeks cocok.
+
+### Demo mentor opsional di Windows
+
+Produksi tidak membutuhkan laptop. Untuk demo, pasang Ollama lokal dengan alamat loopback bawaan dan pastikan server lokal aktif. Dari folder `ml` dalam virtual environment terpisah jalankan perintah berikut. Pengunduhan model membutuhkan ruang disk dan jaringan.
+
+```powershell
+python -m pip install -r requirements-mentor.txt
+ollama pull qwen2.5:1.5b
+python -c "from huggingface_hub import snapshot_download; snapshot_download('sentence-transformers/all-MiniLM-L6-v2',local_dir='../temp/embedding',allow_patterns=['*.json','model.safetensors','vocab.txt'])"
+$env:EMBEDDING_DIR = (Resolve-Path ../temp/embedding).Path
+$env:LOCAL_WRITER = '1'
+$env:LOCAL_ENGINE = 'agno-ollama'
+$env:AGNO_TELEMETRY = 'false'
+python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 7860
+```
+
+Di [Swagger lokal](http://127.0.0.1:7860/docs), coba POST `/internal/product-description` dengan `{"name":"Syal Uji","category":"syal","material":"katun"}`. Periksa deskripsi dan sumber. Model diarahkan untuk memilih indeks kalimat yang bersumber dari atribut formulir. Untuk jalur Transformers, hilangkan variabel LOCAL_ENGINE dan arahkan QWEN_DIR ke folder model Qwen2.5-1.5B-Instruct lokal. Jangan meneruskan port ke internet.
+
 ## Lingkungan aktif
 
-- [Website di Cloudflare](https://putrimas.reamura.workers.dev) menggunakan [API Express di Vercel](https://putrimas-api.vercel.app/v1/catalog) dan PostgreSQL Neon. Migrasi `004_customer_shop.sql` harus tersedia sebelum rilis fitur akun. Jalankan migrasi dengan koneksi migrator yang ditujukan ke lingkungan yang tepat.
-- [Laporan rilis dan verifikasi](LAPORAN-DEPLOY-PELANGGAN.md) mencatat versi produksi, pengujian dan batas layanan lokal.
+- FastAPI rekomendasi di `putrimas-ml` dipanggil melalui Service Binding `ML` dari `putrimas-api`. Jangan pasang route, workers.dev atau URL preview di kedua Worker tersebut. Untuk build frontend Cloudflare gunakan `VITE_DASHBOARD_URL=/admin/streamlit` dan `VITE_API_URL=/api`. Streamlit menjalankan `ml/dashboard/app.py` di browser admin melalui stlite. Pertahankan aturan Text untuk modul Python dan label CSV di Wrangler. [Laporan dasbor lengkap](docs/LAPORAN-STREAMLIT-LENGKAP.md).
+
+- **Tulis dengan AI** menggunakan binding `AI` di Worker privat `putrimas-api` dengan model `@cf/qwen/qwen3.8-27b`. Konektor Docker tidak diperlukan. Pertahankan `workers_dev: false` dan `preview_urls: false` pada backend dan relay lama. [Laporan migrasi Workers AI](docs/LAPORAN-WORKERS-AI.md) memuat hasil uji dan batas kuota.
+
+- [Website di Cloudflare](https://putrimas.reamura.workers.dev) menggunakan Worker Express privat `putrimas-api` melalui Service Binding `BACKEND` dan PostgreSQL Neon. Migrasi `004_customer_shop.sql` harus tersedia sebelum rilis fitur akun. Jalankan migrasi dengan koneksi migrator yang ditujukan ke lingkungan yang tepat.
+- [Laporan rilis dan verifikasi](docs/LAPORAN-PEMULIHAN-API.md) mencatat versi produksi, pengujian dan batas layanan lokal.
 
 ## Menjalankan layanan Python di Docker
 
@@ -16,7 +53,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8501/_stcore/health
 ```
 
-Kedua container hanya membuka port lokal. Gunakan `ML_API_URL=http://127.0.0.1:8000` di `backend/.env` dan `VITE_DASHBOARD_URL=http://localhost:8501` di `frontend/.env.development.local`. Jalankan ulang `npm run dev:server` dan `npm run dev:web` setelah mengubah konfigurasi. Dasbor Docker membaca katalog publik Vercel secara default. Untuk memakai Express yang berjalan di komputer host, beri nilai `http://host.docker.internal:3000/v1/catalog` pada `CATALOG_API_URL` sebelum menjalankan Compose jika server menerima koneksi dari Docker.
+Kedua container hanya membuka port lokal. Gunakan `ML_API_URL=http://127.0.0.1:8000` di `backend/.env` dan `VITE_DASHBOARD_URL=http://localhost:8501` di `frontend/.env.development.local`. Jalankan ulang `npm run dev:server` dan `npm run dev:web` setelah mengubah konfigurasi. Dasbor Docker membaca katalog website Cloudflare secara default. Untuk memakai Express yang berjalan di komputer host, beri nilai `http://host.docker.internal:3000/v1/catalog` pada `CATALOG_API_URL` sebelum menjalankan Compose jika server menerima koneksi dari Docker.
 
 Untuk menghentikan layanan lokal gunakan `docker compose -p putrimas-ml -f ml/compose.yaml stop`.
 
@@ -26,12 +63,12 @@ Gunakan dua layanan terpisah dengan konteks build `ml/`. FastAPI memakai `Docker
 
 Setel `CATALOG_API_URL=https://putrimas.reamura.workers.dev/api/v1/catalog` di Streamlit. Untuk domain Docker khusus, tambahkan **origin HTTPS yang persis sama** ke validasi `streamlitUrl()` di `AdminDashboardPage.jsx` dan `frame-src` di `frontend/public/_headers` sebelum build. Domain `*.streamlit.app` sudah diizinkan. Lindungi layanan Streamlit secara terpisah bila menampilkan informasi nonpublik.
 
-Setel `ML_API_URL` pada Vercel dan deploy ulang backend. Uji dengan `POST /api/v1/recommendations` dan JSON `{"occasion":"wisuda","limit":3}`. Kolom `engine` harus bernilai `fastapi`. Rekomendasi dari favorit tetap dihitung di Express dengan artefak model katalog agar data akun tidak dikirim ke layanan Python.
+Setel `ML_API_URL` pada Worker privat putrimas-api dan deploy ulang backend. Uji dengan `POST /api/v1/recommendations` dan JSON `{"occasion":"wisuda","limit":3}`. Kolom `engine` harus bernilai `fastapi`. Rekomendasi dari favorit tetap dihitung di Express dengan artefak model katalog agar data akun tidak dikirim ke layanan Python.
 
 ## Konfigurasi web dan opsi Streamlit Community Cloud
 
 1. Gunakan checkout lengkap repositori. Jalankan `npm --prefix frontend ci` dan `npm run build:web` dari root. Vite membaca `ml/data/eval/metrics.json` dari repositori saat build. Setelah evaluasi model diperbarui, ulangi build.
-2. Gunakan konfigurasi `frontend/wrangler.jsonc` dari folder `frontend`. Worker melayani `dist` dan meneruskan `/api/v1/...` ke `API_ORIGIN/v1/...`. Biarkan `VITE_API_URL` kosong dari konfigurasi build agar memakai nilai bawaan `/api`. Pertahankan origin produksi yang sudah berfungsi.
+2. Gunakan konfigurasi `frontend/wrangler.jsonc` dari folder `frontend`. Worker melayani `dist` dan meneruskan `/api/v1/...` ke `BACKEND.fetch` melalui binding privat. Biarkan `VITE_API_URL` kosong dari konfigurasi build agar memakai nilai bawaan `/api`. Sebelum deploy, jalankan `node --test frontend/worker/config.test.mjs frontend/worker/draft.test.mjs` dari root. Jangan aktifkan workers.dev pada backend.
 3. Untuk model Python, jalankan FastAPI sesuai [panduan ML](ml/README.md) dan setel `ML_API_URL` di Express ke URL dasar FastAPI tanpa `/v1`. Verifikasi `/health` dan log permintaan FastAPI. Express juga dapat menghitung rekomendasi sendiri. Simpan `GEMINI_API_KEY` dan kredensial database di backend.
 4. Untuk Streamlit opsional, jalankan `python -m pip install -r ml/requirements-dashboard.txt` lalu `python -m streamlit run ml/dashboard/app.py`. Saat pengembangan isi `VITE_DASHBOARD_URL=http://localhost:8501` di `frontend/.env.local` dan mulai ulang Vite. Secara lokal Express melayani `http://127.0.0.1:3000/v1/catalog`.
 5. Di Streamlit Community Cloud gunakan `ml/dashboard/app.py` dengan `ml/dashboard/requirements.txt`. Setel `CATALOG_API_URL=https://<domain-website>/api/v1/catalog` di lingkungan Streamlit untuk memuat katalog publik otomatis. URL langsung Express memakai `/v1/catalog`. Gunakan hanya data yang boleh dilihat publik karena login admin website tidak melindungi URL Streamlit terpisah.

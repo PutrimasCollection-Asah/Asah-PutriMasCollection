@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sqlite3
+from pathlib import Path
 from contextlib import closing
 from functools import lru_cache
 from itertools import product as combinations
@@ -16,7 +17,8 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 MODEL = "Qwen2.5-1.5B-Instruct"
-EMBED = "/models/embedding"
+EMBED = os.getenv("EMBEDDING_DIR", "/models/embedding")
+EXAMPLES = Path(__file__).resolve().parents[2] / "data/processed/fabric-examples.json"
 _guard = Lock()
 
 
@@ -126,9 +128,12 @@ def grammar(facts):
 
 
 def generate_text(messages, candidates):
+    if os.getenv("LOCAL_ENGINE") == "agno-ollama":
+        from .local_agent import choose
+        return choose(messages, candidates)
     import torch
 
-    tokenizer, model = load("/models/qwen")
+    tokenizer, model = load(os.getenv("QWEN_DIR", "/models/qwen"))
     prompt = tokenizer.apply_chat_template(
         messages, tokenize=False, add_generation_prompt=True
     )
@@ -183,8 +188,12 @@ def features(p):
 
 class CatalogIndex:
     def __init__(self, products):
-        self.products = products
-        texts = [features(p) for p in products]
+        examples = json.loads(EXAMPLES.read_text(encoding="utf8"))["descriptions"]
+        self.products = [
+            {**p, "description": examples.get(p.get("code"), p.get("description"))}
+            for p in products
+        ]
+        texts = [features(p) + " " + (p["description"] or "") for p in self.products]
         # Hanya vektor katalog publik. Jangan simpan kueri atau isian admin.
         with closing(sqlite3.connect(os.getenv("VECTOR_DB", ":memory:"))) as db, db:
             db.execute(

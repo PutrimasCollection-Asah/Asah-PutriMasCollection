@@ -3,6 +3,9 @@ import type { IncomingMessage } from "node:http";
 import { PassThrough } from "node:stream";
 import serverless from "serverless-http";
 import { assemble } from "./vercel.ts";
+import { cloudWriter, type WorkersAI, type FabricIndex } from "./modules/ai_writer/cloud.ts";
+import examples from "../../ml/data/processed/fabric-examples.json" with { type: "json" };
+import { createRemoteModel } from "./modules/recommendations/remote.ts";
 
 interface Bindings {
     API: {
@@ -11,7 +14,9 @@ interface Bindings {
     };
     ORIGIN_KEY: string;
     DB_APP_URL: string;
-    AI_RELAY_KEY: string;
+    AI: WorkersAI;
+    FABRICS: FabricIndex;
+    ML: { fetch: typeof fetch };
 }
 
 interface Output {
@@ -29,9 +34,19 @@ export class PutrimasApi extends DurableObject {
         Object.assign(process.env, { NODE_ENV: "production" });
         process.env.N_REVERSE_PROXY = "1";
         process.env.DB_APP_URL = env.DB_APP_URL;
-        process.env.AI_PROVIDER = "local";
-        process.env.AI_RELAY_KEY = env.AI_RELAY_KEY;
-        const app = await assemble({ write: () => {} });
+        process.env.AI_PROVIDER = "off";
+        const model = createRemoteModel({
+            url: "https://ml.internal",
+            fetch: (url, init) => env.ML.fetch(url, { ...init, redirect: "manual" }),
+        });
+        const app = await assemble(
+            { write: () => {} },
+            cloudWriter(env.AI, {
+                index: env.FABRICS,
+                descriptions: examples.descriptions,
+            }),
+            model,
+        );
         return serverless(app, {
             binary: ["image/*"],
             request(
@@ -122,6 +137,7 @@ export default {
             return new Response(null, { status: 413 });
         const upstream = new Request(request);
         upstream.headers.delete("x-putrimas-origin");
-        return env.API.get(env.API.idFromName("putrimas")).fetch(upstream);
+        // Sesi dan data aplikasi disimpan di Neon. Gunakan instance baru saat pindah penyedia.
+        return env.API.get(env.API.idFromName("putrimas-cloud-rag")).fetch(upstream);
     },
 };

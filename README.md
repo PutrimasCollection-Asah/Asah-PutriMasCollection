@@ -32,7 +32,7 @@ Capstone Project Asah 2026 · Tim **A26-CS198**
 | Favorit & Keranjang Konsultasi | `/favorit`, `/keranjang` | Tersimpan per akun pelanggan di PostgreSQL. Favorit menghasilkan hingga empat rekomendasi. Keranjang menyusun draf WhatsApp yang dikirim sendiri oleh pelanggan. |
 | Akun | `/masuk`, `/daftar` | Email + kata sandi, sesi lewat cookie |
 | Panel admin | `/admin` | Tambah/ubah/hapus produk, unggah foto dari kamera HP, atur stok, sembunyikan produk |
-| Tulis dengan AI | `/admin/produk/baru`, `/admin/produk/:id` | AI generatif (Qwen lokal atau Gemini sesuai konfigurasi server) menulis draf deskripsi produk dari atribut yang diisi admin; setiap permintaan tercatat di tabel `app.ai_generations` |
+| Tulis dengan AI | `/admin/produk/baru`, `/admin/produk/:id` | Qwen di Cloudflare Workers AI menyusun draf deskripsi produk. Backend mencatat percobaan di `app.ai_generations`. |
 | Tentang & Mitra | `/tentang` | Profil, visi-misi, komitmen (Etika Pengrajin, Garansi Keaslian), mitra |
 | Pelatihan & Kontak | `/pelatihan`, `/kontak` | Informasi pelatihan tenun dan kontak studio |
 
@@ -47,8 +47,9 @@ dengan pesan yang jelas.
 | Back-end (`backend/`) | Node.js, Express 5, TypeScript, TypeBox (validasi skema), postgres.js, Prisma (client), Biome, Vitest |
 | Database & infrastruktur | PostgreSQL 17, PgBouncer, Caddy, VictoriaLogs + Fluent Bit (Docker Compose) |
 | Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), FastAPI + Uvicorn (serving model, Swagger), pytest, Jupyter |
-| AI generatif | [RAG lokal](LAPORAN-MENTOR-STEVANI.md) dengan Qwen, MiniLM dan SQLite. Gemini tersedia lewat konfigurasi eksplisit di server |
-| Dasbor admin | [Analisis katalog dan uji rekomendasi](LAPORAN-INTEGRASI-AI.md) di `/admin/dasbor`, dengan opsi Streamlit |
+| AI generatif | Tulis dengan AI menggunakan [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) melalui [Workers AI](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/), BGE-M3 dan Vectorize privat. Gemini 3.1 Flash-Lite membuat contoh gaya dari katalog publik dalam tahap editorial terpisah. |
+| Tanya PutriMas | Halaman [Kontak](https://putrimas.reamura.workers.dev/kontak) mengarahkan empat jenis pertanyaan di perangkat pengunjung. Lihat [sumber data, tabel perbandingan dan 12 uji di luar topik](ml/README.md#asisten-katalog-dan-rag). |
+| Dasbor admin | [Streamlit di panel admin](https://putrimas.reamura.workers.dev/admin/dasbor) melalui [stlite](https://github.com/whitphx/stlite), unggahan Excel/CSV, grafik Plotly, dan analisis peringkat. Lihat [metode dan sumber data](ml/README.md). |
 | Deploy | Cloudflare Workers (React dan proxy API), Express, FastAPI, Neon (PostgreSQL) — lihat [DEPLOY.md](DEPLOY.md) |
 
 ## Struktur repositori
@@ -159,7 +160,7 @@ Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-
 | `LOG_LEVEL` | Tingkat log, mis. `info` |
 | `N_REVERSE_PROXY` | Jumlah reverse proxy di depan server (agar IP klien dan pembatas laju benar) |
 | `AI_PROVIDER` | `local` (bawaan, Docker pada mesin Express), `off` atau `gemini` |
-| `GEMINI_API_KEY` | Kunci Google AI Studio khusus mode `gemini` |
+| `GEMINI_API_KEY` | Kunci lokal untuk skrip editorial katalog publik. Jangan aktifkan provider `gemini` untuk isian admin dengan kunci ini. |
 | `GEMINI_MODEL` | Opsional. Model Gemini (bawaan `gemini-flash-latest`) |
 | `ML_API_URL` | Opsional. URL layanan FastAPI; kosong = model dihitung langsung di Express |
 
@@ -257,11 +258,11 @@ CI GitHub Actions (`.github/workflows/ci.yaml`) menjalankan `prisma generate`, c
 
 ## Deploy
 
-Lihat [konfigurasi Cloudflare Workers](DEPLOY.md) untuk website dan [laporan integrasi AI](LAPORAN-INTEGRASI-AI.md) untuk hasil pengujian.
+Lihat [konfigurasi Cloudflare Workers](DEPLOY.md) untuk website, backend privat dan dasbor.
 
 - **Database**: buat proyek Neon, lalu `npm --prefix backend run migrate` dengan connection string Neon.
-- **Back-end & model**: Render Blueprint membaca `render.yaml`; isi `DB_APP_URL`, `AI_PROVIDER`, `ML_API_URL` dan kunci Gemini jika diperlukan.
-- **Front-end** memakai `frontend/worker/index.js` untuk meneruskan `/api/*` ke `API_ORIGIN`. Konfigurasi saat ini menunjuk Express di Vercel. Render adalah opsi lain.
+- **Backend dan model** berjalan di Worker privat dengan binding ML untuk FastAPI dan AI untuk Workers AI. Biarkan alamat langsung dan pratinjau kedua Worker privat dinonaktifkan.
+- **Frontend** meneruskan `/api/*` melalui binding BACKEND ke Express. Worker memeriksa sesi admin sebelum mengirim dasbor. Unggahan hanya dianalisis di browser, tanpa menulis produk atau mengganti model produksi.
 - Beri akun admin kata sandi panjang dan unik, dan backup database secara berkala.
 
 ## Catatan penting

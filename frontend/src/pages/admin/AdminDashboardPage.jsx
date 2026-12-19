@@ -11,6 +11,9 @@ import { fetchRecommendations } from "@/lib/recommendations";
 import metrics from "../../../../ml/data/eval/metrics.json";
 
 function streamlitUrl() {
+  if (import.meta.env.VITE_DASHBOARD_URL === "/admin/streamlit") {
+    return { full: "/admin/streamlit", embed: "/admin/streamlit?embed=true" };
+  }
   try {
     const url = new URL(import.meta.env.VITE_DASHBOARD_URL);
     const cloud = url.protocol === "https:" && url.hostname.endsWith(".streamlit.app") && !url.port;

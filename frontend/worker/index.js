@@ -1,10 +1,15 @@
 // Worker Cloudflare: /api/* diteruskan ke back-end (API_ORIGIN), selain itu melayani file statis.
 // Browser tetap memanggil domain yang sama, jadi cookie login berjalan tanpa CORS.
 import { writeDraft } from "./draft.js";
+import { dashboard } from "./streamlit.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin/streamlit") {
+      const { files } = await import("./dashboard-files.js");
+      return dashboard(request, env, files);
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
     const internal = env.API_MODE === "private";

@@ -36,7 +36,12 @@ export const AiFailed = createClientError(
 export interface TextGenerator {
     /** Nama model, disimpan di riwayat. */
     model: string;
-    generate(prompt: Prompt, signal: AbortSignal, input?: DescriptionInput): Promise<string>;
+    generate(
+        prompt: Prompt,
+        signal: AbortSignal,
+        input?: DescriptionInput,
+        onReferences?: (codes: string[]) => void,
+    ): Promise<string>;
 }
 
 export interface GeminiOptions {

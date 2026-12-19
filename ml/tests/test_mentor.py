@@ -16,11 +16,13 @@ def test_rag(monkeypatch):
     calls = []
 
     def fake_vectors(texts):
+        if len(texts) > 1:
+            assert "Dompet ini dibuat dari kombinasi kain tenun" in texts[0]
         calls.append(len(texts))
         return np.ones((len(texts), 2))
 
     def fake_generate(messages, candidates):
-        assert "Dompet hasil kolaborasi" in messages[0]["content"]
+        assert "Dompet ini dibuat dari kombinasi kain tenun" in messages[0]["content"]
         assert "Dompet Baru" in messages[1]["content"]
         return "Dompet Baru berbahan katun."
 

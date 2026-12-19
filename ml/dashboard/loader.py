@@ -11,9 +11,9 @@ from __future__ import annotations
 import io
 import json
 import sys
+import zipfile
 from pathlib import Path
 
-import httpx
 import pandas as pd
 
 ML_ROOT = Path(__file__).resolve().parents[1]
@@ -39,15 +39,25 @@ CATEGORY_NAME_TO_KEY["songket"] = "songket"
 
 def load_primary_products() -> list[dict]:
     """Muat 22 produk asli UMKM dari workbook + katalog PDF."""
+    if sys.platform == "emscripten":
+        return json.loads((ML_ROOT / "baseline.json").read_text(encoding="utf-8"))
     return load_products()
 
 
 def load_from_api(api_url: str, timeout: float = 5.0) -> list[dict]:
     """Tarik data katalog terbaru dari API backend (/api/v1/catalog)."""
+    if sys.platform == "emscripten":
+        return normalize_catalog(json.loads((ML_ROOT / "catalog.json").read_text(encoding="utf-8")))
+    import httpx
+
     resp = httpx.get(api_url, timeout=timeout)
     resp.raise_for_status()
     payload = resp.json()
     items = payload.get("items") or payload.get("products") or []
+    return normalize_catalog(items)
+
+
+def normalize_catalog(items: list[dict]) -> list[dict]:
     if not isinstance(items, list) or not items:
         raise ValueError("Respons API tidak berisi daftar produk yang valid.")
 
@@ -93,17 +103,27 @@ def _resolve_category(row: pd.Series) -> tuple[str, str]:
 
 def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
     """Proses file .xlsx atau .csv unggahan menjadi daftar produk bersih."""
+    if len(content) > 5 * 1024 * 1024:
+        raise ValueError("Batas ukuran berkas adalah 5 MB.")
     lower = filename.lower()
-    if lower.endswith(".xlsx") or lower.endswith(".xls"):
+    if lower.endswith(".xlsx"):
         buf = io.BytesIO(content)
-        xl = pd.ExcelFile(buf)
-        sheet = "produk" if "produk" in xl.sheet_names else xl.sheet_names[0]
-        df = xl.parse(sheet)
+        if not zipfile.is_zipfile(buf):
+            raise ValueError("Berkas Excel rusak atau bukan XLSX.")
+        with zipfile.ZipFile(buf) as archive:
+            if sum(f.file_size for f in archive.infolist()) > 24 * 1024 * 1024:
+                raise ValueError("Isi workbook terlalu besar. Ekspor hanya sheet produk.")
+        buf.seek(0)
+        with pd.ExcelFile(buf, engine="openpyxl") as xl:
+            sheet = "produk" if "produk" in xl.sheet_names else xl.sheet_names[0]
+            df = xl.parse(sheet, nrows=501)
     elif lower.endswith(".csv"):
-        df = pd.read_csv(io.BytesIO(content), encoding="utf-8")
+        df = pd.read_csv(io.BytesIO(content), encoding="utf-8", nrows=501)
     else:
         raise ValueError("Format file harus .xlsx atau .csv.")
 
+    if len(df) > 500:
+        raise ValueError("Analisis dibatasi hingga 500 baris produk per berkas.")
     # Normalisasi nama kolom (mendukung skema Indonesia maupun Inggris)
     col_map = {
         "name": "nama_produk",
@@ -116,7 +136,10 @@ def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
         "status": "status_produk",
         "stock": "stok",
     }
-    df = df.rename(columns={c: col_map.get(c.strip().lower(), c.strip().lower()) for c in df.columns})
+    names = [str(c).strip().lower() for c in df.columns]
+    df.columns = [col_map.get(c, c) for c in names]
+    if df.columns.duplicated().any():
+        raise ValueError("Ada kolom dengan arti yang sama. Gunakan satu nama per atribut.")
 
     if "nama_produk" not in df.columns or "harga_rp" not in df.columns:
         raise ValueError("File harus memiliki kolom minimal `nama_produk` dan `harga_rp` (atau `name` & `price`).")
@@ -156,6 +179,10 @@ def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
 
     if not products:
         raise ValueError("Tidak ada baris produk aktif yang valid pada file yang diunggah.")
+    if len({p["slug"] for p in products}) != len(products) or any(not p["slug"] for p in products):
+        raise ValueError("Nama produk harus unik dan mengandung huruf Latin atau angka.")
+    if any(len(str(v)) > 1200 for p in products for v in p.values()):
+        raise ValueError("Teks per atribut dibatasi hingga 1.200 karakter.")
     return products
 
 
