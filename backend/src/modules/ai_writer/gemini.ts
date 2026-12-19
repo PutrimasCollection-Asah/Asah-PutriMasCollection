@@ -36,11 +36,17 @@ export const AiFailed = createClientError(
 export interface TextGenerator {
     /** Nama model, disimpan di riwayat. */
     model: string;
+    /** Batas tunggu total yang dibutuhkan penulis ini, jika berbeda dari bawaan layanan. */
+    timeoutMs?: number;
     generate(
         prompt: Prompt,
         signal: AbortSignal,
         input?: DescriptionInput,
         onReferences?: (codes: string[]) => void,
+        /** Dipanggil dengan nama model yang benar-benar menulis (penulis berantai). */
+        onModel?: (model: string) => void,
+        /** Dipanggil saat penulis utama gagal dan cadangan dipakai (untuk riwayat). */
+        onPrimaryError?: (model: string, code: string) => void,
     ): Promise<string>;
 }
 
@@ -99,7 +105,28 @@ export function createGeminiGenerator(opts: GeminiOptions): TextGenerator {
                 );
             }
             if (!res.ok) {
-                throw new AiFailed(undefined, { cause: new Error(`Gemini HTTP ${res.status}`) });
+                // Pesan galat Google tidak memuat kunci; cukup diringkas untuk riwayat admin.
+                let detail = "";
+                try {
+                    const body = (await res.json()) as {
+                        error?: { status?: string; message?: string };
+                    };
+                    detail = `${body.error?.status ?? ""} ${body.error?.message ?? ""}`;
+                } catch {
+                    // badan bukan JSON
+                }
+                if (/api key/i.test(detail)) {
+                    throw new AiNotConfigured(
+                        "Kunci API layanan AI ditolak. Hubungi pengelola website, atau tulis deskripsi secara manual.",
+                        { cause: new Error("kunci API ditolak") },
+                    );
+                }
+                const reason = /location|region|country/i.test(detail)
+                    ? "lokasi tidak didukung"
+                    : /model/i.test(detail)
+                      ? "model tidak dikenal"
+                      : `${res.status} ${detail.trim().replace(/\s+/g, " ")}`;
+                throw new AiFailed(undefined, { cause: new Error(`Gemini ${reason}`) });
             }
 
             let data: GeminiResponse;

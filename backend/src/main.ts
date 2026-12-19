@@ -1,4 +1,5 @@
 import { createAiDeps } from "./modules/ai_writer/service.ts";
+import { createAssistantDeps } from "./modules/assistant/module.ts";
 import { createAuthDeps } from "./modules/auth_sessions/service.ts";
 import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
 import { DATA } from "./modules/recommendations/catalog.ts";
@@ -35,7 +36,15 @@ function main() {
             root.warn({ err }, "product seeding skipped (database not ready?)");
         });
 
-    const app = createServer(conf, root, { auth, products, ai, ml, shop: createShopStore(sql) });
+    const app = createServer(conf, root, {
+        auth,
+        products,
+        ai,
+        ml,
+        shop: createShopStore(sql),
+        // Workers AI dan Vectorize hanya ada di Cloudflare; lokal, browser memakai jawaban katalog.
+        assistant: createAssistantDeps(null),
+    });
     // Di Express 5 callback `listen` juga dipanggil saat gagal (mis. port terpakai) dengan
     // error sebagai argumen; kegagalan itu ditangani `server.on("error")` di bawah.
     const server = app.listen(conf.PORT, conf.HOST, (err?: Error) => {

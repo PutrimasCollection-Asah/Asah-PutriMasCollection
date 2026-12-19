@@ -8,6 +8,7 @@ import { json } from "./middlewares/json.ts";
 import { requestLogger } from "./middlewares/request_logger.ts";
 import { aiWriterRoutes } from "./modules/ai_writer/module.ts";
 import type { AiDeps } from "./modules/ai_writer/service.ts";
+import { type AssistantDeps, assistantRoutes } from "./modules/assistant/module.ts";
 import authSession from "./modules/auth_sessions/module.ts";
 import type { AuthDeps } from "./modules/auth_sessions/service.ts";
 import { adminProductRoutes, productPublicRoutes } from "./modules/products/module.ts";
@@ -33,6 +34,8 @@ export interface ServerDeps {
     ai?: AiDeps;
     /** Layanan model FastAPI (`ML_API_URL`). Tanpa ini, model dihitung di server ini. */
     ml?: RemoteModel;
+    /** RAG untuk pertanyaan produk di Tanya PutriMas (`/v1/assistant`). */
+    assistant?: AssistantDeps;
 }
 
 export function createServer(
@@ -72,6 +75,7 @@ export function createServer(
 
     /** Register routes here */
     if (deps.auth) server.use("/sign-up", signupSession(deps.auth));
+    if (deps.assistant) server.use("/v1/assistant", assistantRoutes(deps.assistant));
     // Katalog + model rekomendasi (data tim Data Science, model dari folder ml/).
     if (deps.products) server.use("/v1", productPublicRoutes(deps.products));
     if (deps.auth && deps.shop && deps.products)

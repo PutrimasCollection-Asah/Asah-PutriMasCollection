@@ -5,6 +5,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createAiDeps } from "./modules/ai_writer/service.ts";
 import type { TextGenerator } from "./modules/ai_writer/gemini.ts";
+import { createAssistantDeps } from "./modules/assistant/module.ts";
+import type { ProductAnswerer } from "./modules/assistant/rag.ts";
 import { createAuthDeps } from "./modules/auth_sessions/service.ts";
 import { createProductDeps, seedFromCatalog } from "./modules/products/service.ts";
 import { DATA } from "./modules/recommendations/catalog.ts";
@@ -20,6 +22,7 @@ export async function assemble(
     logDestination?: { write(msg: string): void },
     writer?: TextGenerator,
     privateModel?: RemoteModel,
+    answerer?: ProductAnswerer,
 ): Promise<Handler> {
     // HOST dan PORT wajib di skema konfigurasi, tetapi tidak dipakai di serverless.
     process.env.HOST ||= "0.0.0.0";
@@ -35,9 +38,19 @@ export async function assemble(
     const auth = createAuthDeps(sql, { secureCookies: conf.NODE_ENV === "production" });
     const products = createProductDeps(sql);
     const ai = createAiDeps(sql, conf);
-    if (writer) ai.generator = writer;
+    if (writer) {
+        ai.generator = writer;
+        if (writer.timeoutMs) ai.timeoutMs = writer.timeoutMs;
+    }
     const ml = privateModel ?? (conf.ML_API_URL ? createRemoteModel({ url: conf.ML_API_URL }) : undefined);
-    const app = createServer(conf, root, { auth, products, ai, ml, shop: createShopStore(sql) });
+    const app = createServer(conf, root, {
+        auth,
+        products,
+        ai,
+        ml,
+        shop: createShopStore(sql),
+        assistant: createAssistantDeps(answerer ?? null),
+    });
 
     // Mengisi tabel produk dari katalog bawaan sekali per instance baru. Kegagalan tidak menghentikan
     // server, dan startup menunggu paling lama 3 detik agar database yang lambat tidak menggantung request.

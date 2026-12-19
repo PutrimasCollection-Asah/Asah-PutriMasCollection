@@ -2,10 +2,19 @@ import { DurableObject } from "cloudflare:workers";
 import type { IncomingMessage } from "node:http";
 import { PassThrough } from "node:stream";
 import serverless from "serverless-http";
-import { assemble } from "./vercel.ts";
-import { cloudWriter, type WorkersAI, type FabricIndex } from "./modules/ai_writer/cloud.ts";
 import examples from "../../ml/data/processed/fabric-examples.json" with { type: "json" };
+import {
+    cloudWriter,
+    type FabricIndex,
+    fallbackWriter,
+    ragWriter,
+    type WorkersAI,
+} from "./modules/ai_writer/cloud.ts";
+import { createGeminiGenerator } from "./modules/ai_writer/gemini.ts";
+import { DEFAULT_GEMINI_MODEL } from "./modules/ai_writer/service.ts";
+import { createProductAnswerer } from "./modules/assistant/rag.ts";
 import { createRemoteModel } from "./modules/recommendations/remote.ts";
+import { assemble } from "./vercel.ts";
 
 interface Bindings {
     API: {
@@ -17,6 +26,9 @@ interface Bindings {
     AI: WorkersAI;
     FABRICS: FabricIndex;
     ML: { fetch: typeof fetch };
+    /** Opsional. Jika dipasang (`wrangler secret put GEMINI_API_KEY`), Gemini menulis lebih dulu. */
+    GEMINI_API_KEY?: string;
+    GEMINI_MODEL?: string;
 }
 
 interface Output {
@@ -39,13 +51,28 @@ export class PutrimasApi extends DurableObject {
             url: "https://ml.internal",
             fetch: (url, init) => env.ML.fetch(url, { ...init, redirect: "manual" }),
         });
+        const retrieval = { index: env.FABRICS, descriptions: examples.descriptions };
+        const qwen = cloudWriter(env.AI, retrieval);
+        // Gemini (API proprietary) menulis lebih dulu dengan contoh RAG; Qwen menjadi cadangan saat
+        // Gemini gagal, lambat, atau kuota gratisnya habis. Tanpa kunci, hanya Qwen yang dipakai.
+        const writer = env.GEMINI_API_KEY
+            ? fallbackWriter(
+                  ragWriter(
+                      createGeminiGenerator({
+                          apiKey: env.GEMINI_API_KEY,
+                          model: env.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
+                      }),
+                      env.AI,
+                      retrieval,
+                  ),
+                  qwen,
+              )
+            : qwen;
         const app = await assemble(
             { write: () => {} },
-            cloudWriter(env.AI, {
-                index: env.FABRICS,
-                descriptions: examples.descriptions,
-            }),
+            writer,
             model,
+            createProductAnswerer(env.AI, env.FABRICS, examples.descriptions),
         );
         return serverless(app, {
             binary: ["image/*"],

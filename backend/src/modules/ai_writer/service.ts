@@ -104,7 +104,7 @@ export async function describeProduct(
     userId: string | null,
     input: DescriptionInput,
 ): Promise<GeneratedDescription> {
-    const model = deps.generator?.model ?? "tidak-aktif";
+    let model = deps.generator?.model ?? "tidak-aktif";
     const started = deps.now();
 
     const record = async (output: string | null, error: ClientError | null) => {
@@ -127,6 +127,7 @@ export async function describeProduct(
 
     try {
         if (!deps.generator) throw new AiNotConfigured();
+        const failures: Promise<unknown>[] = [];
         let references: string[] | undefined;
         const raw = await deps.generator.generate(
             buildDescriptionPrompt(input),
@@ -135,7 +136,27 @@ export async function describeProduct(
             (codes) => {
                 references = codes;
             },
+            (used) => {
+                model = used;
+            },
+            (failed, code) => {
+                failures.push(
+                    deps.repo
+                        .insert({
+                            userId,
+                            kind: "product_description",
+                            input,
+                            output: null,
+                            status: "error",
+                            errorCode: code,
+                            model: failed,
+                            latencyMs: Math.max(0, Math.round(deps.now() - started)),
+                        })
+                        .catch(() => null),
+                );
+            },
         );
+        await Promise.all(failures);
         const description = cleanDescription(raw);
         if (!description) {
             throw new AiFailed(
