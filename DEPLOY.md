@@ -72,6 +72,10 @@ Di [Swagger lokal](http://127.0.0.1:7860/docs), coba POST `/internal/product-des
 
 - **Tulis dengan AI** menggunakan binding `AI` di Worker privat `putrimas-api` dengan model `@cf/qwen/qwen3.8-27b`. Konektor Docker tidak diperlukan. Pertahankan `workers_dev: false` dan `preview_urls: false` pada backend dan relay lama. [Laporan migrasi Workers AI](docs/LAPORAN-WORKERS-AI.md) memuat hasil uji dan batas kuota.
 
+- **Gemini tidak dipakai untuk isian admin.** Mentor Gen AI meminta LLM open-source agar data UMKM tidak dikirim ke layanan proprietary. Secret `GEMINI_API_KEY` sengaja tidak dipasang di `putrimas-api`, jadi Tulis dengan AI hanya memakai Qwen. Kode `fallbackWriter` untuk Gemini dengan cadangan Qwen masih ada, tetapi aktifkan hanya dengan persetujuan pemilik dan mentor. Jika aktif, kegagalan Gemini tercatat di riwayat `app.ai_generations`.
+
+- **Tanya PutriMas (RAG).** Halaman Kontak mengenali intent di browser. Pertanyaan berintent produk dikirim ke `POST /api/v1/assistant/answer`. Backend menyandikan pertanyaan dengan BGE-M3, mencari di Vectorize `putrimas-kain-v1` pada keempat namespace kategori, lalu Qwen menjawab hanya dari maksimal tiga produk terdekat. Rute dibatasi 12 permintaan per 10 menit per IP. Jika RAG gagal, halaman tetap menampilkan hasil pencarian katalog.
+
 - [Website di Cloudflare](https://putrimas.reamura.workers.dev) menggunakan Worker Express privat `putrimas-api` melalui Service Binding `BACKEND` dan PostgreSQL Neon. Migrasi `004_customer_shop.sql` harus tersedia sebelum rilis fitur akun. Jalankan migrasi dengan koneksi migrator yang ditujukan ke lingkungan yang tepat.
 - [Laporan rilis dan verifikasi](docs/LAPORAN-PEMULIHAN-API.md) mencatat versi produksi, pengujian dan batas layanan lokal.
 
@@ -148,7 +152,7 @@ Pastikan semua perubahan sudah ada di GitHub (branch `main`). Render dan Netlify
 
 ## 2. Pilihan penyedia deskripsi produk
 
-Mode bawaan `AI_PROVIDER=local` memakai [Docker lokal](LAPORAN-MENTOR-STEVANI.md). Backend Vercel tidak dapat menjangkau localhost laptop. Saat merilis backend ini, pilih `off` jika layanan lokal belum tersedia di mesin server. Mode `gemini` mengirim atribut produk ke Google dan hanya digunakan jika diizinkan. Langkah berikut khusus mode tersebut.
+Mode bawaan `AI_PROVIDER=local` memakai [Docker lokal](docs/LAPORAN-MENTOR-STEVANI.md). Backend Vercel tidak dapat menjangkau localhost laptop. Saat merilis backend ini, pilih `off` jika layanan lokal belum tersedia di mesin server. Mode `gemini` mengirim atribut produk ke Google dan hanya digunakan jika diizinkan. Langkah berikut khusus mode tersebut.
 
 1. Buka <https://aistudio.google.com/apikey>, masuk dengan akun Google tim, lalu **Create API key**.
 2. Simpan kuncinya untuk langkah 3. Paket gratis cukup untuk demo; jika kuota habis, website menampilkan

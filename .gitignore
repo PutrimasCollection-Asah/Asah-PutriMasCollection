@@ -6,7 +6,9 @@ prof/
 .DS_STORE/
 temp/
 .env
-docs/
+docs/*
+!docs/*.md
+!docs/mockup/
 .neon
 .env.*
 !.env.example

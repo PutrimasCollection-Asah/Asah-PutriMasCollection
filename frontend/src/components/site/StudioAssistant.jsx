@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCatalog } from "@/lib/catalog-context";
 import { stockLabel } from "@/lib/catalog-core";
 import { respond } from "@/lib/studio-assistant";
+import { api } from "@/lib/api";
 import { SITE, formatRupiah, waLink } from "@/data/site";
 
 const examples = [
@@ -18,6 +19,29 @@ export function StudioAssistant() {
   const [question, setQuestion] = useState("");
   const [submitted, setSubmitted] = useState(null);
   const reply = submitted ? respond(submitted, products) : null;
+  const intent = reply?.intent;
+  // Pertanyaan produk dijawab RAG di server (BGE-M3 + Vectorize + Qwen). Jawaban katalog lokal
+  // tetap tampil, jadi kegagalan atau kuota habis tidak menghilangkan hasil.
+  const [rag, setRag] = useState({ question: null, state: "idle", data: null });
+  useEffect(() => {
+    if (!submitted || intent !== "produk") return;
+    const controller = new AbortController();
+    setRag({ question: submitted, state: "loading", data: null });
+    api("/v1/assistant/answer", {
+      method: "POST",
+      json: { question: submitted.slice(0, 200) },
+      signal: controller.signal,
+    })
+      .then((data) => setRag({ question: submitted, state: "done", data }))
+      .catch(() => {
+        if (!controller.signal.aborted) setRag({ question: submitted, state: "error", data: null });
+      });
+    return () => controller.abort();
+  }, [submitted, intent]);
+  const ragReply = intent === "produk" && rag.question === submitted ? rag : null;
+  const ragProducts = (ragReply?.data?.products ?? [])
+    .map((slug) => products.find((p) => p.slug === slug))
+    .filter(Boolean);
   function ask(value) {
     setQuestion(value);
     setSubmitted(value);
@@ -50,8 +74,9 @@ export function StudioAssistant() {
         </a>
       </div>
       <p className="text-sm text-muted-foreground">
-        Pertanyaan di sini diproses di browser. Untuk chat di Telegram, buka @{SITE.telegramBot} dan
-        tekan Start. Bot memeriksa pesan setiap menit. Jangan masukkan data pribadi.
+        Jenis pertanyaan dikenali di browser. Pertanyaan produk dijawab AI dari data katalog (RAG).
+        Untuk chat di Telegram, buka @{SITE.telegramBot} dan tekan Start. Bot memeriksa pesan setiap
+        menit. Jangan masukkan data pribadi.
       </p>
       <div className="flex flex-wrap gap-2">
         {examples.map((q) => (
@@ -94,6 +119,37 @@ export function StudioAssistant() {
       <div role="status">
         {reply && (
           <div className="space-y-3 rounded-xl bg-primary-soft p-4 text-sm">
+            {ragReply?.state === "loading" && (
+              <p className="text-muted-foreground">AI sedang mencari jawaban di katalog…</p>
+            )}
+            {ragReply?.state === "done" && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                  Jawaban AI dari data katalog
+                </p>
+                <p>{ragReply.data.answer}</p>
+                {ragProducts.map((p) => (
+                  <Link
+                    className="block font-medium underline"
+                    key={"rag-" + p.slug}
+                    to={"/produk/" + p.slug}
+                  >
+                    {p.name} · {p.price ? formatRupiah(p.price) : "Tanyakan harga"}
+                    {" · "}
+                    {stockLabel(p) ?? "Konfirmasi stok"}
+                  </Link>
+                ))}
+                <p className="text-xs text-muted-foreground">
+                  Jawaban AI dapat keliru. Pastikan detail dan stok di halaman produk atau ke
+                  kurator.
+                </p>
+              </div>
+            )}
+            {ragReply?.state === "error" && (
+              <p className="text-muted-foreground">
+                Jawaban AI sedang tidak tersedia, jadi berikut hasil pencarian katalog.
+              </p>
+            )}
             <p>{reply.answer}</p>
             {reply.studio && (
               <p>

@@ -1,4 +1,5 @@
 import models from "../data/assistant.generated.json" with { type: "json" };
+import { budgetLabel, fitsBudget, parseBudget } from "./budget.js";
 
 function words(text) {
   return text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
@@ -92,8 +93,8 @@ function facets(tokens) {
 }
 
 function matchProducts(tokens, products, filters) {
-  const { category, occasions, types: requested } = filters;
-  const structured = category.length || occasions.length;
+  const { category, occasions, types: requested, budget } = filters;
+  const structured = category.length || occasions.length || budget;
   const fields = (p) =>
     words([p.name, p.material, p.motif, p.technique, ...(p.traits ?? [])].join(" "));
   const terms = new Set(
@@ -154,6 +155,7 @@ function matchProducts(tokens, products, filters) {
       if (category.length && !category.includes(group)) return [];
       if (occasions.length && !occasions.some((o) => p.occasions?.includes(o))) return [];
       if (requested.length && !requested.some((t) => name.includes(t))) return [];
+      if (budget && !fitsBudget(p.price, budget)) return [];
       if (
         category.length &&
         !category.includes("songket") &&
@@ -172,7 +174,8 @@ function matchProducts(tokens, products, filters) {
     .map((m) => m.p);
   const subject =
     (requested.join(" atau ") || category.map((c) => labels[c]).join(" atau ") || "produk") +
-    (occasions.length ? " untuk " + occasions.join(" atau ") : "");
+    (occasions.length ? " untuk " + occasions.join(" atau ") : "") +
+    (budget ? " dengan harga " + budgetLabel(budget) : "");
   const inStock = candidates.filter((p) => p.stock > 0);
   const unknown = candidates.filter((p) => p.stock == null);
   const matches = onlyAvailable ? inStock : [...inStock, ...unknown];
@@ -246,7 +249,7 @@ export function respond(question, products, prediction) {
   const domain =
     /\b(putrimas|katalog|produk|harga|stok|motif|bahan|ukuran|tenun|bordir|kain|songket|blazer|dompet|masker|syal|kemeja|blouse|busana|pesan|memesan|pemesanan|beli|membeli|order|bayar|pembayaran|preorder|retur|rusak|keluhan|komplain|sobek|cacat|paket|pesanan|studio|penenun|toko|kunjungan|alamat|telepon|kontak)\b/;
   const normalized = tokens.map((t) => (t === "blus" ? "blouse" : t));
-  const filters = facets(normalized);
+  const filters = { ...facets(normalized), budget: parseBudget(question) };
   const shopping =
     filters.category.length || filters.occasions.length || tokens.includes("kategori");
   if (
@@ -270,7 +273,14 @@ export function respond(question, products, prediction) {
       "halo kak tolong dong apakah berapa bagaimana cek cari di dari untuk warna bunga sutra katun lasem motif kain tenun penenun putrimas wisuda pernikahan kasual formal kustom ukuran pengiriman jam buka harga stok",
     ),
     ...products.flatMap((p) => words(p.name)),
+    ...(filters.budget
+      ? words(
+          "bawah atas juta jt ribu rb rp k anggaran budget bujet dana maksimal maks max minimal min kurang lebih antara sampai hingga kisaran mulai murah mahal paling tidak",
+        )
+      : []),
   ]);
+  // Angka anggaran ("1", "500rb") ikut dihitung sebagai kata yang dikenali.
+  if (filters.budget) for (const t of tokens) if (/^\d+(jt|rb|k)?$/.test(t)) known.add(t);
   if (
     !tokens.some((t) => known.has(t)) ||
     tokens.filter((t) => known.has(t)).length / tokens.length < 0.5

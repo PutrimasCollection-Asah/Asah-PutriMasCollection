@@ -112,3 +112,18 @@ it("memakai katalog aktif tanpa meneruskan pertanyaan ke pesan WhatsApp", () => 
   expect(respond("Harga syal", []).matches).toEqual([]);
   expect(respond("Produk rusak 123456", products).wa).not.toContain("123456");
 });
+
+it("menyaring jawaban katalog dengan anggaran di pertanyaan", () => {
+  const result = respond("Ada songket untuk wisuda di bawah 1 juta?", available);
+  expect(result.intent).toBe("produk");
+  expect(result.matches.length).toBeGreaterThan(0);
+  expect(result.matches.every((p) => p.price > 0 && p.price < 1000000)).toBe(true);
+  expect(result.answer).toContain("di bawah Rp 1.000.000");
+  const pricey = respond("Ada songket untuk wisuda di atas 1 juta?", available);
+  expect(pricey.matches.every((p) => p.price > 1000000)).toBe(true);
+});
+it("mengatakan belum ada produk bila anggaran terlalu rendah", () => {
+  const result = respond("Ada songket di bawah 10 ribu?", available);
+  expect(result.matches).toEqual([]);
+  expect(result.answer).toContain("di bawah Rp 10.000");
+});

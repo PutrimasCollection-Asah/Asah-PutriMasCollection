@@ -1,6 +1,6 @@
 # Tenun PutriMas — Website Katalog Songket
 
-[Audit Main Quest dan Side Quest](CHECKLIST-CAPSTONE.md) · [Panduan pembeli dan admin](PANDUAN-PENGGUNAAN.md) · [Pengelolaan bot Telegram](deploy/telegram/README.md)
+[Checklist Tech Stack](docs/CHECKLIST-TECH-STACK.md) · [Audit Main Quest dan Side Quest](docs/CHECKLIST-CAPSTONE.md) · [Panduan pembeli dan admin](PANDUAN-PENGGUNAAN.md) · [Pengelolaan bot Telegram](deploy/telegram/README.md)
 
 Website katalog untuk **Putri Mas Collection** (Kelompok Tenun Putri Mas), kelompok tenun songket di Jembrana, Bali.
 Calon pembeli bisa melihat katalog, memakai **Panduan Pemilihan Kain** berbasis AI, menyimpan produk ke Favorit dan

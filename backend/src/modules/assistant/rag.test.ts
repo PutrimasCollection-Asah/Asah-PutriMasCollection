@@ -85,6 +85,40 @@ describe("createProductAnswerer", () => {
         ).rejects.toBeInstanceOf(AiFailed);
     });
 
+    it("menyaring produk di luar anggaran sebelum memanggil model", async () => {
+        const songkets = DATA.products.filter((p) => p.category === "songket" && p.price > 0);
+        const cheap = songkets.find((p) => p.price < 1_000_000);
+        const pricey = songkets.find((p) => p.price >= 1_000_000);
+        if (!cheap || !pricey) throw new Error("katalog uji tidak punya dua rentang harga");
+        const index = fakeIndex({ songket: { [pricey.code]: 0.9, [cheap.code]: 0.6 } });
+        const run = vi
+            .fn()
+            .mockResolvedValueOnce({ data: [vector] })
+            .mockResolvedValueOnce({ response: `${cheap.name} di bawah 1 juta.` });
+        const result = await createProductAnswerer({ run }, index, {}).answer(
+            "songket untuk wisuda di bawah 1 juta",
+            signal(),
+        );
+        expect(result.products).toEqual([cheap.slug]);
+        expect(result.answer).toBe(`${cheap.name} di bawah 1 juta.`);
+        expect(index.query.mock.calls[0][1].topK).toBeGreaterThan(3);
+        const system = run.mock.calls[1][1].messages[0].content as string;
+        expect(system).toContain("di bawah Rp 1.000.000");
+        expect(system).not.toContain(pricey.name);
+    });
+
+    it("menjawab jujur tanpa model bila tidak ada produk dalam anggaran", async () => {
+        const run = vi.fn().mockResolvedValueOnce({ data: [vector] });
+        const index = fakeIndex({ songket: { [songket.code]: 0.9 } });
+        const result = await createProductAnswerer({ run }, index, {}).answer(
+            "songket di bawah 1 ribu",
+            signal(),
+        );
+        expect(result.products).toEqual([]);
+        expect(result.answer).toContain("di bawah Rp 1.000");
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
     it("mengubah pesan kuota Workers AI menjadi AiQuotaExceeded", async () => {
         const run = vi.fn().mockRejectedValue(new Error("daily free allocation exceeded"));
         const rag = createProductAnswerer({ run }, fakeIndex({}), {});
