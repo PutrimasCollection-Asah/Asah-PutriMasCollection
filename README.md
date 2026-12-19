@@ -8,6 +8,13 @@ Keranjang Konsultasi, lalu mengirim pertanyaan lewat **draf WhatsApp**. Pemilik 
 sendiri melalui **panel admin**.
 
 Capstone Project Asah 2026 · Tim **A26-CS198**
+- FS014B6Y0901-Komang Satria Bagas Brahmantara-AI Full-Stack Develover-Aktif
+- FS172B6Y0059-Aelberth Cheong-AI Full-Stack Develover-Aktif
+- FS014B6Y1452-Putu Eksat Swardinata Kusuma-AI Full-Stack Develover-Aktif
+- DS014B6Y0756-I Made Dwika Rangga Dinatha-Data Science Specialist-Aktif
+- DS014B6Y0746-I Gede Ngurah Aditya Pratama-Data Science Specialist-Aktif
+- AE012B6X0584-Fasya Arinal Hudha-Next-Gen AI Engineer-Aktif
+
 
 ## Daftar isi
 
