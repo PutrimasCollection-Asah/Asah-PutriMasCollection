@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 
 from lite_model import LiteModel
 from model_data import MODEL, PRODUCTS
+from assistant_runtime import MODELS, register_classifier
 
 Occasion = Literal["pernikahan", "wisuda", "formal", "kasual"]
 Category = Literal["semua", "songket", "busana", "aksesori", "syal"]
@@ -185,4 +186,5 @@ async def similar(slug: str, limit: int = Query(default=4, ge=1, le=15)):
     return SimilarResponse(items=items, total=len(items), model=INFO)
 
 
+register_classifier(app, MODELS)
 Default = asgi.entrypoint(app)

@@ -37,6 +37,15 @@ def main():
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text, encoding="utf-8")
+    # Python Workers tidak membaca filesystem repositori saat runtime.
+    source = (REPO / "ml/src/assistant.py").read_text(encoding="utf8")
+    weights = (REPO / "ml/models/assistant.json").read_text(encoding="utf8")
+    if json.loads(weights) != json.loads((REPO / "frontend/src/data/assistant.generated.json").read_text(encoding="utf8")):
+        raise SystemExit("Model Telegram berbeda. Jalankan train_assistant.py lebih dahulu.")
+    out.with_name("assistant_runtime.py").write_text(
+        "# Dibuat oleh make_worker_data.py dari ml/src/assistant.py\n" + source +
+        "\nimport json\nMODELS = json.loads(" + repr(weights) + ")\n", encoding="utf8"
+    )
     print(f"tulis {out} ({len(text) / 1024:.1f} KB, {len(products)} produk)")
 
 

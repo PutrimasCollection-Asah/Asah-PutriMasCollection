@@ -187,8 +187,8 @@ def features(p):
 
 
 class CatalogIndex:
-    def __init__(self, products):
-        examples = json.loads(EXAMPLES.read_text(encoding="utf8"))["descriptions"]
+    def __init__(self, products, *, use_examples=True):
+        examples = json.loads(EXAMPLES.read_text(encoding="utf8"))["descriptions"] if use_examples else {}
         self.products = [
             {**p, "description": examples.get(p.get("code"), p.get("description"))}
             for p in products
@@ -270,7 +270,12 @@ def draft(index, product):
     text = generate_text(messages, candidates)
     if text not in candidates or not valid(text, facts):
         raise ValueError("Periksa fakta produk")
-    return {"description": text, "model": MODEL, "sources": [p["slug"] for p in refs]}
+    return {
+        "description": text,
+        "model": MODEL,
+        "engine": "agno-ollama" if os.getenv("LOCAL_ENGINE") == "agno-ollama" else "transformers",
+        "sources": [p["slug"] for p in refs],
+    }
 
 
 def register(app, service):
@@ -305,12 +310,17 @@ if __name__ == "__main__":
     from .app import get_service
 
     products = get_service().products
-    index = CatalogIndex(products)
-    ranks = []
-    for p in products:
-        query = {k: v for k, v in p.items() if k != "name"}
-        results = index.search(query, 3)
-        ranks.append(
-            next((i for i, r in enumerate(results, 1) if p["slug"] == r["slug"]), 4)
-        )
-    print({f"hit@{k}": sum(r <= k for r in ranks) / len(ranks) for k in (1, 3)})
+    # Pisahkan eksperimen dari cache yang dipakai layanan lokal.
+    os.environ["VECTOR_DB"] = ":memory:"
+    for label, use_examples in [("katalog", False), ("kurasi", True)]:
+        index = CatalogIndex(products, use_examples=use_examples)
+        ranks = []
+        for p in products:
+            query = {k: v for k, v in p.items() if k != "name"}
+            results = index.search(query, 3)
+            ranks.append(
+                next((i for i, r in enumerate(results, 1) if p["slug"] == r["slug"]), 4)
+            )
+        print(label, len(ranks), {
+            f"hit@{k}": sum(r <= k for r in ranks) / len(ranks) for k in (1, 2, 3)
+        })

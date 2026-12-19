@@ -1,5 +1,18 @@
 # Cloudflare Workers dan dasbor AI
 
+Untuk memperbarui klasifikasi, jalankan dari root dalam lingkungan Python proyek. Skrip kedua juga memeriksa kecocokan dua salinan model dan menyiapkan modul ringan untuk Python Worker.
+
+```powershell
+python ml/scripts/train_assistant.py
+python ml-worker/make_worker_data.py
+python ml-worker/test_parity.py
+node --test deploy/telegram/poll.test.mjs
+```
+
+Rilis berurutan dari folder ml-worker, deploy/telegram lalu frontend dengan konfigurasi privat yang tersedia. Jalankan build Vite sebelum merilis frontend. Verifikasi nilai classifier pada diagnostik lokal Telegram dan cek ulang status akses tanpa sesi. Halaman admin memakai kode Python dan berkas evaluasi dari daftar eksplisit di `frontend/worker/dashboard-files.js`. Statistik peninjauan tidak diunggah otomatis.
+
+Bot [Tanya PutriMas di Telegram](https://t.me/putrimas_bot) menggunakan Worker terjadwal privat. Lihat [aktivasi, uji dan penghentian](deploy/telegram/README.md). Webhook WhatsApp sebelumnya sudah dinonaktifkan.
+
 ## Indeks kain dan demonstrasi lokal
 
 Produksi sudah memakai binding privat `FABRICS` ke `putrimas-kain-v1` (cosine, 1.024 dimensi). Jangan membuat ulang indeks saat rilis biasa. Jangan mengunggah `backend/.env` atau memakai kunci editorial di aplikasi web.
@@ -18,6 +31,16 @@ Invoke-RestMethod -Method Post -Headers $headers -Uri http://127.0.0.1:8794/veri
 
 ### Demo mentor opsional di Windows
 
+Untuk menggunakan Ollama dengan Docker, jalankan hanya salah satu server Ollama pada port 11434. Jika wadah `putrimas-mentor-ollama` sudah ada, gunakan `docker start putrimas-mentor-ollama`. Untuk instalasi pertama lewat Docker jalankan perintah ini.
+
+```powershell
+docker run -d --name putrimas-mentor-ollama -p 127.0.0.1:11434:11434 -e OLLAMA_NO_CLOUD=1 -v putrimas-mentor-models:/root/.ollama ollama/ollama@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
+docker exec putrimas-mentor-ollama ollama pull qwen2.5:1.5b
+docker port putrimas-mentor-ollama
+```
+
+Pada jalur Docker, lewati instalasi dan perintah `ollama pull` native di bawah. Jalankan Python di host agar alamat loopback mencapai Ollama. Gunakan `docker stop putrimas-mentor-ollama` setelah demo. Volume menyimpan model agar tidak perlu mengunduh ulang.
+
 Produksi tidak membutuhkan laptop. Untuk demo, pasang Ollama lokal dengan alamat loopback bawaan dan pastikan server lokal aktif. Dari folder `ml` dalam virtual environment terpisah jalankan perintah berikut. Pengunduhan model membutuhkan ruang disk dan jaringan.
 
 ```powershell
@@ -29,6 +52,16 @@ $env:LOCAL_WRITER = '1'
 $env:LOCAL_ENGINE = 'agno-ollama'
 $env:AGNO_TELEMETRY = 'false'
 python -m uvicorn src.serving.app:app --host 127.0.0.1 --port 7860
+```
+
+Untuk menguji model terlebih dahulu, dari folder ml dengan environment yang sama jalankan `python scripts/check_local_writer.py --engine agno-ollama`. Skrip menguji dua produk fiktif secara langsung melalui FastAPI TestClient. Gunakan `--engine transformers` untuk pembanding jika QWEN_DIR sudah berisi model lokal.
+
+Setelah Uvicorn siap, dari terminal kedua di folder backend jalankan uji berikut. Mode ini memanggil FastAPI di port 7860 dari Express selama tes dan memeriksa penanda mesin serta referensi. Konfigurasi aplikasi lokal biasa tetap memakai port 8000.
+
+```powershell
+$env:RUN_LOCAL_RAG = 'agno-ollama'
+npx vitest run src/modules/ai_writer/module.test.ts
+Remove-Item Env:RUN_LOCAL_RAG
 ```
 
 Di [Swagger lokal](http://127.0.0.1:7860/docs), coba POST `/internal/product-description` dengan `{"name":"Syal Uji","category":"syal","material":"katun"}`. Periksa deskripsi dan sumber. Model diarahkan untuk memilih indeks kalimat yang bersumber dari atribut formulir. Untuk jalur Transformers, hilangkan variabel LOCAL_ENGINE dan arahkan QWEN_DIR ke folder model Qwen2.5-1.5B-Instruct lokal. Jangan meneruskan port ke internet.

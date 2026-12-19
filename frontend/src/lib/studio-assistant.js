@@ -5,12 +5,26 @@ function words(text) {
 }
 
 // Sama dengan TF-IDF unigram + bigram dan logistic regression di train_assistant.py.
+function knownTerms(tokens, model) {
+  const pairs = tokens.slice(1).map((word, i) => tokens[i] + " " + word);
+  return [...tokens, ...pairs]
+    .filter((term) => Object.hasOwn(model.terms, term))
+    .map((term) => model.terms[term]);
+}
+
+// Hanya indeks unigram dan bigram yang dikenali. Urutan kata asli tidak dikirim.
+export function assistantFeatures(text) {
+  const tokens = words(text);
+  const ids = (task) =>
+    knownTerms(tokens, models[task])
+      .map(([i]) => i)
+      .sort((a, b) => a - b);
+  return { version: models.version, intent: ids("intent"), sentiment: ids("sentiment") };
+}
+
 function classify(tokens, model) {
   const counts = new Map();
-  const pairs = tokens.slice(1).map((word, i) => tokens[i] + " " + word);
-  for (const term of [...tokens, ...pairs]) {
-    if (!Object.hasOwn(model.terms, term)) continue;
-    const [i, idf] = model.terms[term];
+  for (const [i, idf] of knownTerms(tokens, model)) {
     counts.set(i, (counts.get(i) ?? 0) + idf);
   }
   if (!counts.size) return null;
@@ -25,7 +39,196 @@ function classify(tokens, model) {
   ];
 }
 
-export function respond(question, products) {
+const categories = {
+  busana: [
+    "busana",
+    "baju",
+    "pakaian",
+    "blazer",
+    "kemeja",
+    "blouse",
+    "blus",
+    "coat",
+    "gaun",
+    "kebaya",
+    "dress",
+    "jaket",
+    "kaos",
+  ],
+  aksesori: ["aksesori", "aksesoris", "dompet", "masker", "tas"],
+  syal: ["syal", "selendang"],
+  songket: ["kain", "songket"],
+};
+const events = {
+  wisuda: ["wisuda", "wisudaan", "graduation"],
+  pernikahan: ["pernikahan", "nikah", "nikahan", "kondangan", "perkawinan", "wedding", "adat"],
+  formal: ["formal", "resmi", "kantor"],
+  kasual: ["kasual", "casual", "santai", "harian"],
+};
+const labels = { busana: "busana", aksesori: "aksesori", syal: "syal", songket: "kain songket" };
+const types = new Set([
+  "blazer",
+  "kemeja",
+  "blouse",
+  "coat",
+  "dompet",
+  "masker",
+  "tas",
+  "gaun",
+  "kebaya",
+  "dress",
+  "jaket",
+  "kaos",
+]);
+const vocabulary = [...Object.values(categories).flat(), ...Object.values(events).flat()];
+
+function facets(tokens) {
+  const find = (groups) =>
+    Object.keys(groups).filter((key) => groups[key].some((t) => tokens.includes(t)));
+  const groups = find(categories);
+  // Pada "blazer songket", songket adalah bahan, bukan kategori kain lepas.
+  const category = groups.filter((c) => c !== "songket" || groups.length === 1);
+  return { category, occasions: find(events), types: tokens.filter((t) => types.has(t)) };
+}
+
+function matchProducts(tokens, products, filters) {
+  const { category, occasions, types: requested } = filters;
+  const structured = category.length || occasions.length;
+  const fields = (p) =>
+    words([p.name, p.material, p.motif, p.technique, ...(p.traits ?? [])].join(" "));
+  const terms = new Set(
+    tokens.filter(
+      (t) =>
+        t.length > 2 &&
+        ![
+          "ada",
+          "apa",
+          "untuk",
+          "yang",
+          "dari",
+          "produk",
+          "kain",
+          "harga",
+          "stok",
+          "motif",
+          "bahan",
+          "ukuran",
+          "saya",
+          "cari",
+        ].includes(t),
+    ),
+  );
+  const onlyAvailable = tokens.some((t) => ["tersedia", "ready", "stok", "stock"].includes(t));
+  const required = tokens.filter((t) =>
+    ["bordir", "sutra", "katun", "kulit", "lurik", "jumputan", "batik"].includes(t),
+  );
+  if (tokens.includes("motif")) {
+    const details = tokens.slice(tokens.indexOf("motif") + 1);
+    for (const t of details) {
+      if (
+        [
+          "untuk",
+          "yang",
+          "dengan",
+          "atau",
+          "dan",
+          "tersedia",
+          "stok",
+          "apa",
+          "saja",
+          "ada",
+          "berapa",
+          "harganya",
+        ].includes(t)
+      )
+        break;
+      if (!vocabulary.includes(t)) required.push(t);
+    }
+  }
+  const candidates = products
+    .flatMap((p) => {
+      const name = words(p.name);
+      const attrs = fields(p);
+      if (!required.every((t) => attrs.includes(t))) return [];
+      const group = p.category ?? facets(name).category[0];
+      if (category.length && !category.includes(group)) return [];
+      if (occasions.length && !occasions.some((o) => p.occasions?.includes(o))) return [];
+      if (requested.length && !requested.some((t) => name.includes(t))) return [];
+      if (
+        category.length &&
+        !category.includes("songket") &&
+        tokens.includes("songket") &&
+        !attrs.includes("songket")
+      )
+        return [];
+      const score = [...terms].reduce(
+        (n, t) => n + (name.includes(t) ? 3 : attrs.includes(t) ? 1 : 0),
+        0,
+      );
+      if (!structured && !score) return [];
+      return [{ p, score }];
+    })
+    .sort((a, b) => b.score - a.score)
+    .map((m) => m.p);
+  const subject =
+    (requested.join(" atau ") || category.map((c) => labels[c]).join(" atau ") || "produk") +
+    (occasions.length ? " untuk " + occasions.join(" atau ") : "");
+  const inStock = candidates.filter((p) => p.stock > 0);
+  const unknown = candidates.filter((p) => p.stock == null);
+  const matches = onlyAvailable ? inStock : [...inStock, ...unknown];
+  let answer;
+  if (matches.length) {
+    answer =
+      "Ada " +
+      matches.length +
+      " pilihan " +
+      subject +
+      (onlyAvailable ? " yang tersedia." : " di katalog.");
+  } else if (unknown.length) {
+    answer = "Stok " + subject + " belum bisa dipastikan. Silakan konfirmasi ke kurator.";
+  } else if (candidates.length) {
+    answer = "Stok " + subject + " sedang habis.";
+  } else {
+    answer = "Belum ada " + subject + " yang cocok di katalog. Coba jenis atau acara lain.";
+  }
+  return {
+    intent: "produk",
+    matches,
+    answer,
+    link: "/panduan",
+    ...(onlyAvailable && !matches.length && unknown.length
+      ? { wa: "Halo PutriMas, saya ingin menanyakan ketersediaan produk." }
+      : {}),
+  };
+}
+
+// Aturan bisnis memprioritaskan masalah pesanan di atas ajakan membeli.
+function explicitRoute(text) {
+  if (
+    /\b(retur|komplain|keluhan|rusak|cacat|sobek|terlambat|tidak sesuai|tidak puas|belum (sampai|diterima|tiba)|salah kirim)\b/.test(
+      text,
+    ) ||
+    (/\b(salah|kecewa|keliru|buruk|miring)\b/.test(text) &&
+      /\b(pesanan|jahitan|warna|barang|ukuran|paket|kirim|produk|motif|kain)\b/.test(text))
+  )
+    return "keluhan";
+  if (
+    /\b(memesan|order|pemesanan|bayar|pembayaran|transfer|preorder|membeli|beli|pesan|pesanan (khusus|kustom))\b/.test(
+      text,
+    )
+  )
+    return "pesan";
+  if (
+    /\b(kunjungan|berkunjung|mengunjungi|menenun|dihubungi|nomor telepon|kontak|jam (buka|tutup)|lokasi studio|alamat toko)\b/.test(
+      text,
+    ) ||
+    /\bdatang\b.*\b(hari|studio|toko|jam)\b/.test(text)
+  )
+    return "studio";
+  return null;
+}
+
+export function respond(question, products, prediction) {
   const tokens = words(question);
   const text = tokens.join(" ");
   const unavailable = {
@@ -42,8 +245,25 @@ export function respond(question, products) {
     return unavailable;
   const domain =
     /\b(putrimas|katalog|produk|harga|stok|motif|bahan|ukuran|tenun|bordir|kain|songket|blazer|dompet|masker|syal|kemeja|blouse|busana|pesan|memesan|pemesanan|beli|membeli|order|bayar|pembayaran|preorder|retur|rusak|keluhan|komplain|sobek|cacat|paket|pesanan|studio|penenun|toko|kunjungan|alamat|telepon|kontak)\b/;
-  if (!domain.test(text)) return unavailable;
+  const normalized = tokens.map((t) => (t === "blus" ? "blouse" : t));
+  const filters = facets(normalized);
+  const shopping =
+    filters.category.length || filters.occasions.length || tokens.includes("kategori");
+  if (
+    /\b(mobil|motor|kamera|sepatu|televisi|laptop|ponsel|tiket|hotel|sewa)\b/.test(text) &&
+    !filters.category.length
+  )
+    return unavailable;
+  const route = explicitRoute(text);
+  if (!shopping && !route && !domain.test(text)) return unavailable;
   const known = new Set([
+    ...vocabulary,
+    ...words(
+      "ke bisa tempat datang hari dihubungi kunjungan mengunjungi berkunjung jahitan miring menerima khusus menenun terima salah warna kecewa transfer mana bayar memesan bersama jadwal minggu satu dua",
+    ),
+    ...words(
+      "yang kategori jenis macam saja pilihan ada tersedia masih ready stock dipakai cocok rekomendasi buat",
+    ),
     ...Object.keys(models.intent.terms),
     ...Object.keys(models.sentiment.terms),
     ...words(
@@ -56,8 +276,16 @@ export function respond(question, products) {
     tokens.filter((t) => known.has(t)).length / tokens.length < 0.5
   )
     return unavailable;
-  const sentiment = classify(tokens, models.sentiment);
-  const intent = classify(tokens, models.intent);
+  const sentiment = prediction ? prediction.sentiment : classify(tokens, models.sentiment);
+  const predicted = prediction ? prediction.intent : classify(tokens, models.intent);
+  const intent =
+    route ??
+    (shopping &&
+    !/\b(komplain|keluhan|rusak|sobek|retur|cacat|salah|keliru|kecewa|terlambat|tidak sesuai|tidak puas|belum sampai|belum diterima|pesan|pesanan|memesan|beli|membeli|pemesanan|order|bayar|pembayaran|alamat|studio|kunjungan|toko|kontak|telepon)\b/.test(
+      text,
+    )
+      ? "produk"
+      : predicted);
   if (
     intent === "keluhan" ||
     (sentiment === "negatif" &&
@@ -87,58 +315,23 @@ export function respond(question, products) {
       wa: "Halo PutriMas, saya ingin memesan produk tenun.",
     };
   if (intent !== "produk") return unavailable;
-  if (
-    !/\b(putrimas|katalog|produk|motif|tenun|bordir|kain|songket|blazer|dompet|masker|syal|kemeja|blouse|busana)\b/.test(
-      text,
-    )
-  )
+  if (!shopping && !/\b(putrimas|katalog|produk|motif|tenun|bordir)\b/.test(text))
     return unavailable;
-  const terms = [
-    ...new Set(
-      tokens.filter(
-        (t) =>
-          t.length > 2 &&
-          ![
-            "apa",
-            "berapa",
-            "ada",
-            "untuk",
-            "saya",
-            "cari",
-            "produk",
-            "kain",
-            "harga",
-            "stok",
-            "motif",
-            "bahan",
-            "ukuran",
-            "dari",
-            "yang",
-          ].includes(t),
-      ),
-    ),
-  ];
-  const matches = products
-    .map((p) => {
-      const name = words(p.name);
-      const attrs = words(
-        [p.categoryName, p.material, p.motif, p.technique, ...(p.occasions ?? [])].join(" "),
-      );
-      return {
-        p,
-        score: terms.reduce((n, t) => n + (name.includes(t) ? 3 : attrs.includes(t) ? 1 : 0), 0),
-      };
-    })
-    .filter((m) => m.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map((m) => m.p);
-  return {
-    intent,
-    matches,
-    answer: matches.length
-      ? "Berikut pilihan yang paling dekat dari katalog. Buka produk untuk memeriksa detail dan ketersediaan."
-      : "Pilih jenis kain, motif atau acara di panduan untuk menemukan produk yang sesuai.",
-    link: "/panduan",
-  };
+  if (
+    !filters.category.length &&
+    !filters.occasions.length &&
+    /\b(kategori|jenis produk)\b/.test(text)
+  ) {
+    const names = Object.keys(labels)
+      .filter((key) => products.some((p) => p.category === key))
+      .map((key) => labels[key]);
+    return {
+      intent,
+      answer: names.length
+        ? "Kategori di katalog kami mencakup " + names.join(", ") + "."
+        : "Kategori belum tersedia.",
+      link: "/panduan",
+    };
+  }
+  return matchProducts(normalized, products, filters);
 }

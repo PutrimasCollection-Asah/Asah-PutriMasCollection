@@ -200,12 +200,13 @@ df = pd.DataFrame(filtered)
 occ_df = df.explode("occasions", ignore_index=True)
 
 # ── Tabs Visualisasi ──────────────────────────────────────────────────────────
-tab_gap, tab_quality, tab_eval, tab_table = st.tabs(
+tab_gap, tab_quality, tab_eval, tab_table, tab_review = st.tabs(
     [
         "📊 Celah Katalog & Strategi",
         "🔍 Harga & Kelengkapan Data",
         "🤖 Evaluasi Model AI",
         "📋 Tabel Katalog",
+        "Uji Asisten & Validasi",
     ]
 )
 
@@ -329,6 +330,21 @@ with tab_eval:
     a.metric("Produk baru / hilang", f"{drift['added']} / {drift['removed']}")
     b.metric("Atribut berubah", drift["changed"])
     c.metric("Urutan 3 teratas berubah", f"{drift['rank_changed']} dari {drift['cases']}")
+    with st.expander("Seberapa besar pergeseran data dan skenario mana yang berubah?"):
+        a, b, c = st.columns(3)
+        a.metric("Pergeseran kategori", f"{drift['category_shift']:.1%}")
+        b.metric("Pergeseran rentang harga", f"{drift['price_shift']:.1%}")
+        c.metric("Produk berlabel yang hilang", drift["missing_labels"])
+        st.caption("Jarak variasi total membandingkan proporsi produk. 0% berarti proporsi sama, "
+                   "100% berarti tidak ada kelompok yang sama. Harga dibandingkan per segmen.")
+        if drift["changes"]:
+            st.dataframe(pd.DataFrame(drift["changes"]), hide_index=True, width="stretch")
+        else:
+            st.info("Urutan tiga teratas tetap sama di semua skenario.")
+        if drift["missing_labels"] or drift["added"]:
+            st.warning("Periksa produk baru atau hilang bersama pemilik. Nilai F1 memakai label lama.")
+        if drift["model_changes"]:
+            st.warning("Urutan pada data tetap ikut berubah. Periksa versi, fitur, dan bobot sebelum rilis model.")
     if drift["model_changes"] is None:
         st.warning("Data acuan atau label berubah. Perbandingan versi model ditangguhkan.")
     else:
@@ -369,6 +385,10 @@ with tab_eval:
             st.subheader("C. Produk Serupa (Leave-One-Out, 22 Produk)")
             sim_df = pd.DataFrame(metrics["produk_serupa"]).T.reset_index().rename(columns={"index": "Konfigurasi"})
             st.dataframe(sim_df, width="stretch", hide_index=True)
+
+with tab_review:
+    from assistant_review import render_review
+    render_review(load_primary_products())
 
 with tab_table:
     st.subheader(f"Daftar Produk Terfilter ({len(filtered)} produk)")

@@ -222,10 +222,27 @@ describe("rute /admin/ai", () => {
         );
     }
 
-    it.skipIf(process.env.RUN_LOCAL_RAG !== "1")(
+    const withAgno = process.env.RUN_LOCAL_RAG === "agno-ollama";
+    it.skipIf(!withAgno && process.env.RUN_LOCAL_RAG !== "1")(
         "admin dengan FastAPI dan Qwen lokal",
         async () => {
-            generator = selectGenerator({ AI_PROVIDER: "local" });
+            generator = selectGenerator({
+                AI_PROVIDER: "local",
+                // Demo terisolasi agar tidak perlu mematikan Compose pada port 8000.
+                relayFetch: withAgno
+                    ? async (_url, init) => {
+                          const response = await fetch(
+                              "http://127.0.0.1:7860/internal/product-description",
+                              { ...init, redirect: "error" },
+                          );
+                          expect(await response.clone().json()).toMatchObject({
+                              engine: "agno-ollama",
+                              sources: expect.arrayContaining([expect.any(String)]),
+                          });
+                          return response;
+                      }
+                    : undefined,
+            });
             aiDeps.timeoutMs = 240000;
             try {
                 const res = await post(INPUT, await account("admin@local.test", true));

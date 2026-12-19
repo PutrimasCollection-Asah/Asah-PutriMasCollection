@@ -1,5 +1,7 @@
 # Tenun PutriMas — Website Katalog Songket
 
+[Audit Main Quest dan Side Quest](CHECKLIST-CAPSTONE.md) · [Panduan pembeli dan admin](PANDUAN-PENGGUNAAN.md) · [Pengelolaan bot Telegram](deploy/telegram/README.md)
+
 Website katalog untuk **Putri Mas Collection** (Kelompok Tenun Putri Mas), kelompok tenun songket di Jembrana, Bali.
 Calon pembeli bisa melihat katalog, memakai **Panduan Pemilihan Kain** berbasis AI, menyimpan produk ke Favorit dan
 Keranjang Konsultasi, lalu mengirim pertanyaan lewat **draf WhatsApp**. Pemilik UMKM mengelola produk, foto, dan stok
@@ -48,7 +50,7 @@ dengan pesan yang jelas.
 | Database & infrastruktur | PostgreSQL 17, PgBouncer, Caddy, VictoriaLogs + Fluent Bit (Docker Compose) |
 | Data Science & AI (`ml/`) | Python, pandas, scikit-learn (TF-IDF), FastAPI + Uvicorn (serving model, Swagger), pytest, Jupyter |
 | AI generatif | Tulis dengan AI menggunakan [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) melalui [Workers AI](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/), BGE-M3 dan Vectorize privat. Gemini 3.1 Flash-Lite membuat contoh gaya dari katalog publik dalam tahap editorial terpisah. |
-| Tanya PutriMas | Halaman [Kontak](https://putrimas.reamura.workers.dev/kontak) mengarahkan empat jenis pertanyaan di perangkat pengunjung. Lihat [sumber data, tabel perbandingan dan 12 uji di luar topik](ml/README.md#asisten-katalog-dan-rag). |
+| Tanya PutriMas | Halaman [Kontak](https://putrimas.reamura.workers.dev/kontak) memproses pertanyaan di perangkat pengunjung. [Bot Telegram](https://t.me/putrimas_bot) menggunakan model klasifikasi empat intent dan dua kelas sentimen di FastAPI privat. Lihat [sumber data, tabel perbandingan dan 12 uji di luar topik](ml/README.md#asisten-katalog-dan-rag). |
 | Dasbor admin | [Streamlit di panel admin](https://putrimas.reamura.workers.dev/admin/dasbor) melalui [stlite](https://github.com/whitphx/stlite), unggahan Excel/CSV, grafik Plotly, dan analisis peringkat. Lihat [metode dan sumber data](ml/README.md). |
 | Deploy | Cloudflare Workers (React dan proxy API), Express, FastAPI, Neon (PostgreSQL) — lihat [DEPLOY.md](DEPLOY.md) |
 
@@ -212,6 +214,7 @@ Layanan model FastAPI (`ml/src/serving/app.py`) punya dokumentasi interaktif **S
 | GET | `/health` | Status layanan dan versi model |
 | POST | `/v1/recommendations` | Peringkat produk untuk preferensi pembeli |
 | GET | `/v1/products/{slug}/similar` | Produk serupa |
+| POST | `/internal/assistant` | Klasifikasi intent dan sentimen dari indeks fitur. Khusus Service Binding Telegram di produksi. Swagger hanya tersedia lokal. |
 
 Jika `ML_API_URL` diisi, Express meminta peringkat ke FastAPI (batas tunggu 4 detik). Jika FastAPI mati, lambat, atau
 mengirim produk yang tidak dikenal, Express memakai salinan model yang sama secara lokal. Kolom `engine`

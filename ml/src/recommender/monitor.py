@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import Counter
 
 from .dataset import ROOT, load_products
 from .evaluate import load_relevance, relevance_metrics
@@ -32,6 +33,14 @@ def fingerprint(rows):
     return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
 
 
+def distribution_change(baseline, current, key):
+    """Jarak variasi total untuk dua distribusi kategoris, dari 0 sampai 1."""
+    left, right = (Counter(p[key] for p in products) for products in (baseline, current))
+    if not left or not right:
+        return None
+    return sum(abs(left[k]/len(baseline) - right[k]/len(current)) for k in left.keys() | right.keys()) / 2
+
+
 def compare(baseline, current):
     rows = load_relevance()
     keys = (
@@ -60,6 +69,13 @@ def compare(baseline, current):
 
     before, after = features(baseline), features(current)
     original = ranks(baseline, rows)
+    updated = ranks(current, rows)
+    changes = [
+        {"Skenario": i, "Acara": row["occasion"], "Kategori": row.get("category") or "Semua",
+         "Urutan awal": " → ".join(old), "Urutan baru": " → ".join(new),
+         "Produk baru di 3 teratas": len(set(new) - before.keys())}
+        for i, (row, old, new) in enumerate(zip(rows, original, updated), 1) if old != new
+    ]
     snapshot = json.loads(REFERENCE.read_text(encoding="utf8"))
     same_input = snapshot["input"] == fingerprint([baseline, rows])
     return {
@@ -71,7 +87,11 @@ def compare(baseline, current):
         "added": len(after.keys() - before.keys()),
         "removed": len(before.keys() - after.keys()),
         "changed": sum(before[s] != after[s] for s in before.keys() & after.keys()),
-        "rank_changed": sum(a != b for a, b in zip(original, ranks(current, rows))),
+        "rank_changed": len(changes),
+        "changes": changes,
+        "category_shift": distribution_change(baseline, current, "category"),
+        "price_shift": distribution_change(baseline, current, "priceRange"),
+        "missing_labels": len({s for row in rows for s in row["relevant_slugs"].split(";")} - after.keys()),
         "cases": len(rows),
         "baseline_f1": score(baseline),
         "current_f1": score(current),

@@ -26,6 +26,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..assistant import register_classifier
 from ..recommender.dataset import LABELS
 from ..recommender.model import VERSION, ContentModel
 
@@ -192,6 +193,8 @@ async def _http_error(_request: Request, exc: HTTPException) -> JSONResponse:
 
 
 ERRORS = {400: {"model": ErrorResponse, "description": "Input tidak valid"}}
+
+register_classifier(app, json.loads((ML / "models/assistant.json").read_text(encoding="utf8")))
 
 
 @app.get("/health", tags=["status"], summary="Cek layanan dan model yang dimuat")

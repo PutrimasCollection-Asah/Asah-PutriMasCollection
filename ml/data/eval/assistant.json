@@ -1,0 +1,401 @@
+{
+  "version": "7cb30429aea97d16",
+  "intent": {
+    "train": 80,
+    "test": 16,
+    "scores": {
+      "uni": {
+        "accuracy": 1.0,
+        "macroF1": 1.0,
+        "challenge_accuracy": 0.667,
+        "challenge_f1": 0.654
+      },
+      "uni+bi": {
+        "accuracy": 1.0,
+        "macroF1": 1.0,
+        "challenge_accuracy": 0.667,
+        "challenge_f1": 0.654
+      }
+    }
+  },
+  "sentiment": {
+    "train": 24,
+    "test": 8,
+    "scores": {
+      "uni": {
+        "accuracy": 1.0,
+        "macroF1": 1.0,
+        "challenge_accuracy": 0.75,
+        "challenge_f1": 0.733
+      },
+      "uni+bi": {
+        "accuracy": 1.0,
+        "macroF1": 1.0,
+        "challenge_accuracy": 0.75,
+        "challenge_f1": 0.733
+      }
+    }
+  },
+  "cases": [
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "berapa harga songket",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "ada stok blazer",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "cari motif bintang",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "apa bahan syal",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "saya mau pesan",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "cara order kemeja",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "bisa beli langsung",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "pembayaran lewat apa",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "songket saya rusak",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "produk salah kirim",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "ingin retur barang",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "saya ingin komplain",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "kapan toko buka",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "alamat lengkap studio",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "di mana lokasi putrimas",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Dasar",
+      "text": "kontak toko",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "berapa harga selendang",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "blazer buat acara wisuda",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "pilihan baju untuk kantor",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "berapa ukuran kain itu",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "punya motif bunga tidak",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "stok dompet kulitnya masih ada",
+      "expected": "produk"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "saya ingin memesan dua syal",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "bagaimana prosedur order",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "apa bisa bayar di tempat",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "saya mau beli kain itu",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "bisa transfer ke mana",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "apakah menerima pesanan khusus",
+      "expected": "pesan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "kain saya datang dalam keadaan sobek",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "paket saya belum tiba",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "saya terima warna yang salah",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "bagaimana retur blazer",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "saya kecewa jahitan miring",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "ukuran barang tidak sesuai",
+      "expected": "keluhan"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "bisa datang hari minggu",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "di mana tempat menenun",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "toko tutup jam berapa",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "ada nomor yang bisa dihubungi",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "bagaimana menuju lokasi studio",
+      "expected": "studio"
+    },
+    {
+      "task": "intent",
+      "split": "Tantangan",
+      "text": "saya ingin kunjungan bersama sekolah",
+      "expected": "studio"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "motif bagus",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "saya suka kain ini",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "jahitan sangat rapi",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "puas dengan pelayanan",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "bahan rusak",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "saya tidak puas",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "pesanan salah",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Dasar",
+      "text": "kecewa dengan kualitas",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "kain ini cantik sekali",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "suka sekali dengan motifnya",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "hasilnya sangat bagus",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "terima kasih untuk paketnya",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "bahan dan jahitan bagus",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "saya senang sekali",
+      "expected": "positif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "jahitan kurang rapi",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "kain ini sobek",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "saya kecewa sekali",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "warna tidak sesuai foto",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "pelayanan sangat lambat",
+      "expected": "negatif"
+    },
+    {
+      "task": "sentiment",
+      "split": "Tantangan",
+      "text": "kualitasnya mengecewakan",
+      "expected": "negatif"
+    }
+  ]
+}

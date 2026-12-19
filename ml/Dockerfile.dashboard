@@ -5,6 +5,9 @@ COPY dashboard/requirements.txt ./requirements.txt
 RUN pip install -r requirements.txt && useradd -m -u 1000 app
 COPY dashboard/*.py ./dashboard/
 COPY src ./src
+COPY models/assistant.json ./models/
+COPY data/processed/fabric-examples.json ./data/processed/
+COPY data/eval/assistant.json ./data/eval/
 COPY data/eval/ranking_reference.json data/eval/metrics.json data/eval/relevance_labels.csv ./data/eval/
 COPY data/raw/database_putrimas_preview.xlsx data/raw/produk_tambahan_katalog_pdf.csv ./data/raw/
 USER app

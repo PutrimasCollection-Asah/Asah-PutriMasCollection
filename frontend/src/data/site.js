@@ -3,6 +3,7 @@ export const SITE = {
   tagline: "Tenun Songket Jembrana Bali",
   whatsappDisplay: "+62 819-9785-4765",
   whatsappNumber: "6281997854765",
+  telegramBot: "putrimas_bot",
   email: "info@putrimas.com",
   // Alamat dari Linktree resmi (linktr.ee/TenunPutrimas), dikonfirmasi tim Desember 2026.
   address: "Jl. Nusa Ceningan No.55, Batuagung, Kec. Jembrana, Kab. Jembrana, Bali 82218",

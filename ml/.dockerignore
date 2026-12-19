@@ -4,6 +4,8 @@
 !requirements-api.txt
 !models/
 !models/content_model.json
+!models/assistant.json
+!data/eval/assistant.json
 !data/
 !data/processed/
 !data/processed/catalog.json

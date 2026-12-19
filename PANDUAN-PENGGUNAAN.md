@@ -39,6 +39,12 @@ Di bagian **Rekomendasi dari favoritmu**, hingga empat produk lain dipilih dari 
 
 Daftar di **Daftar** (`/daftar`) dengan nama, email, dan kata sandi, lalu masuk di **Masuk** (`/masuk`).
 
+### 5. Tanya PutriMas
+
+Buka [Kontak](https://putrimas.reamura.workers.dev/kontak) dan coba “baju untuk wisuda yang tersedia?”. Klik nama produk untuk memeriksa detail. Jawaban mengikuti stok katalog saat itu. Pertanyaan di halaman web diproses dalam browser.
+
+Untuk berbicara dengan [bot Telegram](https://t.me/putrimas_bot), tekan Start dan tulis pertanyaan di chat pribadi. Pemeriksaan pesan dilakukan setiap menit. Gunakan /admin untuk melihat kontak kurator, /stop untuk menjeda, /start untuk melanjutkan dan /privasi untuk informasi data. Hindari mengirim PIN, identitas atau bukti pembayaran. Pemesanan tetap dikonfirmasi bersama kurator.
+
 ## B. Pemilik UMKM (admin)
 
 Akun admin dibuat sekali oleh tim (lihat README bagian "Menyiapkan akun admin"). Setelah masuk, buka menu akun
@@ -72,6 +78,15 @@ Tekan **Simpan Produk** (atau **Simpan Perubahan**). Produk baru langsung muncul
 
 Jika muncul pesan bahwa layanan AI belum aktif, sedang sibuk, kuota habis, atau terlalu lama menjawab, tulis deskripsi secara
 manual; fitur lain tetap berjalan. Setiap permintaan AI dicatat (waktu, nama produk, hasil, status) untuk evaluasi.
+
+### 4. Memeriksa model dan meninjau rekomendasi
+
+1. Setelah masuk sebagai admin, buka [Streamlit](https://putrimas.reamura.workers.dev/admin/streamlit). Pada ponsel, geser deretan tab ke samping bila diperlukan.
+2. Di **Evaluasi Model AI**, pilih **Hitung ulang perubahan model**. Buka bagian pergeseran data untuk meninjau kategori, segmen harga, produk hilang, serta perubahan tiga hasil teratas. Perubahan ini membantu menentukan apa yang perlu diperiksa. Tombol tersebut tidak melatih ulang model.
+3. Buka **Uji Asisten & Validasi → Klasifikasi**. Ketik contoh tanpa data pribadi. Ganti model antara Intent dan Sentimen. Bandingkan contoh dasar dan tantangan. Baris grafik menunjukkan label acuan dan kolom menunjukkan prediksi. Unduh CSV untuk mendiskusikan kesalahan bersama tim.
+4. Di **Contoh deskripsi AI**, pilih kode produk untuk membandingkan naskah acuan dengan contoh gaya Gemini yang sudah ditinjau. Unduhan hanya berisi contoh terpilih. Periksa kebenaran atribut sebelum memakai naskah di toko.
+5. Di **Validasi rekomendasi**, minta pemilik memilih produk yang relevan untuk setiap skenario. Usulan awal berasal dari tim. Tekan **Catat keputusan pemilik** setelah mendapat keputusan. Ulangi untuk 24 skenario. Jika tidak ada produk relevan, biarkan skenario tersebut belum dinilai dan diskusikan dengan tim. Jangan memberikan persetujuan fiktif.
+6. **Unduh hasil tinjauan sebelum memuat ulang atau menutup halaman.** Keputusan hanya ada di sesi saat ini. CSV berisi skenario yang sudah dinilai. F1@3 baru dihitung sesudah 24 skenario tercatat. Tidak ada perubahan otomatis pada data produksi. Simpan tanggal, peninjau dan berkas hasil sesuai kesepakatan tim.
 
 ## C. Jika ada kendala
 

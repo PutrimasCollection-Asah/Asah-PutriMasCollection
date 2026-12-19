@@ -6,18 +6,43 @@ Pembeli perlu menemukan produk, cara memesan, bantuan untuk keluhan atau informa
 
 ### Data dan evaluasi asisten
 
+Untuk masalah bantuan pelanggan, model utama adalah klasifikasi intent produk, pesan, keluhan dan studio. Sentimen menjadi model pendukung. Untuk Panduan Pemilihan Kain, model utamanya tetap pemeringkat berbasis konten sebagaimana arahan mentor. Dua tugas ini mempunyai masukan, label dan metrik berbeda.
+
 Jalankan `python ml/scripts/train_assistant.py` dari root dengan dependensi `ml/requirements-api.txt`. Skrip memuat seluruh contoh sintetis berlabel yang ditulis untuk proyek ini, memeriksa duplikat persis antarbagian, lalu menulis kosakata, IDF, bobot, bias dan label ke `frontend/src/data/assistant.generated.json`. Tidak ada riwayat pelanggan. Teks dinormalisasi ke huruf kecil dan token alfanumerik. [TF-IDF dan regresi logistik scikit-learn](https://scikit-learn.org/stable/) dilatih hanya pada bagian latih dengan C=4 dan bobot kelas seimbang.
 
 | Tugas | Fitur | Latih / uji | Akurasi | F1 makro |
 |---|---|---:|---:|---:|
-| Produk, pesan, keluhan, studio | unigram | 48 / 16 | 1,00 | 1,00 |
-| Empat intent yang sama | unigram + bigram | 48 / 16 | 1,00 | 1,00 |
+| Produk, pesan, keluhan, studio | unigram | 80 / 16 | 1,00 | 1,00 |
+| Empat intent yang sama | unigram + bigram | 80 / 16 | 1,00 | 1,00 |
 | Sentimen positif dan negatif | unigram | 24 / 8 | 1,00 | 1,00 |
 | Sentimen positif dan negatif | unigram + bigram | 24 / 8 | 1,00 | 1,00 |
 
-Setiap kelas berisi 12 contoh latih dan 4 uji. Bigram dipilih sejak awal untuk mewakili frasa seperti “tidak puas”. Skor kedua konfigurasi seri. Pertanyaan sintetis pendek dengan kosakata yang mirip membuat tes ini mudah. Diperlukan validasi terpisah untuk bahasa sehari-hari, ejaan lokal dan keluhan nyata. Untuk pemeringkatan produk, kategori berisi 11 songket, 7 busana, 3 aksesori dan 1 syal. Menggandakan barang akan mendistorsi peringkat sehingga katalog dipertahankan utuh. Tinjau cakupan per kategori terutama syal sebelum memperluas klaim.
+#### Uji tambahan dengan kosakata lebih beragam
+
+Skrip yang sama menyisihkan 36 kalimat sintetis tambahan di FIELD dan FEEDBACK. Tidak ada duplikat persis antarbagian dalam masing-masing tugas. Angka berikut berasal dari model scikit-learn sebelum aturan toko.
+
+| Tugas | Fitur | Benar / uji | Akurasi | F1 makro |
+|---|---|---:|---:|---:|
+| Intent | unigram | 16 / 24 | 0,667 | 0,654 |
+| Intent | unigram + bigram | 16 / 24 | 0,667 | 0,654 |
+| Sentimen | unigram | 9 / 12 | 0,750 | 0,733 |
+| Sentimen | unigram + bigram | 9 / 12 | 0,750 | 0,733 |
+
+Contoh kegagalan berupa pertanyaan pembayaran yang diarahkan ke studio dan “jahitan kurang rapi” yang diprediksi positif. Jika semua istilah tidak dikenal, aplikasi mengembalikan hasil kosong. Scikit-learn tetap menghitung kelas dari bias pada vektor nol. Dasbor menampilkan “Tidak dikenali” untuk kasus itu. Kelas sentimen hanya positif dan negatif, sehingga pertanyaan netral perlu ditafsirkan dengan hati-hati.
+
+Setelah meninjau kegagalan, tim menambahkan aturan untuk keluhan, pembayaran dan kunjungan. Alur aplikasi kini mengarahkan 24/24 kasus tantangan intent ke tujuan yang sesuai, sebelumnya 13/24. Ini hasil regresi pada kasus yang sudah ditinjau. Jangan mengklaim akurasi 100% pada pertanyaan baru. Uji berikutnya perlu kalimat lain dari UMKM yang sudah disetujui dan dihilangkan data pribadinya.
+
+Di produksi, Worker Telegram mengirim indeks fitur dikenal yang diurutkan dan versi model ke FastAPI lewat Service Binding ML. Tidak ada teks utuh, ID chat atau cookie pada permintaan klasifikasi. Indeks tetap dapat mengungkap kata yang dikenal sehingga hanya dikirim secara internal. Kontrak `POST /internal/assistant` menerima `version` berupa 16 digit heksadesimal serta `intent` dan `sentiment` berupa daftar indeks bilangan bulat maksimal 200 per daftar. Hasil 200 memuat versi dan dua label atau null. Input tidak valid menghasilkan 400 dan versi tidak cocok menghasilkan 409. Contoh dapat dicoba di Swagger lokal. Jika tidak mendapat hasil valid dalam 2,5 detik, bot memakai salinan model yang sama di Worker. Website memproses pertanyaan langsung di browser.
+
+Jalankan `python ml/scripts/train_assistant.py` lalu `python ml-worker/make_worker_data.py` dari root untuk menyelaraskan salinan JS, Python, evaluasi dan Worker. Periksa `ml/tests/test_assistant.py` dan `deploy/telegram/poll.test.mjs`. Rilis FastAPI privat sebelum Telegram dan frontend agar versi kosakata cocok.
+
+Setiap intent berisi 20 contoh latih dan 4 uji. Setiap kelas sentimen berisi 12 contoh latih dan 4 uji. Bigram dipilih sejak awal untuk mewakili frasa seperti “tidak puas”. Skor kedua konfigurasi seri. Pertanyaan sintetis pendek dengan kosakata yang mirip membuat tes ini mudah. Diperlukan validasi terpisah untuk bahasa sehari-hari, ejaan lokal dan keluhan nyata. Untuk pemeringkatan produk, kategori berisi 11 songket, 7 busana, 3 aksesori dan 1 syal. Menggandakan barang akan mendistorsi peringkat sehingga katalog dipertahankan utuh. Tinjau cakupan per kategori terutama syal sebelum memperluas klaim.
 
 Di halaman Kontak, model berjalan dalam browser. Sentimen negatif bersama indikasi masalah mengarahkan pengguna ke bantuan. Produk dicocokkan dengan katalog aktif, studio memakai informasi toko, pesan dan keluhan memakai tautan WhatsApp dengan teks umum. Pengunjung menentukan sendiri apakah akan mengirim pesan. Tidak ada pengiriman otomatis.
+
+**Uji kategori dan stok, 19 Desember 2026.** Akurasi intent saja tidak menangkap kesalahan filter kosakata. Sebelum revisi, “baju untuk wisuda yang tersedia?” ditolak sebelum klasifikasi. Sesudah menambah 32 contoh sintetis, pemetaan sinonim dan filter katalog, hasilnya 6 busana berlabel wisuda pada data saat pengujian. Istilah baju mencakup blazer, kemeja dan coat. Kueri “blazer songket” mencari blazer berbahan songket. Kategori, acara, jenis dan stok diperiksa bersama. Daftar mengikuti perubahan stok tanpa perlu bertanya lagi. Katalog cadangan tanpa stok tidak dapat menjamin ketersediaan.
+
+Pengujian seluruh 4 kategori × 4 acara cocok dengan 16 himpunan label katalog saat stok disimulasikan positif. Ini pemeriksaan konsistensi aplikasi terhadap label, bukan pengukuran relevansi oleh pelanggan. Periksa label dengan UMKM. Tes komponen juga memeriksa perubahan stok dari tidak diketahui menjadi tersedia lalu habis. Dari folder frontend jalankan `npx vitest run src/test/studio-assistant.test.js src/test/studio-assistant-ui.test.jsx`.
 
 Seluruh 16 pertanyaan uji intent juga lulus melalui fungsi aplikasi. Dalam `frontend/src/test/studio-assistant.test.js`, setiap pertanyaan berikut menghasilkan penolakan sopan dan tanpa tautan WhatsApp (12/12). Filter memakai kosakata dan aturan sehingga topik campuran masih dapat salah arah.
 
@@ -37,6 +62,19 @@ Seluruh 16 pertanyaan uji intent juga lulus melalui fungsi aplikasi. Dalam `fron
 | Hitung pajak | Ditolak |
 
 ### Sumber deskripsi dan pemrosesan
+
+#### Evaluasi pencarian lokal, 19 Desember 2026
+
+Dari folder ml, arahkan `EMBEDDING_DIR` ke MiniLM lokal lalu jalankan `python -m src.serving.writer`. Dua indeks SQLite sementara memakai 22 produk, model dan atribut sama. Variabel yang diganti hanya deskripsi di indeks. Kueri memakai atribut tanpa nama, dengan penyaringan kategori. Hit@k adalah proporsi kueri yang menemukan kode asal di k posisi pertama.
+
+| Deskripsi dalam indeks | Hit@1 | Hit@2 | Hit@3 |
+|---|---:|---:|---:|
+| Katalog asal | 14/22 | 17/22 | 19/22 |
+| Contoh Gemini yang ditinjau | 18/22 | 21/22 | 21/22 |
+
+Versi kurasi dipilih karena penulis memakai maksimal dua rujukan. Hit@2 meningkat dari 77,3% ke 95,5%. PM-019 belum masuk dua teratas. Ini uji pencarian ulang, dengan kemungkinan keuntungan dari kemiripan atribut. Nilainya tidak menunjukkan kualitas bahasa, relevansi untuk produk baru, atau kinerja Vectorize produksi. Kedua baris dihitung ulang dalam lingkungan yang sama. Hasil uji lama di laporan mentoring memakai kondisi yang berbeda.
+
+Uji nyata FastAPI dengan Transformers dan Agno/Ollama menghasilkan draf untuk blazer wisuda dan syal kasual dengan rujukan sekategori. Keduanya memilih kalimat yang sama pada dua kasus ini. Belum ada dasar untuk menyimpulkan salah satunya lebih baik dalam menulis. Lihat [cara menjalankan demo dan uji admin](../DEPLOY.md#demo-mentor-opsional-di-windows).
 
 [Gemini](https://ai.google.dev/gemini-api/docs/pricing) menghasilkan draf dari enam atribut katalog publik PutriMas. Tim perlu memeriksa fakta sebelum publikasi. Contoh hasil kurasi di `data/processed/fabric-examples.json` dipetakan berdasarkan kode produk. Di Cloudflare, [BGE-M3](https://huggingface.co/BAAI/bge-m3) menyandikan deskripsi ke 1.024 dimensi. Vectorize membandingkan kosinus dalam kategori yang sama. Backend memasukkan maksimal dua rujukan sebagai contoh gaya di prompt [Qwen](https://huggingface.co/Qwen/Qwen3.8-27B). Fakta berasal dari formulir. Jika pencarian gagal, backend memilih contoh katalog lewat kata kunci. Draf minim atribut dibatasi ke kalimat faktual.
 

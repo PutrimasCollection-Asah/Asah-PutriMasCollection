@@ -71,8 +71,13 @@ def test_excel_selection_and_recalculation():
     assert delta["added"] == 2 and delta["removed"] == 22
     assert delta["model_changes"] == 0
     assert delta["rank_changed"] == delta["cases"] == 24
+    assert len(delta["changes"]) == 24
+    assert delta["missing_labels"] > 0
+    assert 0 < delta["category_shift"] <= 1
+    assert 0 < delta["price_shift"] <= 1
     assert delta["current_f1"] == 0
     assert compare(baseline, baseline)["rank_changed"] == 0
+    assert compare(baseline, baseline)["category_shift"] == 0
 
 
 @pytest.mark.parametrize("filename,content", [

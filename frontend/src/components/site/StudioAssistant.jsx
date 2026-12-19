@@ -1,27 +1,57 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCatalog } from "@/lib/catalog-context";
+import { stockLabel } from "@/lib/catalog-core";
 import { respond } from "@/lib/studio-assistant";
 import { SITE, formatRupiah, waLink } from "@/data/site";
 
-const examples = ["Berapa harga syal?", "Cara pesan kain", "Produk salah kirim", "Jam buka toko"];
+const examples = [
+  "Baju untuk wisuda yang tersedia?",
+  "Berapa harga syal?",
+  "Cara pesan kain",
+  "Produk salah kirim",
+  "Jam buka toko",
+];
 
 export function StudioAssistant() {
   const { products } = useCatalog();
   const [question, setQuestion] = useState("");
-  const [reply, setReply] = useState(null);
+  const [submitted, setSubmitted] = useState(null);
+  const reply = submitted ? respond(submitted, products) : null;
   function ask(value) {
     setQuestion(value);
-    setReply(respond(value, products));
+    setSubmitted(value);
   }
   return (
     <section className="surface-card space-y-4 p-5 md:p-8" aria-labelledby="studio-helper">
-      <h2 id="studio-helper" className="text-xl font-semibold">
-        Tanya PutriMas
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="studio-helper" className="text-xl font-semibold">
+          Tanya PutriMas
+        </h2>
+        <a
+          href={`https://t.me/${SITE.telegramBot}?start=kontak`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-soft"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          >
+            <path d="M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3" />
+          </svg>
+          Tanya lewat Telegram
+        </a>
+      </div>
       <p className="text-sm text-muted-foreground">
-        Pilih contoh atau tulis pertanyaan. Asisten membaca pertanyaan di browser Anda. Jangan
-        masukkan data pribadi.
+        Pertanyaan di sini diproses di browser. Untuk chat di Telegram, buka @{SITE.telegramBot} dan
+        tekan Start. Bot memeriksa pesan setiap menit. Jangan masukkan data pribadi.
       </p>
       <div className="flex flex-wrap gap-2">
         {examples.map((q) => (
@@ -51,7 +81,7 @@ export function StudioAssistant() {
           placeholder="Contoh: Ada songket motif bunga?"
           onChange={(e) => {
             setQuestion(e.target.value);
-            setReply(null);
+            setSubmitted(null);
           }}
         />
         <button
@@ -73,6 +103,8 @@ export function StudioAssistant() {
             {reply.matches?.map((p) => (
               <Link className="block font-medium underline" key={p.slug} to={"/produk/" + p.slug}>
                 {p.name} · {p.price ? formatRupiah(p.price) : "Tanyakan harga"}
+                {" · "}
+                {stockLabel(p) ?? "Konfirmasi stok"}
               </Link>
             ))}
             {reply.link && (
