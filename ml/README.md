@@ -163,6 +163,35 @@ v_produk = normalize([ attr_weight × normalize(one_hot) , text_weight × tfidf(
 
 Collaborative filtering tidak dipakai karena belum ada data interaksi asli (sheet interaksi/ulasan masih dummy).
 
+## Unduh model
+
+**Tautan:** [model-putrimas.zip di Google Drive](TAUTAN_GOOGLE_DRIVE)
+
+Paket ini berisi model hasil pelatihan tim. Isinya sama dengan berkas di `models/`.
+
+| Berkas | Model | Dipakai untuk |
+|---|---|---|
+| `assistant.json` (versi `7cb30429aea97d16`) | TF-IDF unigram + bigram dan regresi logistik | Klasifikasi 4 intent dan 2 kelas sentimen di Tanya PutriMas dan bot Telegram |
+| `content_model.json` (versi `content-hybrid-1`) | Content-based hybrid, cosine similarity | Panduan Pemilihan Kain dan Produk Serupa |
+| `contoh_pakai.py` | Contoh memuat kedua model hanya dengan pustaka bawaan Python | `python contoh_pakai.py` |
+| `BACA-SAYA.md` | Format berkas dan ringkasan evaluasi | Dibaca pertama kali |
+
+Untuk membuat ulang paket dari repositori, jalankan `python scripts/train_assistant.py` dan `python scripts/build_artifacts.py`,
+lalu kemas isi `models/`.
+
+### Model asal (pihak ketiga)
+
+Model berikut dipakai apa adanya tanpa pelatihan ulang, sehingga tidak dimasukkan ke paket. Unduh dari sumber resminya.
+
+| Model | Dipakai untuk | Dijalankan di | Sumber resmi |
+|---|---|---|---|
+| Qwen3.8-27B (`@cf/qwen/qwen3.8-27b`) | Draf Tulis dengan AI dan jawaban produk Tanya PutriMas | Cloudflare Workers AI (produksi) | [Hugging Face](https://huggingface.co/Qwen/Qwen3.8-27B), [Workers AI](https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/) |
+| BGE-M3 (`@cf/baai/bge-m3`) | Embedding 1.024 dimensi untuk Vectorize (RAG) | Cloudflare Workers AI (produksi) | [Hugging Face](https://huggingface.co/BAAI/bge-m3), [Workers AI](https://developers.cloudflare.com/workers-ai/models/bge-m3/) |
+| Qwen2.5-1.5B-Instruct | LLM lokal untuk demo mentor (`src/serving/writer.py`) | Laptop, Docker | [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), [Ollama `qwen2.5:1.5b`](https://ollama.com/library/qwen2.5:1.5b) |
+| all-MiniLM-L6-v2 | Embedding lokal untuk indeks SQLite | Laptop | [Hugging Face](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) |
+
+Ketentuan lisensi tiap model mengikuti kartu model di tautan sumbernya.
+
 ## Evaluasi & perbandingan model
 
 Jalankan `python -m src.recommender.evaluate` (hasil lengkap: `data/eval/metrics.json`).
