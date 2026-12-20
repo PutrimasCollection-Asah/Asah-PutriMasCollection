@@ -32,6 +32,20 @@ Contoh kegagalan berupa pertanyaan pembayaran yang diarahkan ke studio dan “ja
 
 Setelah meninjau kegagalan, tim menambahkan aturan untuk keluhan, pembayaran dan kunjungan. Alur aplikasi kini mengarahkan 24/24 kasus tantangan intent ke tujuan yang sesuai, sebelumnya 13/24. Ini hasil regresi pada kasus yang sudah ditinjau. Jangan mengklaim akurasi 100% pada pertanyaan baru. Uji berikutnya perlu kalimat lain dari UMKM yang sudah disetujui dan dihilangkan data pribadinya.
 
+#### Uji buta kalimat sehari-hari, 20 Desember 2026
+
+Untuk mengukur kalimat baru, tim menulis dua set uji buta berisi 32 kalimat gaya chat (8 per intent), misalnya “ongkirnya ditanggung siapa” atau “warnanya luntur pas dicuci”. Kedua set tidak dipakai untuk melatih model. Semua kasus dijalankan lewat `respond()` di `frontend/src/lib/studio-assistant.js`, fungsi yang sama dengan Tanya PutriMas dan bot Telegram.
+
+| Set | Versi aturan | Benar / uji | F1 makro | Ditolak sebagai di luar topik | Salah arah |
+|---|---|---:|---:|---:|---:|
+| [Set 1](data/eval/intent_blind.json) | Sebelum perbaikan | 10 / 32 | 0,459 | 22 | 0 |
+| [Set 2](data/eval/intent_blind_2.json) | Sebelum perbaikan | 10 / 32 | 0,421 | 20 | 2 |
+| [Set 2](data/eval/intent_blind_2.json) | Sesudah perbaikan | 19 / 32 | 0,700 | 10 | 3 |
+
+Set 1 menunjukkan bahwa hampir semua kesalahan berupa penolakan, bukan salah arah. Penyebabnya adalah ambang 50% kata dikenal, akhiran -nya (“songketnya”), ejaan chat (“nyampe”, “gimana”) dan kosakata pengiriman serta keluhan yang belum ada di aturan. Perbaikannya: normalisasi ejaan dan akhiran -nya, aturan untuk ongkir, pengiriman, pembayaran nontunai, barang luntur atau lepas, tukar ukuran, dan kontak; ambang kata dikenal dilewati bila kalimat sudah cocok dengan aturan toko.
+
+Set 2 ditulis dan dikunci sebelum perbaikan, lalu dijalankan sekali pada versi lama dan baru. Hasilnya naik dari 10/32 menjadi 19/32. Set 1 kini menjadi uji regresi karena kesalahannya dipakai untuk perbaikan (32/32). Sisa kesalahan di set 2 antara lain sinonim yang belum dikenal (“mampir”, “galeri”, “maps”, “cod”), keluhan tanpa kata kunci (“bau apek”, “resi tidak bisa dilacak”) dan “sudah transfer tapi belum ada konfirmasi” yang terbaca sebagai pemesanan. Tim tidak menyesuaikan aturan dengan set 2. Ketepatan pada percakapan nyata tetap perlu diuji dengan kalimat pelanggan yang sudah dihilangkan data pribadinya. Tes ada di `frontend/src/test/intent-blind.test.js`.
+
 Di produksi, Worker Telegram mengirim indeks fitur dikenal yang diurutkan dan versi model ke FastAPI lewat Service Binding ML. Tidak ada teks utuh, ID chat atau cookie pada permintaan klasifikasi. Indeks tetap dapat mengungkap kata yang dikenal sehingga hanya dikirim secara internal. Kontrak `POST /internal/assistant` menerima `version` berupa 16 digit heksadesimal serta `intent` dan `sentiment` berupa daftar indeks bilangan bulat maksimal 200 per daftar. Hasil 200 memuat versi dan dua label atau null. Input tidak valid menghasilkan 400 dan versi tidak cocok menghasilkan 409. Contoh dapat dicoba di Swagger lokal. Jika tidak mendapat hasil valid dalam 2,5 detik, bot memakai salinan model yang sama di Worker. Website memproses pertanyaan langsung di browser.
 
 Jalankan `python ml/scripts/train_assistant.py` lalu `python ml-worker/make_worker_data.py` dari root untuk menyelaraskan salinan JS, Python, evaluasi dan Worker. Periksa `ml/tests/test_assistant.py` dan `deploy/telegram/poll.test.mjs`. Rilis FastAPI privat sebelum Telegram dan frontend agar versi kosakata cocok.

@@ -5,6 +5,50 @@ function words(text) {
   return text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 }
 
+// Ejaan chat sehari-hari ke bentuk baku agar aturan dan penyaring topik mengenalinya.
+const informal = {
+  nggak: "tidak",
+  ngga: "tidak",
+  gak: "tidak",
+  ga: "tidak",
+  enggak: "tidak",
+  tdk: "tidak",
+  udah: "sudah",
+  udh: "sudah",
+  sdh: "sudah",
+  blm: "belum",
+  gimana: "bagaimana",
+  gmn: "bagaimana",
+  nyampe: "sampai",
+  nyampai: "sampai",
+  sampe: "sampai",
+  berapaan: "berapa",
+  brp: "berapa",
+  aja: "saja",
+  kalo: "kalau",
+  yg: "yang",
+  dgn: "dengan",
+  utk: "untuk",
+  wa: "whatsapp",
+};
+const modelTerms = (t) =>
+  Object.hasOwn(models.intent.terms, t) || Object.hasOwn(models.sentiment.terms, t);
+
+// "songketnya" -> "songket", "nyampe" -> "sampai". Istilah yang sudah dikenal model tidak diubah.
+function canonical(tokens) {
+  return tokens.map((t) => {
+    if (informal[t]) return informal[t];
+    if (modelTerms(t)) return t;
+    if (t.endsWith("nya") && t.length - 3 >= 4) return t.slice(0, -3);
+    return t;
+  });
+}
+
+// Kata sambung dan sapaan chat yang tidak mengubah topik.
+const filler = words(
+  "ya kak sih deh kok nih dong juga mau ingin aku kami kita boleh kalau itu ini sama dengan pakai atau apa siapa kapan bagaimana berapa lama proses langsung lihat dulu sudah belum tidak baru sekali kali pertama padahal tapi karena soal kemarin bagian seminggu kira",
+);
+
 // Sama dengan TF-IDF unigram + bigram dan logistic regression di train_assistant.py.
 function knownTerms(tokens, model) {
   const pairs = tokens.slice(1).map((word, i) => tokens[i] + " " + word);
@@ -208,23 +252,27 @@ function matchProducts(tokens, products, filters) {
 // Aturan bisnis memprioritaskan masalah pesanan di atas ajakan membeli.
 function explicitRoute(text) {
   if (
-    /\b(retur|komplain|keluhan|rusak|cacat|sobek|terlambat|tidak sesuai|tidak puas|belum (sampai|diterima|tiba)|salah kirim)\b/.test(
+    /\b(retur|refund|komplain|keluhan|rusak|cacat|sobek|luntur|macet|kekecilan|kebesaran|terlambat|tidak sesuai|tidak puas|belum (sampai|diterima|tiba)|belum dikembalikan|salah kirim|tukar (ukuran|barang|warna))\b/.test(
       text,
     ) ||
+    /\b(benang|jahitan|kancing|resleting|tali)\b.*\b(lepas|putus|copot)\b/.test(text) ||
+    /\bbeda\b.*\b(foto|gambar|katalog|pesanan)\b/.test(text) ||
     (/\b(salah|kecewa|keliru|buruk|miring)\b/.test(text) &&
       /\b(pesanan|jahitan|warna|barang|ukuran|paket|kirim|produk|motif|kain)\b/.test(text))
   )
     return "keluhan";
   if (
-    /\b(memesan|order|pemesanan|bayar|pembayaran|transfer|preorder|membeli|beli|pesan|pesanan (khusus|kustom))\b/.test(
+    /\b(memesan|order|pemesanan|checkout|bayar|pembayaran|transfer|qris|dp|cicil|tunai|ongkir|ongkos|kirim|dikirim|pengiriman|ekspedisi|preorder|membeli|beli|pesan|pesanan (khusus|kustom))\b/.test(
       text,
     )
   )
     return "pesan";
   if (
-    /\b(kunjungan|berkunjung|mengunjungi|menenun|dihubungi|nomor telepon|kontak|jam (buka|tutup)|lokasi studio|alamat toko)\b/.test(
+    /\b(kunjungan|berkunjung|mengunjungi|menenun|dihubungi|nomor telepon|kontak|jam (buka|tutup)|lokasi studio|alamat toko|rombongan|parkir|janjian|ketemu|bertemu)\b/.test(
       text,
     ) ||
+    /\bnomor\b.*\b(whatsapp|admin|telepon|hp)\b/.test(text) ||
+    /\b(studio|toko|workshop)\b.*\b(buka|tutup|libur)\b/.test(text) ||
     /\bdatang\b.*\b(hari|studio|toko|jam)\b/.test(text)
   )
     return "studio";
@@ -232,7 +280,7 @@ function explicitRoute(text) {
 }
 
 export function respond(question, products, prediction) {
-  const tokens = words(question);
+  const tokens = canonical(words(question));
   const text = tokens.join(" ");
   const unavailable = {
     intent: "lain",
@@ -247,7 +295,7 @@ export function respond(question, products, prediction) {
   )
     return unavailable;
   const domain =
-    /\b(putrimas|katalog|produk|harga|stok|motif|bahan|ukuran|tenun|bordir|kain|songket|blazer|dompet|masker|syal|kemeja|blouse|busana|pesan|memesan|pemesanan|beli|membeli|order|bayar|pembayaran|preorder|retur|rusak|keluhan|komplain|sobek|cacat|paket|pesanan|studio|penenun|toko|kunjungan|alamat|telepon|kontak)\b/;
+    /\b(putrimas|katalog|produk|harga|stok|motif|bahan|ukuran|warna|meter|tenun|tenunan|bordir|kain|songket|blazer|dompet|masker|syal|kemeja|blouse|busana|pesan|memesan|pemesanan|beli|membeli|order|bayar|pembayaran|preorder|retur|rusak|keluhan|komplain|sobek|cacat|paket|pesanan|studio|penenun|toko|kunjungan|alamat|telepon|kontak)\b/;
   const normalized = tokens.map((t) => (t === "blus" ? "blouse" : t));
   const filters = { ...facets(normalized), budget: parseBudget(question) };
   const shopping =
@@ -261,6 +309,7 @@ export function respond(question, products, prediction) {
   if (!shopping && !route && !domain.test(text)) return unavailable;
   const known = new Set([
     ...vocabulary,
+    ...filler,
     ...words(
       "ke bisa tempat datang hari dihubungi kunjungan mengunjungi berkunjung jahitan miring menerima khusus menenun terima salah warna kecewa transfer mana bayar memesan bersama jadwal minggu satu dua",
     ),
@@ -281,9 +330,11 @@ export function respond(question, products, prediction) {
   ]);
   // Angka anggaran ("1", "500rb") ikut dihitung sebagai kata yang dikenali.
   if (filters.budget) for (const t of tokens) if (/^\d+(jt|rb|k)?$/.test(t)) known.add(t);
+  // Kalimat yang sudah cocok dengan aturan toko tidak perlu lolos ambang kata dikenal.
   if (
-    !tokens.some((t) => known.has(t)) ||
-    tokens.filter((t) => known.has(t)).length / tokens.length < 0.5
+    !route &&
+    (!tokens.some((t) => known.has(t)) ||
+      tokens.filter((t) => known.has(t)).length / tokens.length < 0.5)
   )
     return unavailable;
   const sentiment = prediction ? prediction.sentiment : classify(tokens, models.sentiment);

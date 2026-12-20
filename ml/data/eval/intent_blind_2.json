@@ -1,0 +1,215 @@
+{
+  "description": "Uji buta intent kedua. Ditulis 20 Desember 2026 SEBELUM penyaring topik diperbaiki dan dikunci tanpa dijalankan. Tidak dipakai untuk menyusun aturan. Dipakai sekali untuk mengukur hasil perbaikan.",
+  "written": "2026-12-20",
+  "cases": [
+    {
+      "text": "harga blouse tenunnya berapa kak",
+      "expected": "produk",
+      "before_fix": "produk",
+      "after_fix": "produk"
+    },
+    {
+      "text": "songket yang paling murah yang mana ya",
+      "expected": "produk",
+      "before_fix": "produk",
+      "after_fix": "produk"
+    },
+    {
+      "text": "ada pilihan warna lain selain biru",
+      "expected": "produk",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "kainnya pakai pewarna alami bukan",
+      "expected": "produk",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "aksesoris apa saja yang dijual",
+      "expected": "produk",
+      "before_fix": "produk",
+      "after_fix": "produk"
+    },
+    {
+      "text": "cocok nggak dipakai buat wisuda anak saya",
+      "expected": "produk",
+      "before_fix": "produk",
+      "after_fix": "produk"
+    },
+    {
+      "text": "dompetnya muat hp nggak",
+      "expected": "produk",
+      "before_fix": "lain",
+      "after_fix": "produk"
+    },
+    {
+      "text": "tenunannya asli buatan tangan kan",
+      "expected": "produk",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "mau ambil dua kain bisa",
+      "expected": "pesan",
+      "before_fix": "produk",
+      "after_fix": "produk"
+    },
+    {
+      "text": "rekening untuk pembayarannya apa",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "kirim pakai jne bisa kak",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "pesanannya bisa dibungkus kado",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "kalau beli banyak dapat potongan",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "bisa cod di negara",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "estimasi pengirimannya berapa hari",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "gimana cara pesannya lewat sini",
+      "expected": "pesan",
+      "before_fix": "lain",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "paketnya rusak waktu sampai",
+      "expected": "keluhan",
+      "before_fix": "keluhan",
+      "after_fix": "keluhan"
+    },
+    {
+      "text": "kok kainnya bau apek",
+      "expected": "keluhan",
+      "before_fix": "lain",
+      "after_fix": "produk"
+    },
+    {
+      "text": "sudah transfer tapi belum ada konfirmasi",
+      "expected": "keluhan",
+      "before_fix": "pesan",
+      "after_fix": "pesan"
+    },
+    {
+      "text": "jahitannya lepas padahal baru",
+      "expected": "keluhan",
+      "before_fix": "lain",
+      "after_fix": "keluhan"
+    },
+    {
+      "text": "barangnya kurang satu dari pesanan",
+      "expected": "keluhan",
+      "before_fix": "keluhan",
+      "after_fix": "keluhan"
+    },
+    {
+      "text": "saya minta ganti karena warnanya pudar",
+      "expected": "keluhan",
+      "before_fix": "lain",
+      "after_fix": "keluhan"
+    },
+    {
+      "text": "kecewa banget sama pelayanannya",
+      "expected": "keluhan",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "resinya nggak bisa dilacak",
+      "expected": "keluhan",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "jam operasional studio kapan",
+      "expected": "studio",
+      "before_fix": "studio",
+      "after_fix": "studio"
+    },
+    {
+      "text": "lokasinya di desa mana",
+      "expected": "studio",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "minggu depan mau mampir ke galeri",
+      "expected": "studio",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "bisa foto foto di tempat tenun",
+      "expected": "studio",
+      "before_fix": "studio",
+      "after_fix": "studio"
+    },
+    {
+      "text": "ada pelatihan menenun buat mahasiswa",
+      "expected": "studio",
+      "before_fix": "studio",
+      "after_fix": "studio"
+    },
+    {
+      "text": "share lokasi google maps dong",
+      "expected": "studio",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "boleh kunjungi penenun saat bekerja",
+      "expected": "studio",
+      "before_fix": "lain",
+      "after_fix": "lain"
+    },
+    {
+      "text": "kontak yang bisa ditelepon apa",
+      "expected": "studio",
+      "before_fix": "studio",
+      "after_fix": "studio"
+    }
+  ],
+  "summary": {
+    "sebelum_perbaikan": {
+      "benar": 10,
+      "total": 32,
+      "f1_makro": 0.421,
+      "ditolak_sebagai_lain": 20,
+      "salah_arah": 2
+    },
+    "sesudah_perbaikan": {
+      "benar": 19,
+      "total": 32,
+      "f1_makro": 0.7,
+      "ditolak_sebagai_lain": 10,
+      "salah_arah": 3
+    },
+    "catatan": "Kedua versi dijalankan sekali pada set yang sama setelah perbaikan selesai. Aturan tidak diubah berdasarkan set ini."
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "description": "Uji buta intent pertama. Kalimat sintetis baru yang ditulis 20 Desember 2026, tidak dipakai untuk melatih model atau memilih konfigurasi. Hasil awal dicatat di result_2026_12_20. Kesalahannya lalu dipakai untuk memperbaiki penyaring topik, sehingga set ini kini menjadi uji regresi, bukan uji buta.",
+  "written": "2026-12-20",
+  "cases": [
+    {
+      "text": "kak songket yang warna merah maroon harganya berapaan ya",
+      "expected": "produk",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "ada kain tenun yang cocok buat kondangan nggak",
+      "expected": "produk",
+      "result_2026_12_20": "produk"
+    },
+    {
+      "text": "bahan syalnya adem atau panas kalau dipakai",
+      "expected": "produk",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "panjang kain songketnya kira kira berapa meter",
+      "expected": "produk",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "rekomendasi busana tenun untuk seragam kantor dong",
+      "expected": "produk",
+      "result_2026_12_20": "produk"
+    },
+    {
+      "text": "masker songketnya masih ready kak",
+      "expected": "produk",
+      "result_2026_12_20": "produk"
+    },
+    {
+      "text": "motif cengkeh itu artinya apa ya",
+      "expected": "produk",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "kemeja tenun ada ukuran xl nggak",
+      "expected": "produk",
+      "result_2026_12_20": "produk"
+    },
+    {
+      "text": "kak aku mau order satu songket yang di katalog",
+      "expected": "pesan",
+      "result_2026_12_20": "pesan"
+    },
+    {
+      "text": "cara checkout gimana ya kak",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "bisa dikirim ke surabaya nggak",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "ongkirnya ditanggung siapa",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "boleh bayar pakai qris",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "saya mau pesan 10 syal untuk suvenir kantor",
+      "expected": "pesan",
+      "result_2026_12_20": "pesan"
+    },
+    {
+      "text": "kalau dp dulu bisa nggak",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "berapa lama proses kirimnya sampai jakarta",
+      "expected": "pesan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "kak barangnya udah seminggu belum nyampe juga",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "warnanya luntur pas dicuci pertama kali",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "benangnya ada yang lepas di bagian pinggir",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "yang datang beda sama yang di foto",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "saya mau komplain soal pesanan kemarin",
+      "expected": "keluhan",
+      "result_2026_12_20": "keluhan"
+    },
+    {
+      "text": "dompetnya resletingnya macet baru dipakai sekali",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "uang saya belum dikembalikan padahal sudah retur",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "blazernya kekecilan bisa tukar ukuran",
+      "expected": "keluhan",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "studionya buka hari sabtu nggak",
+      "expected": "studio",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "alamat workshop tenunnya di mana",
+      "expected": "studio",
+      "result_2026_12_20": "studio"
+    },
+    {
+      "text": "boleh lihat proses menenun langsung",
+      "expected": "studio",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "parkir bus muat nggak buat rombongan",
+      "expected": "studio",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "ada kelas belajar menenun untuk pemula",
+      "expected": "studio",
+      "result_2026_12_20": "studio"
+    },
+    {
+      "text": "dari denpasar ke studio berapa jam",
+      "expected": "studio",
+      "result_2026_12_20": "studio"
+    },
+    {
+      "text": "nomor wa admin berapa ya",
+      "expected": "studio",
+      "result_2026_12_20": "lain"
+    },
+    {
+      "text": "bisa janjian ketemu penenunnya",
+      "expected": "studio",
+      "result_2026_12_20": "lain"
+    }
+  ],
+  "summary_2026_12_20": {
+    "benar": 10,
+    "total": 32,
+    "f1_makro": 0.459,
+    "ditolak_sebagai_lain": 22,
+    "salah_arah_ke_intent_lain": 0,
+    "catatan": "Dijalankan sekali lewat respond() di frontend/src/lib/studio-assistant.js sebelum perubahan apa pun."
+  }
+}
