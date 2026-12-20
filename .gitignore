@@ -19,7 +19,6 @@ docs/*
 !.dev.vars.example
 .wrangler/
 
-.netlify/
 .vercel/
 
 # Local credentials and private key exports

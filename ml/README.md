@@ -280,7 +280,7 @@ masuk), dan lengkapi ukuran lewat panel admin. Sel terakhir notebook mencocokkan
 
 Dokumentasi interaktif: `/docs` (Swagger UI) dan `/openapi.json`. Format error sama dengan back-end Express
 (`{ status, code, errors: [{ message }] }`). Back-end memanggil layanan ini lewat `ML_API_URL` dan memakai model lokal
-jika layanan tidak menjawab. Deploy: layanan `putrimas-ml` di `render.yaml` (dependensi `requirements-api.txt`).
+jika layanan tidak menjawab. Produksi memakai Python Worker `putrimas-ml` di folder `ml-worker`.
 
 ## Kontrak API (disajikan `backend`)
 

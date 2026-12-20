@@ -1,3 +1,0 @@
-# Dikosongkan untuk Cloudflare Workers: fallback SPA diatur di wrangler.jsonc (not_found_handling).
-# Cloudflare tidak mendukung proxy ke domain luar lewat file ini. Proxy /api ke back-end
-# nanti dibuat sebagai Worker/Function setelah back-end punya URL.

@@ -291,9 +291,9 @@ function ProductDetail({ product: p }) {
 
           <div className="grid grid-cols-3 gap-2">
             {[
-              { icon: "workspace_premium", t: "Sertifikat Resmi", s: "Nomor Registrasi Asli" },
-              { icon: "inventory_2", t: "Hardbox Premium", s: "Aman & Siap Hadiah" },
-              { icon: "front_hand", t: "Garansi Tenun Tangan", s: "Jaminan Tanpa Mesin" },
+              { icon: "front_hand", t: "Tenun tangan", s: "Bukan tenunan mesin" },
+              { icon: "photo_camera", t: "Cek detail kain", s: "Minta foto via WhatsApp" },
+              { icon: "storefront", t: "Lihat langsung", s: "Studio di Batuagung" },
             ].map((g) => (
               <div key={g.t} className="rounded-lg bg-muted px-2 py-3 text-center">
                 <Icon name={g.icon} className="text-tertiary" />
@@ -352,10 +352,10 @@ function ProductDetail({ product: p }) {
               },
               {
                 img: IMG.hardbox,
-                tag: "Kurasi & Pengiriman Aman",
-                title: "Kotak Hardbox & Sertifikat Keaslian",
-                body: "Setiap kain dikemas bersama kartu silsilah perajin dan panduan perawatan serat emas, siap dihadiahkan atau disimpan sebagai pusaka keluarga.",
-                foot: "Pengiriman Seluruh Nusantara & Mancanegara",
+                tag: "Kemasan & Pengiriman",
+                title: "Dikemas setelah pesanan dikonfirmasi",
+                body: "Kemasan, ongkos kirim, dan tujuan pengiriman dibicarakan langsung dengan tim PutriMas lewat WhatsApp sebelum pembayaran.",
+                foot: "Pesan hanya lewat kontak resmi",
               },
             ].map((s) => (
               <article key={s.title} className="overflow-hidden rounded-xl bg-secondary">

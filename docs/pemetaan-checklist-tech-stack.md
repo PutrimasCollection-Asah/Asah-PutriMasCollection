@@ -15,7 +15,7 @@ terakhir.
 
 | Kekurangan sebelumnya | Sekarang |
 |---|---|
-| Website belum di-deploy | Konfigurasi siap: `render.yaml`, `netlify.toml`, `_redirects`, `npm run migrate`, langkah di `DEPLOY.md`. **Tinggal dijalankan tim** (butuh akun) |
+| Website belum di-deploy | Live di Cloudflare Workers (<https://putrimas.reamura.workers.dev>) dengan database Neon. Langkah di `DEPLOY.md` |
 | Belum ada AI generatif | Tombol **Tulis dengan AI** di formulir admin (Google Gemini, dipanggil dari back-end, riwayat di `app.ai_generations`) |
 | Model tidak disajikan FastAPI | `ml/src/serving/app.py` (FastAPI + Swagger `/docs`), dipanggil Express lewat `ML_API_URL` dengan model lokal sebagai cadangan |
 | Pertanyaan bisnis DS tersirat | Empat pertanyaan bisnis dijawab di notebook EDA (22 produk), dengan pemeriksaan ketepatan dan rekomendasi untuk UMKM |

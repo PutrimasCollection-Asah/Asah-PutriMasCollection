@@ -25,8 +25,8 @@ export function SiteFooter() {
             premium.
           </p>
           <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold text-accent">
-            <Icon name="verified" className="text-[18px]" />
-            Sertifikasi Tenun Asli Jembrana
+            <Icon name="front_hand" className="text-[18px]" />
+            Ditenun tangan di Jembrana
           </p>
         </div>
         <div>

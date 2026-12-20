@@ -1,6 +1,6 @@
-# Header keamanan untuk website statis (Netlify membaca file ini saat deploy).
-# - CSP: skrip hanya dari domain sendiri (menahan XSS dari skrip luar), API lewat /api (proxy
-#   _redirects, jadi tetap domain sendiri), font dari Google Fonts, foto lama dari googleusercontent.
+# Header keamanan untuk website statis (Cloudflare Workers Assets membaca file ini saat deploy).
+# - CSP: skrip hanya dari domain sendiri (menahan XSS dari skrip luar), API lewat /api (diteruskan
+#   Worker, jadi tetap domain sendiri), font dari Google Fonts, foto lama dari googleusercontent.
 #   Jika VITE_API_URL diarahkan ke domain lain, tambahkan domain itu ke connect-src dan img-src.
 # - frame-src: hanya dasbor Streamlit (*.streamlit.app) yang boleh ditanam di halaman admin.
 # - frame-ancestors/X-Frame-Options: website tidak bisa dimuat di dalam iframe situs lain (clickjacking).

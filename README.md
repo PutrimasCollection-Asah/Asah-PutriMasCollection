@@ -68,7 +68,7 @@ frontend/            Website (React + Vite)
   src/pages/         Halaman: katalog, panduan, detail, favorit, keranjang, admin, ...
   src/lib/           Logika: katalog, rekomendasi, keranjang/WhatsApp, admin
   src/data/          Data situs + katalog bawaan (catalog.generated.json)
-  public/            Foto produk, logo, _headers (keamanan), _redirects
+  public/            Foto produk, logo, _headers (keamanan)
 backend/             API Express
   src/modules/       auth_sessions, signup_sessions, products, recommendations, ...
   sql/migrations/    Migrasi SQL website (001_auth.sql, 002_products.sql)

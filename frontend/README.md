@@ -36,15 +36,14 @@ Alias `@` menunjuk ke `src/`.
 - TypeScript → JSX/JS; tipe `Product`, `CatalogFilter`, dll. dipindah ke JSDoc di `src/data/products.js`.
 - TanStack Router/Start → `react-router-dom` (SPA). `?q=` pada katalog memakai `useSearchParams`.
 - `head()` per rute → komponen `<Seo />` (judul + meta tag). Tag default ada di `index.html`.
-- Karena kini SPA statis, host perlu fallback ke `index.html` untuk deep link
-  (`public/_redirects` sudah disiapkan untuk Netlify / Cloudflare Pages).
+- Karena kini SPA statis, host perlu fallback ke `index.html` untuk deep link. Di Cloudflare Workers
+  ini diatur lewat `not_found_handling` di `wrangler.jsonc`.
 
 ## Backend di produksi
 
 Web memanggil backend lewat path `/api` di domain yang sama. Saat `npm run dev`, proxy Vite
-yang meneruskannya. Di hosting, aktifkan baris `/api/*` di `public/_redirects` (Netlify).
-Cloudflare Pages tidak bisa mem-proxy ke domain lain lewat `_redirects`; pakai Pages Functions
-atau reverse proxy sendiri.
+yang meneruskannya. Di produksi, `worker/index.js` meneruskan `/api/*` ke Worker backend
+lewat service binding `BACKEND`.
 
 Jangan arahkan `VITE_API_URL` ke domain lain: cookie sesi (`SameSite=Lax`) tidak ikut terkirim
 lintas situs, sehingga login tidak akan bertahan.
@@ -79,7 +78,7 @@ lintas situs, sehingga login tidak akan bertahan.
 
 ## Header keamanan
 
-`public/_headers` (dibaca Netlify) memasang CSP, anti-clickjacking, `nosniff`, `Referrer-Policy`,
+`public/_headers` (dibaca Cloudflare Workers Assets) memasang CSP, anti-clickjacking, `nosniff`, `Referrer-Policy`,
 `Permissions-Policy`, dan HSTS. Jika menambah sumber eksternal baru (skrip, font, gambar, atau API di domain
 lain), tambahkan domainnya ke CSP di file itu. Kalau tidak, browser akan memblokirnya.
 

@@ -96,7 +96,7 @@ Untuk menghentikan layanan lokal gunakan `docker compose -p putrimas-ml -f ml/co
 
 ## Pindah ke hosting Python permanen
 
-Gunakan dua layanan terpisah dengan konteks build `ml/`. FastAPI memakai `Dockerfile` (port bawaan 7860, health check `/health`). Streamlit memakai `Dockerfile.dashboard` (port bawaan 8501, health check `/_stcore/health`). Keduanya membaca `PORT` bila disediakan platform. Aktifkan HTTPS dan dukungan WebSocket pada reverse proxy Streamlit. Untuk server sendiri, Compose dapat berjalan di belakang reverse proxy lokal. Jangan gunakan alamat localhost pada Vercel atau build publik.
+Gunakan dua layanan terpisah dengan konteks build `ml/`. FastAPI memakai `Dockerfile` (port bawaan 7860, health check `/health`). Streamlit memakai `Dockerfile.dashboard` (port bawaan 8501, health check `/_stcore/health`). Keduanya membaca `PORT` bila disediakan platform. Aktifkan HTTPS dan dukungan WebSocket pada reverse proxy Streamlit. Untuk server sendiri, Compose dapat berjalan di belakang reverse proxy lokal. Jangan gunakan alamat localhost pada build publik.
 
 Setel `CATALOG_API_URL=https://putrimas.reamura.workers.dev/api/v1/catalog` di Streamlit. Untuk domain Docker khusus, tambahkan **origin HTTPS yang persis sama** ke validasi `streamlitUrl()` di `AdminDashboardPage.jsx` dan `frame-src` di `frontend/public/_headers` sebelum build. Domain `*.streamlit.app` sudah diizinkan. Lindungi layanan Streamlit secara terpisah bila menampilkan informasi nonpublik.
 
@@ -111,33 +111,11 @@ Setel `ML_API_URL` pada Worker privat putrimas-api dan deploy ulang backend. Uji
 5. Di Streamlit Community Cloud gunakan `ml/dashboard/app.py` dengan `ml/dashboard/requirements.txt`. Setel `CATALOG_API_URL=https://<domain-website>/api/v1/catalog` di lingkungan Streamlit untuk memuat katalog publik otomatis. URL langsung Express memakai `/v1/catalog`. Gunakan hanya data yang boleh dilihat publik karena login admin website tidak melindungi URL Streamlit terpisah.
 6. Isi `VITE_DASHBOARD_URL=https://<nama-aplikasi>.streamlit.app/` saat build Cloudflare, lalu build ulang sebelum rilis. Tanpa variabel ini, filter, grafik, evaluasi dan uji rekomendasi tetap aktif. Setelah rilis, periksa `/api/v1/catalog`, masuk sebagai admin, buka `/admin/dasbor`, pilih Wisuda dan tekan **Uji rekomendasi**. Periksa juga iframe bila diaktifkan.
 
-## Alternatif lama dengan Neon, Render dan Netlify
-
-Susunan layanan (semuanya paket gratis):
-
-```
-Browser ──► Netlify (website React)
-              └─ /api/* (proxy) ──► Render: putrimas-api (Express)
-                                        ├─► Neon (PostgreSQL)
-                                        ├─► Render: putrimas-ml (FastAPI, model rekomendasi)
-                                        └─► Google Gemini API (fitur "Tulis dengan AI")
-```
-
-Website dan API memakai domain yang sama (lewat proxy Netlify), jadi cookie login berjalan tanpa
-pengaturan CORS tambahan.
-
-> Semua akun di bawah dibuat dan dimasukkan **sendiri oleh tim**. Jangan menulis kata sandi, connection
-> string, atau API key di repositori; isi hanya di dasbor layanan masing-masing.
-
-## 0. Siapkan repositori
-
-Pastikan semua perubahan sudah ada di GitHub (branch `main`). Render dan Netlify mengambil kode dari sana.
-
-## 1. Database: Neon
+## Database Neon
 
 1. Buat akun di <https://neon.tech>, lalu **New Project** (pilih region Asia Pasifik, mis. Singapore).
 2. Di **Connection Details**, salin dua connection string:
-   - **Pooled** (host berisi `-pooler`): untuk `DB_APP_URL` di Render.
+   - **Pooled** (host berisi `-pooler`): untuk `DB_APP_URL` di Worker backend (`npx wrangler secret put DB_APP_URL`).
    - **Direct** (tanpa `-pooler`): untuk menjalankan migrasi.
 3. Jalankan migrasi dari komputer (folder root repo), memakai connection string **Direct**:
 
@@ -150,45 +128,7 @@ Pastikan semua perubahan sudah ada di GitHub (branch `main`). Render dan Netlify
    Hasil yang diharapkan: `jalan 001_auth.sql`, `jalan 002_products.sql`, `jalan 003_ai_generations.sql`,
    lalu `Migrasi selesai.` Perintah ini aman dijalankan ulang.
 
-## 2. Pilihan penyedia deskripsi produk
-
-Mode bawaan `AI_PROVIDER=local` memakai [Docker lokal](docs/LAPORAN-MENTOR-STEVANI.md). Backend Vercel tidak dapat menjangkau localhost laptop. Saat merilis backend ini, pilih `off` jika layanan lokal belum tersedia di mesin server. Mode `gemini` mengirim atribut produk ke Google dan hanya digunakan jika diizinkan. Langkah berikut khusus mode tersebut.
-
-1. Buka <https://aistudio.google.com/apikey>, masuk dengan akun Google tim, lalu **Create API key**.
-2. Simpan kuncinya untuk langkah 3. Paket gratis cukup untuk demo; jika kuota habis, website menampilkan
-   pesan "Kuota layanan AI gratis sedang habis…" dan admin tetap bisa menulis deskripsi manual.
-
-## 3. Back-end & layanan model: Render
-
-1. Buat akun di <https://render.com> dan hubungkan GitHub.
-2. **New > Blueprint**, pilih repositori ini. Render membaca `render.yaml` dan membuat dua layanan:
-   `putrimas-api` (Express) dan `putrimas-ml` (FastAPI).
-3. Isi nilai yang diminta:
-
-   | Variabel | Isi |
-   |---|---|
-   | `DB_APP_URL` | connection string **Pooled** dari Neon |
-   | `AI_PROVIDER` | `off` atau `gemini` untuk server tanpa Qwen lokal |
-   | `GEMINI_API_KEY` | hanya untuk mode `gemini` |
-   | `ML_API_URL` | URL layanan `putrimas-ml`, mis. `https://putrimas-ml.onrender.com` |
-
-4. Tunggu sampai keduanya **Live**, lalu cek:
-   - `https://<putrimas-ml>.onrender.com/docs` → Swagger UI model rekomendasi (bisa dicoba langsung).
-   - `https://<putrimas-api>.onrender.com/v1/products?category=syal` → JSON produk.
-5. Jika nama URL `putrimas-api` berbeda (mis. sudah dipakai orang lain), ubah domain di
-   `frontend/public/_redirects`, push, lalu lanjutkan.
-
-Catatan paket gratis Render: layanan "tidur" setelah ±15 menit tanpa pengunjung dan butuh ±1 menit untuk
-bangun. Selama itu website tetap jalan memakai katalog bawaan dan aturan cadangan, dengan pesan yang jelas.
-Buka website sekali sebelum demo agar server sudah bangun.
-
-## 4. Front-end: Netlify
-
-1. Buat akun di <https://netlify.com>, **Add new site > Import an existing project**, pilih repositori ini.
-2. Pengaturan build terbaca otomatis dari `netlify.toml` (base `frontend`, publish `dist`). Klik **Deploy**.
-3. Buka URL Netlify (mis. `https://putrimas.netlify.app`) di laptop dan ponsel.
-
-## 5. Akun admin untuk UMKM
+## Akun admin untuk UMKM
 
 1. Daftarkan akun Ibu lewat halaman `/daftar` di website yang sudah online.
 2. Di Neon **SQL Editor**, jalankan (ganti emailnya):
@@ -201,10 +141,10 @@ Buka website sekali sebelum demo agar server sudah bangun.
 
 Akses akun demo untuk asesor diberikan lewat kanal terbatas (bukan di dokumen publik).
 
-## 6. Cek akhir (untuk Project Brief)
+## Cek akhir
 
 - [ ] Website terbuka dari jendela penyamaran (incognito) dan dari ponsel.
 - [ ] Panduan (`/panduan`) menampilkan "Diurutkan model AI…".
 - [ ] Respons `POST /api/v1/recommendations` berisi `"engine": "fastapi"` (layanan model aktif).
 - [ ] Admin: tombol **Tulis dengan AI** mengisi deskripsi; riwayatnya ada di tabel `app.ai_generations`.
-- [ ] Tautan Netlify, Swagger (`/docs`), dan repositori dimasukkan ke Project Brief bagian 7.
+- [ ] Tautan website dan repositori dimasukkan ke Project Brief bagian 7.
