@@ -179,7 +179,7 @@ Collaborative filtering tidak dipakai karena belum ada data interaksi asli (shee
 
 ## Unduh model
 
-**Tautan:** [model-putrimas.zip di Google Drive](TAUTAN_GOOGLE_DRIVE)
+**Tautan:** [model-putrimas.zip di Google Drive](https://drive.google.com/file/d/1K62QSq47sDOjGicBOuyKM1bw8iGqgFAD/view?usp=sharing)
 
 Paket ini berisi model hasil pelatihan tim. Isinya sama dengan berkas di `models/`.
 

@@ -264,7 +264,7 @@ python scripts/build_artifacts.py      # bangun ulang artefak untuk backend & fr
 uvicorn src.serving.app:app --port 8000   # REST API model + Swagger di /docs
 ```
 
-**Unduh model:** [model-putrimas.zip di Google Drive](TAUTAN_GOOGLE_DRIVE). Isi dan cara memuatnya dijelaskan di
+**Unduh model:** [model-putrimas.zip di Google Drive](https://drive.google.com/file/d/1K62QSq47sDOjGicBOuyKM1bw8iGqgFAD/view?usp=sharing). Isi dan cara memuatnya dijelaskan di
 [ml/README.md bagian Unduh model](ml/README.md#unduh-model).
 Model asal yang dipakai tanpa pelatihan ulang: [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) dan
 [BGE-M3](https://huggingface.co/BAAI/bge-m3) di Workers AI, serta [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
