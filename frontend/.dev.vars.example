@@ -1,0 +1,12 @@
+# Secret Worker front-end "putrimas" untuk `npx wrangler dev`. Salin menjadi frontend/.dev.vars.
+# Di produksi pasang dengan `npx wrangler secret put <NAMA>`. API_MODE sudah diatur di wrangler.jsonc.
+
+# Kunci acak bersama antara Worker front-end dan back-end (header x-putrimas-origin).
+# Buat dengan: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+ORIGIN_KEY=
+
+# Hanya bila API_MODE bukan "private": alamat publik back-end, mis. https://api.contoh.dev
+# API_ORIGIN=
+
+# Opsional. Kunci relay ke Qwen lokal (sama dengan CALLER_KEY di deploy/ai-relay), 64 karakter heksadesimal.
+# AI_RELAY_KEY=

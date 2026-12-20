@@ -1,0 +1,5 @@
+# Secret Worker "putrimas-telegram". Pasang dengan `npx wrangler secret put <NAMA>` dari folder ini.
+# Token dari BotFather. Jangan simpan token asli di Git, kode, atau pesan chat.
+TELEGRAM_BOT_TOKEN=
+# Opsional. Isi 1 untuk menghentikan bot sementara; hapus untuk melanjutkan.
+# TELEGRAM_DISABLED=1

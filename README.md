@@ -8,9 +8,9 @@ Keranjang Konsultasi, lalu mengirim pertanyaan lewat **draf WhatsApp**. Pemilik 
 sendiri melalui **panel admin**.
 
 Capstone Project Asah 2026 · Tim **A26-CS198**
-- FS014B6Y0901-Komang Satria Bagas Brahmantara-AI Full-Stack Develover-Aktif
-- FS172B6Y0059-Aelberth Cheong-AI Full-Stack Develover-Aktif
-- FS014B6Y1452-Putu Eksat Swardinata Kusuma-AI Full-Stack Develover-Aktif
+- FS014B6Y0901-Komang Satria Bagas Brahmantara-AI Full-Stack Developer-Aktif
+- FS172B6Y0059-Aelberth Cheong-AI Full-Stack Developer-Aktif
+- FS014B6Y1452-Putu Eksat Swardinata Kusuma-AI Full-Stack Developer-Aktif
 - DS014B6Y0756-I Made Dwika Rangga Dinatha-Data Science Specialist-Aktif
 - DS014B6Y0746-I Gede Ngurah Aditya Pratama-Data Science Specialist-Aktif
 - AE012B6X0584-Fasya Arinal Hudha-Next-Gen AI Engineer-Aktif
@@ -104,6 +104,7 @@ npm --prefix backend exec prisma generate
 
 ```sh
 cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local   # opsional
 cp backend/docker/pgbouncer/userlist.txt.example backend/docker/pgbouncer/userlist.txt
 ```
 
@@ -172,8 +173,26 @@ Berkas: `backend/.env` (contoh di `backend/.env.example`). **Jangan pernah meng-
 | `GEMINI_API_KEY` | Kunci lokal untuk skrip editorial katalog publik. Jangan aktifkan provider `gemini` untuk isian admin dengan kunci ini. |
 | `GEMINI_MODEL` | Opsional. Model Gemini (bawaan `gemini-flash-latest`) |
 | `ML_API_URL` | Opsional. URL layanan FastAPI; kosong = model dihitung langsung di Express |
+| `AI_RELAY_KEY` | Opsional. Kunci relay ke Qwen lokal untuk demo mentor |
+| `TEST_DB_URL` | Opsional, khusus tes. Database uji terpisah |
 
-Front-end tidak butuh `.env` saat pengembangan.
+### Template lain
+
+Semua template berikut tidak berisi kredensial. Salin lalu isi nilainya sendiri; berkas hasil salinan sudah diabaikan Git.
+
+| Template | Disalin menjadi | Dipakai untuk |
+|---|---|---|
+| `backend/.env.example` | `backend/.env` | Server Express dan Docker PostgreSQL lokal |
+| `backend/docker/pgbouncer/userlist.txt.example` | `userlist.txt` | Kata sandi PgBouncer lokal |
+| `frontend/.env.example` | `frontend/.env.local` | Opsional. `VITE_API_URL` (bawaan `/api`) dan `VITE_DASHBOARD_URL` |
+| `ml/.env.example` | `ml/.env` | Opsional. Dasbor Streamlit, FastAPI, dan demo LLM lokal |
+| `backend/.dev.vars.example` | `backend/.dev.vars` | Secret Worker back-end: `DB_APP_URL` (Neon) dan `ORIGIN_KEY` |
+| `frontend/.dev.vars.example` | `frontend/.dev.vars` | Secret Worker front-end: `ORIGIN_KEY` |
+| `deploy/telegram/.dev.vars.example` | `npx wrangler secret put` | Token bot Telegram |
+| `deploy/ai-relay/.dev.vars.example` | `npx wrangler secret put` | Kunci relay Qwen lokal |
+
+Front-end tidak butuh `.env` saat pengembangan. Untuk Cloudflare, `.dev.vars` hanya dipakai `npx wrangler dev`;
+di produksi pasang tiap nilai dengan `npx wrangler secret put <NAMA>` (lihat [DEPLOY.md](DEPLOY.md)).
 
 ## Menyiapkan akun admin
 

@@ -1,0 +1,5 @@
+# Secret Worker "putrimas-ai" (relay ke Qwen lokal untuk demo mentor). Masing-masing 64 karakter heksadesimal.
+# Kunci yang dipakai website/back-end saat memanggil relay (sama dengan AI_RELAY_KEY).
+CALLER_KEY=
+# Kunci yang dipakai laptop saat menyambung ke relay.
+DEVICE_KEY=

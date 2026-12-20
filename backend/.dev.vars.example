@@ -1,0 +1,12 @@
+# Secret Worker back-end "putrimas-api" untuk `npx wrangler dev`. Salin menjadi backend/.dev.vars.
+# Di produksi pasang dengan `npx wrangler secret put <NAMA>`. Binding AI, Vectorize dan ML diatur di wrangler.jsonc.
+
+# Koneksi Neon jenis pooled (host berisi -pooler). Lihat DEPLOY.md bagian Neon.
+DB_APP_URL=postgresql://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/neondb?sslmode=require
+
+# Harus sama persis dengan ORIGIN_KEY di Worker front-end.
+ORIGIN_KEY=
+
+# Opsional dan saat ini tidak dipakai (arahan advisor: isian admin tidak dikirim ke Gemini).
+# GEMINI_API_KEY=
+# GEMINI_MODEL=gemini-flash-latest
