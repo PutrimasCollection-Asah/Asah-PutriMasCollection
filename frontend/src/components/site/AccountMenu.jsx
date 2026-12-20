@@ -80,7 +80,7 @@ export function AccountMenu({ className = "size-9" }) {
     try {
       await logout();
       setOpen(false);
-      toast.success("Kamu sudah keluar.");
+      toast.success("Anda sudah keluar dari akun PutriMas.");
       navigate("/");
     } catch {
       toast.error("Gagal keluar. Coba lagi.");

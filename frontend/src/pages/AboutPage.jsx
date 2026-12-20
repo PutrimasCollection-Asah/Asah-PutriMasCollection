@@ -25,7 +25,9 @@ function SectionTitle({ eyebrow, title, align = "left" }) {
   return (
     <div className={align === "center" ? "text-center" : undefined}>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 className="mt-2 text-2xl font-semibold tracking-tight md:text-[28px]">{title}</h2>
+      <h2 className="font-display mt-2 text-2xl font-semibold tracking-tight md:text-[28px]">
+        {title}
+      </h2>
       <span
         className={`mt-3 block h-0.5 w-14 rounded-full bg-primary ${align === "center" ? "mx-auto" : ""}`}
       />
@@ -48,7 +50,7 @@ export default function AboutPage() {
       <section>
         <nav aria-label="Breadcrumb" className="hidden text-xs text-muted-foreground md:block">
           <Link to="/" className="hover:text-foreground">
-            Home
+            Beranda
           </Link>{" "}
           / <span className="font-medium text-foreground">Tentang Kami</span>
         </nav>
@@ -197,7 +199,7 @@ export default function AboutPage() {
           )}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary link-underline"
         >
           <Icon name="chat" className="text-[18px]" /> Tanyakan keaslian kain via WhatsApp
         </a>
@@ -230,7 +232,10 @@ export default function AboutPage() {
       <section aria-labelledby="mitra-kami" className="surface-card px-5 py-10 md:px-10">
         <div className="text-center">
           <p className="eyebrow">Mitra Kami</p>
-          <h2 id="mitra-kami" className="mt-2 text-2xl font-semibold tracking-tight md:text-[28px]">
+          <h2
+            id="mitra-kami"
+            className="font-display mt-2 text-2xl font-semibold tracking-tight md:text-[28px]"
+          >
             Kami bekerja sama dengan berbagai pihak
           </h2>
           <span className="mx-auto mt-3 block h-0.5 w-14 rounded-full bg-primary" />
@@ -257,7 +262,7 @@ export default function AboutPage() {
         <div>
           <h2 className="text-xl font-semibold md:text-2xl">Ingin memiliki songket Jembrana?</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Lihat koleksi kami atau konsultasikan kebutuhanmu langsung dengan kurator.
+            Lihat koleksi kami atau konsultasikan kebutuhan Anda dengan tim PutriMas.
           </p>
         </div>
         <div className="flex w-full flex-wrap gap-3 md:w-auto">

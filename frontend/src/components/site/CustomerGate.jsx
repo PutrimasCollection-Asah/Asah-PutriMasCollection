@@ -9,7 +9,7 @@ export function CustomerGate({ children }) {
   if (loading)
     return (
       <p className="container-page py-12" role="status">
-        Memuat daftar pelanggan…
+        Memuat favorit dan keranjang Anda…
       </p>
     );
   if (!user) return <Navigate replace to={"/masuk?next=" + encodeURIComponent(pathname)} />;
@@ -25,7 +25,7 @@ export function CustomerGate({ children }) {
   if (!ready)
     return (
       <section className="container-page py-12" role="alert">
-        Daftar pelanggan belum bisa dimuat.{" "}
+        Favorit dan keranjang Anda belum bisa dimuat.{" "}
         <button className="text-primary underline" onClick={retry}>
           Coba lagi
         </button>

@@ -9,7 +9,7 @@ export const buttonClass =
   "inline-flex h-11 w-full items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-glow disabled:cursor-not-allowed disabled:opacity-60";
 
 export const linkButtonClass =
-  "text-sm font-semibold text-primary underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:opacity-60";
+  "text-sm font-semibold text-primary link-underline disabled:cursor-not-allowed disabled:opacity-60";
 
 export function AuthShell({ eyebrow, title, description, children, footer }) {
   return (
@@ -72,7 +72,11 @@ export function PasswordField({ autoComplete, value, onChange, maxLength, hint }
           <Icon name={visible ? "visibility_off" : "visibility"} />
         </button>
       </div>
-      {hint && <p id={id + "-hint"} className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p id={id + "-hint"} className="mt-1.5 text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

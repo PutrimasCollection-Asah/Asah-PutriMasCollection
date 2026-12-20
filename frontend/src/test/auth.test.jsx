@@ -33,24 +33,27 @@ afterEach(() => {
 it.each([
   ["/masuk", "current-password", "POST /api/login"],
   ["/daftar", "new-password", "POST /api/sign-up"],
-])("shows and hides the password on %s without submitting", async (path, autocomplete, endpoint) => {
-  const api = stubApi();
-  renderAt(path);
-  const input = await screen.findByLabelText("Kata sandi");
-  expect(input).toHaveAttribute("type", "password");
-  expect(input).toHaveAttribute("autocomplete", autocomplete);
-  type(input, "Kain12345");
-  const toggle = screen.getByRole("button", { name: "Tampilkan kata sandi" });
-  expect(toggle).toHaveAttribute("type", "button");
-  expect(toggle).toHaveAttribute("aria-controls", input.id);
-  click(toggle);
-  expect(input).toHaveAttribute("type", "text");
-  expect(input).toHaveValue("Kain12345");
-  click(screen.getByRole("button", { name: "Sembunyikan kata sandi" }));
-  expect(input).toHaveAttribute("type", "password");
-  expect(input).toHaveValue("Kain12345");
-  expect(api.calls(endpoint)).toHaveLength(0);
-});
+])(
+  "shows and hides the password on %s without submitting",
+  async (path, autocomplete, endpoint) => {
+    const api = stubApi();
+    renderAt(path);
+    const input = await screen.findByLabelText("Kata sandi");
+    expect(input).toHaveAttribute("type", "password");
+    expect(input).toHaveAttribute("autocomplete", autocomplete);
+    type(input, "Kain12345");
+    const toggle = screen.getByRole("button", { name: "Tampilkan kata sandi" });
+    expect(toggle).toHaveAttribute("type", "button");
+    expect(toggle).toHaveAttribute("aria-controls", input.id);
+    click(toggle);
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveValue("Kain12345");
+    click(screen.getByRole("button", { name: "Sembunyikan kata sandi" }));
+    expect(input).toHaveAttribute("type", "password");
+    expect(input).toHaveValue("Kain12345");
+    expect(api.calls(endpoint)).toHaveLength(0);
+  },
+);
 
 describe("DaftarPage", () => {
   it("is reachable at /daftar", async () => {

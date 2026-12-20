@@ -188,7 +188,7 @@ describe("halaman Favorit & Keranjang", () => {
     localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify([BULAN]));
     customer({ wishlist: [MASKER], recommendations: [BULAN] });
     renderAt("/favorit");
-    const title = await screen.findByText("Rekomendasi dari favoritmu");
+    const title = await screen.findByText("Rekomendasi dari favorit Anda");
     expect(within(title.parentElement).getByText(getProduct(BULAN).name)).toBeVisible();
     expect(screen.getByText(/1 produk · total harga/)).toBeVisible();
   });

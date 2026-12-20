@@ -113,7 +113,7 @@ function ProductDetail({ product: p }) {
             className="flex min-w-0 items-center gap-1 text-muted-foreground"
           >
             <Link to="/" className="inline-flex items-center gap-1 hover:text-foreground">
-              <Icon name="home" className="hidden text-[16px] md:inline" /> Home
+              <Icon name="home" className="hidden text-[16px] md:inline" /> Beranda
             </Link>
             <Icon name="chevron_right" className="text-[16px]" />
             <Link to="/" className="hover:text-foreground">
@@ -228,7 +228,7 @@ function ProductDetail({ product: p }) {
               {p.name}
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Koleksi Wastra Adat & Wisuda Eksklusif Tenun PutriMas Bali
+              {p.categoryName} · Kelompok Tenun Putri Mas, Jembrana
             </p>
           </div>
 
@@ -285,8 +285,7 @@ function ProductDetail({ product: p }) {
               </div>
             ) : null}
             <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">
-              *Rekomendasi acara dan ciri khas adalah hasil olahan data tim; pastikan kembali
-              kebutuhanmu lewat konsultasi WhatsApp.
+              Butuh saran untuk acara Anda? Konsultasikan pilihan bahan dan motif melalui WhatsApp.
             </p>
           </div>
 
@@ -315,13 +314,13 @@ function ProductDetail({ product: p }) {
         <div className="container-page">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
-              <p className="eyebrow">Warisan Filosofi & Proses</p>
-              <h2 className="mt-2 text-2xl font-semibold md:text-[28px]">
-                Keanggunan di Balik {p.motif ? `Motif ${p.motif}` : p.name}
+              <p className="eyebrow">Motif & proses</p>
+              <h2 className="font-display mt-2 text-2xl font-semibold md:text-[28px]">
+                Cerita di balik {p.motif ? `motif ${p.motif}` : p.name}
               </h2>
               <p className="mt-2 text-sm text-muted-foreground md:text-[15px]">
-                Setiap lembar songket Jembrana merupakan hasil perenungan dan kesabaran para penenun
-                di Jembrana Barat, menjunjung nilai sakral Bali Kuno.
+                Songket Jembrana ditenun dengan alat tenun bukan mesin (ATBM) oleh penenun Kelompok
+                Putri Mas. Makna motif dan lama pengerjaannya bisa ditanyakan lewat WhatsApp.
               </p>
             </div>
             <div className="flex gap-6 text-right">
@@ -383,11 +382,12 @@ function ProductDetail({ product: p }) {
         <div className="container-page">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="eyebrow">Kurasi Khusus</p>
-              <h2 className="mt-1 text-2xl font-semibold md:text-[28px]">Produk Serupa</h2>
+              <p className="eyebrow">Mirip dengan kain ini</p>
+              <h2 className="font-display mt-1 text-2xl font-semibold md:text-[28px]">
+                Produk Serupa
+              </h2>
               <p className="mt-1 hidden text-sm text-muted-foreground md:block">
-                Dipilih model AI berdasarkan kemiripan kategori, bahan, teknik, motif, dan deskripsi
-                produk.
+                Bandingkan pilihan lain dengan bahan, motif, atau teknik tenun serupa.
               </p>
             </div>
             <Link
@@ -483,7 +483,7 @@ function OrderActions({ product: p, onShare }) {
             href={waLink(`Halo, saya ingin video call untuk melihat "${p.name}" secara langsung.`)}
             target="_blank"
             rel="noreferrer"
-            className="font-semibold underline-offset-2 hover:underline"
+            className="font-semibold link-underline"
           >
             Video Call Tenun
           </a>{" "}

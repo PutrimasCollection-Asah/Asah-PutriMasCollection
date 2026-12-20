@@ -38,13 +38,12 @@ export default function ContactPage() {
         ogDescription="Konsultasi motif & pemesanan songket langsung dengan kurator via WhatsApp."
       />
       <section>
-        <p className="eyebrow">Layanan Concierge Pribadi</p>
+        <p className="eyebrow">Konsultasi dan Pemesanan</p>
         <h1 className="mt-2 text-[28px] font-bold leading-tight md:text-[36px]">
           Konsultasi Langsung dengan Penenun
         </h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          Tanpa keranjang belanja yang rumit. Semua pemesanan ditangani langsung oleh kurator
-          atelier kami via WhatsApp di{" "}
+          Untuk memilih motif, mengecek stok, atau memesan, hubungi tim PutriMas melalui WhatsApp di{" "}
           <span className="font-semibold text-foreground">{SITE.whatsappDisplay}</span>.
         </p>
       </section>
@@ -57,7 +56,7 @@ export default function ContactPage() {
             href={waLink(s.msg)}
             target="_blank"
             rel="noreferrer"
-            className="surface-card group flex flex-col p-5 transition-transform hover:-translate-y-0.5"
+            className="surface-card card-lift group flex flex-col p-5"
           >
             <span className="grid size-11 place-items-center rounded-xl bg-primary-soft text-primary">
               <Icon name={s.icon} />

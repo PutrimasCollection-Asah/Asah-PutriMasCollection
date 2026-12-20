@@ -1,6 +1,7 @@
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * Web fonts (Raleway, Material Symbols) load via <link> in index.html.
+ * Web fonts load via <link> in index.html: Plus Jakarta Sans (body, karya Tokotype, Indonesia),
+ * Fraunces (judul, serif hangat bernuansa wastra) dan Material Symbols.
  */
 @import "tailwindcss" source(none);
 @source "../src";
@@ -12,7 +13,10 @@
  * taken from the original screen designs. All colors are oklch.
  */
 @theme inline {
-  --font-sans: "Raleway", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 0.75, 0.3, 1);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -72,6 +76,7 @@
 
   --shadow-card: var(--shadow-card);
   --shadow-float: var(--shadow-float);
+  --shadow-lift: var(--shadow-lift);
 }
 
 :root {
@@ -125,6 +130,8 @@
   --shadow-card:
     0 1px 2px oklch(0.311 0.01 48.4 / 0.05), 0 4px 16px -8px oklch(0.488 0.141 43.1 / 0.12);
   --shadow-float: 0 12px 30px -10px oklch(0.488 0.141 43.1 / 0.45);
+  --shadow-lift:
+    0 2px 4px oklch(0.311 0.01 48.4 / 0.05), 0 14px 28px -14px oklch(0.488 0.141 43.1 / 0.28);
 
   --chart-1: oklch(0.488 0.141 43.1);
   --chart-2: oklch(0.563 0.119 158.9);
@@ -155,6 +162,76 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Serif hanya untuk judul halaman (h1) dan judul seksi besar yang diberi .font-display.
+     Judul kecil di kartu, panel, dan admin tetap sans agar antarmuka konsisten. */
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Gerak bersama: cepat saat merespons, lembut saat berhenti. */
+  a,
+  button,
+  select,
+  input,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  /* Tombol terasa ditekan, tanpa efek membal. */
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+  }
+
+  /* Pergantian halaman cukup memudar singkat, tidak meluncur. */
+  main > * {
+    animation: page-in 200ms ease-out both;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Di luar layer agar menang atas utilitas font-bold: Fraunces terlalu berat di 700. */
+h1:not(.font-sans),
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -235,4 +312,29 @@
 
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Tautan teks: garis bawah tumbuh dari kiri, bukan muncul tiba-tiba. */
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size 240ms var(--ease-out-soft),
+    color 180ms var(--ease-out-soft);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+/* Kartu yang bisa diklik: bayangan sedikit menguat saat disorot, kartu tidak bergeser. */
+@utility card-lift {
+  transition: box-shadow 220ms var(--ease-out-soft);
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: var(--shadow-lift);
+    }
+  }
 }

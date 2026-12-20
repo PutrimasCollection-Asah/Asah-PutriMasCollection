@@ -92,15 +92,15 @@ export default function CatalogPage() {
         <div className="flex-1">
           <span className="inline-flex items-center gap-2 rounded-full bg-card px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-foreground shadow-card">
             <span className="size-2 rounded-full bg-tertiary" />
-            Koleksi Autentik Jembrana 2025
+            Ditenun tangan di Jembrana, Bali
           </span>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-foreground lg:text-[26px]">
-            Tenun Songket Asli Jembrana —{" "}
-            <span className="text-primary">Koleksi & Busana Modern</span>
+            Songket Jembrana,{" "}
+            <span className="text-primary">dari kain adat sampai busana harian</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground lg:text-base">
-            100% tenun tangan ramah lingkungan untuk busana upacara adat, wisuda, hingga padu-padan
-            kasual anak muda.
+            Kain, busana, dan aksesori karya penenun Kelompok Putri Mas. Pilih untuk upacara,
+            wisuda, atau ke kantor, lalu tanyakan detailnya lewat WhatsApp.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link
@@ -108,10 +108,10 @@ export default function CatalogPage() {
               className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary-glow"
             >
               <Icon name="tune" className="text-[18px]" />
-              Bantu Pilih Kain (Panduan Preferensi)
+              Bantu Pilih Kain
             </Link>
             <span className="text-xs text-muted-foreground">
-              Bebas konsultasi warna & motif langsung ke penenun
+              Tanya warna dan motif ke penenun, tanpa biaya
             </span>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function CatalogPage() {
           />
           <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 text-[11px] font-medium text-primary-foreground">
             <Icon name="eco" className="text-[14px]" />
-            Pewarna Tumbuhan Alami
+            Pewarna dari tumbuhan
           </span>
         </div>
       </section>
@@ -139,18 +139,18 @@ export default function CatalogPage() {
         <div className="relative flex min-h-48 flex-col justify-between p-5">
           <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium text-foreground">
             <Icon name="verified" filled className="text-[16px] text-tertiary" />
-            Tenun Tangan Asli Jembrana
+            Ditenun tangan di Jembrana
           </span>
           <div>
             <h1 className="mt-6 text-[22px] font-bold leading-tight text-primary-foreground">
-              Keanggunan Wastra Songket Jembrana
+              Songket Jembrana untuk acara Anda
             </h1>
             <div className="mt-3 flex gap-2">
               <a
                 href="#koleksi"
                 className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
               >
-                Jelajahi Koleksi <Icon name="arrow_downward" className="text-[18px]" />
+                Lihat Koleksi <Icon name="arrow_downward" className="text-[18px]" />
               </a>
               <Link
                 to="/panduan"
@@ -244,7 +244,7 @@ export default function CatalogPage() {
             <button
               type="button"
               onClick={resetAll}
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-primary link-underline"
             >
               Hapus filter
             </button>
@@ -254,7 +254,7 @@ export default function CatalogPage() {
             className="ml-auto inline-flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground hover:bg-accent/80"
           >
             <Icon name="auto_awesome" className="text-[16px]" />
-            Rekomendasi Untukmu
+            Rekomendasi untuk Anda
           </Link>
         </div>
       </section>
@@ -282,7 +282,7 @@ export default function CatalogPage() {
             <span className="grid size-16 place-items-center rounded-2xl bg-muted text-primary">
               <Icon name="search_off" className="text-[30px]" />
             </span>
-            <h3 className="mt-4 text-lg font-semibold">Motif tidak ditemukan</h3>
+            <h3 className="mt-4 text-lg font-semibold">Produk belum ditemukan</h3>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               Coba kata kunci lain atau pilih kategori Semua. Kurator kami juga siap membantu
               mencarikan kain.
@@ -355,7 +355,7 @@ export default function CatalogPage() {
             <Icon name="support_agent" />
           </span>
           <div>
-            <p className="eyebrow">Layanan Concierge Pribadi</p>
+            <p className="eyebrow">Konsultasi dan Pemesanan</p>
             <h2 className="mt-1 text-lg font-semibold leading-snug">
               Konsultasi Langsung dengan Penenun
             </h2>

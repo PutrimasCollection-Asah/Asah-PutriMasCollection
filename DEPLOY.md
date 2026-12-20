@@ -11,7 +11,7 @@ node --test deploy/telegram/poll.test.mjs
 
 Rilis berurutan dari folder ml-worker, deploy/telegram lalu frontend dengan konfigurasi privat yang tersedia. Jalankan build Vite sebelum merilis frontend. Verifikasi nilai classifier pada diagnostik lokal Telegram dan cek ulang status akses tanpa sesi. Halaman admin memakai kode Python dan berkas evaluasi dari daftar eksplisit di `frontend/worker/dashboard-files.js`. Statistik peninjauan tidak diunggah otomatis.
 
-Bot [Tanya PutriMas di Telegram](https://t.me/putrimas_bot) menggunakan Worker terjadwal privat. Lihat [aktivasi, uji dan penghentian](deploy/telegram/README.md). Webhook WhatsApp sebelumnya sudah dinonaktifkan.
+Bot [Tanya PutriMas di Telegram](https://t.me/putrimas_bot) menggunakan Worker terjadwal privat. Lihat [aktivasi, uji dan penghentian](deploy/telegram/README.md). Kanal WhatsApp hanya berupa draf pesan wa.me yang dikirim sendiri oleh pelanggan, tanpa bot.
 
 ## Indeks kain dan demonstrasi lokal
 

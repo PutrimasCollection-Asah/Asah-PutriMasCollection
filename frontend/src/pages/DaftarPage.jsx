@@ -2,7 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { AuthShell, Field, buttonClass, inputClass } from "@/components/site/AuthShell";
+import {
+  AuthShell,
+  PasswordField,
+  Field,
+  buttonClass,
+  inputClass,
+} from "@/components/site/AuthShell";
 import { Seo } from "@/components/site/Seo";
 import { ApiError, api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -54,13 +60,15 @@ export default function DaftarPage() {
         json: { name: nama.trim(), email: email.trim(), password: sandi },
       });
       await refresh();
-      toast.success("Akun berhasil dibuat. Selamat datang!");
+      toast.success("Akun Anda sudah jadi. Silakan lihat-lihat koleksinya.");
       navigate("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setPesan("Email ini sudah terdaftar. Silakan masuk.");
       } else {
-        setPesan(errorMessage(err, "Pendaftaran gagal. Periksa data yang kamu isi."));
+        setPesan(
+          errorMessage(err, "Pendaftaran gagal. Periksa kembali nama, email, dan kata sandi Anda."),
+        );
       }
     } finally {
       setMengirim(false);
@@ -71,13 +79,13 @@ export default function DaftarPage() {
     <>
       <Seo title="Daftar — Tenun PutriMas" description="Buat akun Tenun PutriMas." noindex />
       <AuthShell
-        eyebrow="Akun Pelanggan"
+        eyebrow="Akun PutriMas"
         title="Daftar"
-        description="Buat akun dengan nama, email, dan kata sandi."
+        description="Cukup nama, email, dan kata sandi. Setelah itu kain favorit dan keranjang Anda tersimpan di akun ini."
         footer={
           <>
             Sudah punya akun?{" "}
-            <Link to="/masuk" className="font-semibold text-primary hover:underline">
+            <Link to="/masuk" className="link-underline font-semibold text-primary">
               Masuk
             </Link>
           </>
@@ -101,34 +109,27 @@ export default function DaftarPage() {
               type="email"
               name="email"
               autoComplete="email"
+              placeholder="nama@contoh.com"
               className={inputClass}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </Field>
-          <div>
-            <Field label="Kata sandi">
-              <input
-                type="password"
-                name="password"
-                autoComplete="new-password"
-                maxLength={PASSWORD_MAX}
-                className={inputClass}
-                value={sandi}
-                onChange={(e) => setSandi(e.target.value)}
-                required
-              />
-            </Field>
-            <p className="mt-1.5 text-xs text-muted-foreground">Minimal {PASSWORD_MIN} karakter.</p>
-          </div>
+          <PasswordField
+            autoComplete="new-password"
+            maxLength={PASSWORD_MAX}
+            hint={`Minimal ${PASSWORD_MIN} karakter.`}
+            value={sandi}
+            onChange={(e) => setSandi(e.target.value)}
+          />
           {pesan && (
             <p role="alert" className="text-sm text-destructive">
               {pesan}
             </p>
           )}
           <button type="submit" className={buttonClass} disabled={mengirim}>
-            {mengirim ? "Mendaftar…" : "Daftar"}
+            {mengirim ? "Membuat akun…" : "Daftar"}
           </button>
         </form>
       </AuthShell>

@@ -93,7 +93,7 @@ export default function GuidePage() {
     <div className="container-page space-y-8 py-4 md:py-6">
       <Seo
         title="Panduan Pemilihan Kain Songket — Tenun PutriMas"
-        description="Pilih acara, kategori, anggaran, dan ciri khas kain untuk menemukan produk Putri Mas Collection yang paling sesuai untukmu."
+        description="Pilih acara, kategori, anggaran, dan ciri khas kain untuk menemukan produk Putri Mas Collection yang paling sesuai untuk Anda."
         ogDescription="Temukan songket dan busana Jembrana yang cocok untuk pernikahan, wisuda, kantor atau gaya kasual."
       />
       <div className="hidden md:block">
@@ -216,8 +216,8 @@ export default function GuidePage() {
         <section ref={resultsRef} className="scroll-mt-24 space-y-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold md:text-2xl">
-                {alternative ? "Alternatif Terdekat Untukmu" : "Rekomendasi Produk Untukmu"}
+              <h2 className="font-display flex flex-wrap items-center gap-2 text-xl font-semibold md:text-2xl">
+                {alternative ? "Pilihan Terdekat" : "Rekomendasi untuk Anda"}
                 <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
                   {loading ? "Memproses…" : `${results.length} Produk Paling Sesuai`}
                 </span>
@@ -228,8 +228,8 @@ export default function GuidePage() {
                   className="text-[16px] text-primary"
                 />
                 {source === "model"
-                  ? "Diurutkan model AI content-based dari data katalog Putri Mas."
-                  : "Server rekomendasi tidak terjangkau; memakai aturan cadangan di perangkatmu."}
+                  ? "Kami mengurutkan produk berdasarkan kecocokan dengan pilihan Anda."
+                  : "Rekomendasi sedang terbatas. Kami menampilkan pilihan berdasarkan filter Anda."}
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                 <span>Kriteria Aktif:</span>
@@ -265,7 +265,7 @@ export default function GuidePage() {
               <p className="text-sm">
                 Belum ada produk {CATEGORY_LABEL[applied.category]} untuk{" "}
                 {OCCASION_LABEL[applied.occasion]}. Berikut produk kategori lain yang paling
-                mendekati preferensimu.
+                mendekati pilihan Anda.
               </p>
             </div>
           ) : null}
@@ -275,8 +275,8 @@ export default function GuidePage() {
               <div className="flex flex-col gap-2 rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground md:flex-row md:items-center">
                 <Icon name="psychology_alt" className="hidden text-[22px] md:block" />
                 <p className="flex-1">
-                  Apakah rekomendasi ini sudah sesuai dengan rencana busanamu? Kurator kami siap
-                  menyesuaikan selera Anda secara personal.
+                  Masih ragu memilih? Tim PutriMas siap membantu memadukan warna dan motif untuk
+                  acara Anda.
                 </p>
                 <a
                   href={waLink("Halo, saya ingin bertanya ke ahli tenun tentang rekomendasi kain.")}
@@ -294,8 +294,8 @@ export default function GuidePage() {
                     <div className="relative overflow-hidden rounded-lg">
                       <ProductImage product={p} className="aspect-[4/3] w-full" />
                       <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
-                        <Icon name="star" className="text-[14px]" /> {score}% Cocok dengan
-                        Preferensimu
+                        <Icon name="star" className="text-[14px]" /> {score}% Cocok dengan Pilihan
+                        Anda
                       </span>
                       <WishlistButton product={p} className="absolute right-3 top-3" />
                     </div>
@@ -354,7 +354,7 @@ export default function GuidePage() {
               className="flex items-center justify-center gap-2 rounded-2xl bg-surface-low px-6 py-12 text-sm text-muted-foreground"
             >
               <Icon name="auto_awesome" className="animate-pulse text-[22px] text-primary" />
-              Model AI sedang mencocokkan preferensimu…
+              Kami sedang mencari produk yang sesuai…
             </div>
           ) : (
             <div className="flex flex-col items-center rounded-2xl bg-surface-low px-6 py-12 text-center">

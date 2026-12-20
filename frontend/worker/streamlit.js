@@ -39,7 +39,7 @@ export async function dashboard(request, env, modules) {
     const html = `<!doctype html><html lang="id"><head><meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Streamlit · PutriMas</title><link rel="stylesheet" href="${runtime}/stlite.css"></head>
-      <body><div id="status" role="status" style="background:#fff7ed;color:#78350f;padding:12px;font:15px system-ui;position:fixed;z-index:999999;left:8px;bottom:8px">Memuat Streamlit dan Python…</div><div id="root"></div>
+      <body style="background:#fff8f5"><div id="status" role="status" style="background:#fff8f5;color:#9a4416;border:1px solid #eadbd2;border-radius:10px;padding:10px 14px;font:14px system-ui;position:fixed;z-index:999999;left:8px;bottom:8px">Memuat Streamlit dan Python…</div><div id="root"></div>
       <script type="module">
         const root = document.getElementById("root");
         const notice = document.getElementById("status");
@@ -54,7 +54,10 @@ export async function dashboard(request, env, modules) {
           const raw = Uint8Array.from(atob('${btoa(bytes)}'), c => c.charCodeAt(0));
           const files = JSON.parse(new TextDecoder().decode(raw));
           const requirements = ["pandas", "scikit-learn", "openpyxl==3.1.5", "plotly==6.3.0"];
-          const app = mount({entrypoint:"app.py",files,requirements},root);
+          const streamlitConfig = {"theme.base":"light","theme.primaryColor":"#9A4416",
+            "theme.backgroundColor":"#FFF8F5","theme.secondaryBackgroundColor":"#F6ECE6",
+            "theme.textColor":"#1F1B18","client.toolbarMode":"viewer"};
+          const app = mount({entrypoint:"app.py",files,requirements,streamlitConfig},root);
           app._kernel?._worker?.addEventListener("error", e => fail(e.message || "Worker Python tidak dapat dimulai."));
           notice.textContent = "Menyiapkan lingkungan Python…";
           app._kernel?.addEventListener("loadProgress",e => notice.textContent = String(e.detail).slice(0,140));

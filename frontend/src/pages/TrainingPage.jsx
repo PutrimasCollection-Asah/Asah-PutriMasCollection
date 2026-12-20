@@ -59,7 +59,7 @@ export default function TrainingPage() {
       <section>
         <nav aria-label="Breadcrumb" className="hidden text-xs text-muted-foreground md:block">
           <Link to="/" className="hover:text-foreground">
-            Home
+            Beranda
           </Link>{" "}
           / <span className="font-medium text-foreground">Pelatihan Tenun</span>
         </nav>
@@ -136,7 +136,7 @@ export default function TrainingPage() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[11px] font-bold uppercase text-accent-foreground">
             <span className="size-1.5 rounded-full bg-primary" /> Program Pelatihan & Edukasi
           </span>
-          <h2 className="mt-4 text-2xl font-semibold md:text-[28px]">
+          <h2 className="font-display mt-4 text-2xl font-semibold md:text-[28px]">
             Pelatihan Tenun Songket Jembrana
           </h2>
           <ul className="mt-5 space-y-3">

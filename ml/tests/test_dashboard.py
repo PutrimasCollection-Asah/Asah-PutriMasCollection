@@ -90,3 +90,28 @@ def test_excel_selection_and_recalculation():
 def test_invalid_uploads_do_not_fall_back_to_catalog(filename, content):
     with pytest.raises(ValueError):
         load_from_uploaded_file(filename, content)
+
+
+def test_template_dapat_diunggah_ulang_tanpa_diubah():
+    from loader import TEMPLATE_COLUMNS, build_template, load_from_uploaded_file
+
+    content = build_template()
+    products = load_from_uploaded_file("template_produk_putrimas.xlsx", content)
+    assert [p["name"] for p in products] == [
+        "Kain Songket Cempaka Merah", "Kemeja Songket Pria", "Dompet Tenun Kecil"]
+    assert [p["category"] for p in products] == ["songket", "busana", "aksesori"]
+    assert products[0]["price"] == 1500000 and products[0]["stock"] == 3
+    assert {c[0] for c in TEMPLATE_COLUMNS if c[1]} == {"nama_produk", "harga_rp"}
+
+
+def test_harga_bertulis_rp_tetap_terbaca_dan_teks_ditolak_jelas():
+    import pytest
+    from loader import load_from_uploaded_file
+
+    ok = "nama_produk,harga_rp\nKain A,Rp 1.250.000\n".encode()
+    assert load_from_uploaded_file("a.csv", ok)[0]["price"] == 1250000
+    bad = "nama_produk,harga_rp\nKain A,hubungi kami\n".encode()
+    with pytest.raises(ValueError, match="bukan angka"):
+        load_from_uploaded_file("a.csv", bad)
+    with pytest.raises(ValueError, match="Kolom yang terbaca: produk, nilai"):
+        load_from_uploaded_file("a.csv", "produk,nilai\nA,1\n".encode())

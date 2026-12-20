@@ -14,11 +14,11 @@ function useCustomerAction() {
   return () => {
     if (!user) {
       navigate("/masuk?next=" + encodeURIComponent(pathname));
-      toast("Masuk sebagai pelanggan untuk menyimpan pilihanmu.");
+      toast("Masuk sebagai pelanggan untuk menyimpan pilihan Anda.");
     } else if (user.role !== "pelanggan") toast.error("Fitur ini khusus pelanggan.");
     else if (failed) {
       retry();
-      toast("Memuat ulang daftar pelanggan…");
+      toast("Memuat kembali favorit dan keranjang Anda…");
     }
     return ready;
   };

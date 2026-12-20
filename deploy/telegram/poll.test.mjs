@@ -118,14 +118,12 @@ function setup() {
   }
   return { run, env, data, sent, calls, requests, storage };
 }
-test("kedua kanal tanpa URL workers.dev atau route publik", () => {
-  for (const path of ["./wrangler.jsonc", "../whatsapp/wrangler.jsonc"]) {
-    const config = read(path);
-    assert.equal(config.workers_dev, false);
-    assert.equal(config.preview_urls, false);
-    assert.equal(config.route, undefined);
-    assert.equal(config.routes, undefined);
-  }
+test("Worker Telegram tanpa URL workers.dev atau route publik", () => {
+  const config = read("./wrangler.jsonc");
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, false);
+  assert.equal(config.route, undefined);
+  assert.equal(config.routes, undefined);
   assert.deepEqual(read("./wrangler.jsonc").triggers.crons, ["* * * * *"]);
 });
 test("tidak memanggil apa pun tanpa token atau saat dinonaktifkan", async () => {

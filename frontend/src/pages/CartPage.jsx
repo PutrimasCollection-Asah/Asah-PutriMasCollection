@@ -91,7 +91,7 @@ export default function CartPage() {
       <header>
         <nav aria-label="Breadcrumb" className="hidden text-xs text-muted-foreground md:block">
           <Link to="/" className="hover:text-foreground">
-            Home
+            Beranda
           </Link>{" "}
           / <span className="font-medium text-foreground">Keranjang Konsultasi</span>
         </nav>
@@ -102,9 +102,8 @@ export default function CartPage() {
           Keranjang Konsultasi
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Kumpulkan kain pilihanmu dan lihat perkiraan totalnya. Website lalu menyiapkan{" "}
-          <span className="font-medium text-foreground">draf pesan WhatsApp</span> ke studio. Pesan
-          tidak terkirim otomatis: kamu bisa mengubahnya dulu, lalu menekan kirim sendiri.
+          Tinjau pilihan dan perkiraan total Anda. Buka WhatsApp untuk mengonfirmasi stok dan ongkir
+          dengan tim PutriMas. Anda bisa mengubah pesan sebelum mengirimnya.
         </p>
       </header>
 
@@ -208,7 +207,7 @@ export default function CartPage() {
               onClick={async () => {
                 if (await clearCart()) toast("Keranjang dikosongkan");
               }}
-              className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground link-underline"
             >
               Kosongkan keranjang
             </button>
@@ -233,7 +232,7 @@ export default function CartPage() {
 
             <div>
               <label htmlFor="cart-name" className="text-sm font-medium">
-                Nama kamu <span className="font-normal text-muted-foreground">(opsional)</span>
+                Nama Anda <span className="font-normal text-muted-foreground">(opsional)</span>
               </label>
               <input
                 id="cart-name"

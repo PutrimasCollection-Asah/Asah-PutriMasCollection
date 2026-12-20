@@ -12,7 +12,7 @@ function Notice({ icon, title, children, action }) {
         <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary-soft text-primary">
           <Icon name={icon} className="text-[32px]" />
         </span>
-        <h1 className="mt-4 text-xl font-semibold">{title}</h1>
+        <h1 className="font-sans mt-4 text-xl font-semibold">{title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{children}</p>
         {action ? <div className="mt-6">{action}</div> : null}
       </div>

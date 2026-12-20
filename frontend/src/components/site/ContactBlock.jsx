@@ -12,7 +12,7 @@ export function ContactBlock() {
     <section className="surface-card grid gap-8 p-5 md:p-8 lg:grid-cols-2">
       <div>
         <p className="eyebrow">Kunjungi Atelier Kami</p>
-        <h2 className="mt-2 text-2xl font-semibold text-foreground">
+        <h2 className="font-display mt-2 text-2xl font-semibold text-foreground">
           Lokasi Workshop & Kontak Resmi
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

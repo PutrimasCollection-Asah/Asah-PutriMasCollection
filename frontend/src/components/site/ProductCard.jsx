@@ -42,12 +42,12 @@ export function PriceOrCurator({ product, className }) {
 /** Storefront catalog card: compact on phones, detailed on larger screens. */
 export function ProductCard({ product }) {
   return (
-    <article className="surface-card group flex flex-col overflow-hidden p-2 md:p-2.5">
+    <article className="surface-card card-lift group flex flex-col overflow-hidden p-2 md:p-2.5">
       <div className="relative">
         <Link to={`/produk/${product.slug}`} className="relative block overflow-hidden rounded-lg">
           <ProductImage
             product={product}
-            className="aspect-[4/5] w-full transition-transform duration-500 group-hover:scale-105 md:aspect-square"
+            className="aspect-[4/5] w-full transition-transform duration-700 ease-out group-hover:scale-[1.04] md:aspect-square"
           />
           <span className="absolute left-2 top-2 rounded-md bg-card/95 px-2 py-0.5 text-[11px] font-medium text-foreground md:left-2.5 md:text-primary">
             <span className="md:hidden">{product.badge ?? product.motifTag}</span>

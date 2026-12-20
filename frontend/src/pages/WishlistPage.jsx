@@ -27,14 +27,14 @@ export default function WishlistPage() {
     <div className="container-page space-y-6 py-5 md:py-8">
       <Seo
         title="Favorit — Tenun PutriMas"
-        description="Daftar kain dan produk Tenun PutriMas yang kamu simpan."
+        description="Koleksi Tenun PutriMas yang Anda simpan."
         noindex
       />
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <nav aria-label="Breadcrumb" className="hidden text-xs text-muted-foreground md:block">
             <Link to="/" className="hover:text-foreground">
-              Home
+              Beranda
             </Link>{" "}
             / <span className="font-medium text-foreground">Favorit</span>
           </nav>
@@ -75,22 +75,22 @@ export default function WishlistPage() {
           </span>
           <h2 className="text-lg font-semibold">Belum ada favorit</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            Tekan ikon hati di kartu produk untuk menyimpan kain yang kamu suka.
+            Pilih ikon hati pada produk yang Anda sukai untuk menyimpannya di sini.
           </p>
           <Link
             to="/"
             className="mt-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-glow"
           >
-            Jelajahi Katalog
+            Lihat Katalog
           </Link>
         </section>
       )}
       {products.length > 0 && (
         <section className="space-y-4 border-t border-border pt-6">
-          <h2 className="text-xl font-semibold">Rekomendasi dari favoritmu</h2>
+          <h2 className="text-xl font-semibold">Rekomendasi dari favorit Anda</h2>
           <p className="text-sm text-muted-foreground">
             {suggested.length
-              ? "Pilihan lain berdasarkan kemiripan dengan produk yang kamu simpan."
+              ? "Kain lain yang mirip dengan pilihan Anda."
               : "Belum ada produk serupa lain yang tersedia."}
           </p>
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">

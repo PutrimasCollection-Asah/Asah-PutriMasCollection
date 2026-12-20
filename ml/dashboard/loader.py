@@ -142,7 +142,9 @@ def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
         raise ValueError("Ada kolom dengan arti yang sama. Gunakan satu nama per atribut.")
 
     if "nama_produk" not in df.columns or "harga_rp" not in df.columns:
-        raise ValueError("File harus memiliki kolom minimal `nama_produk` dan `harga_rp` (atau `name` & `price`).")
+        found = ", ".join(str(c) for c in df.columns[:8]) or "tidak ada"
+        raise ValueError("File harus memiliki kolom `nama_produk` dan `harga_rp` di baris pertama. "
+                         f"Kolom yang terbaca: {found}. Unduh template agar formatnya pas.")
 
     products = []
     for idx, row in df.iterrows():
@@ -152,7 +154,14 @@ def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
         name = _clean(row.get("nama_produk"))
         if not name:
             continue
-        price = int(float(row["harga_rp"])) if pd.notna(row["harga_rp"]) else 0
+        raw_price = row["harga_rp"]
+        if isinstance(raw_price, str):
+            raw_price = raw_price.lower().replace("rp", "").replace(".", "").replace(",", "").strip() or None
+        try:
+            price = int(float(raw_price)) if pd.notna(raw_price) else 0
+        except ValueError:
+            raise ValueError(f"Berkas berisi harga yang bukan angka pada produk \"{name}\". "
+                             "Tulis harga tanpa huruf, misalnya 1500000.") from None
         if price <= 0:
             continue
         pid = int(row["id_produk"]) if "id_produk" in row and pd.notna(row["id_produk"]) else idx + 1
@@ -184,6 +193,82 @@ def load_from_uploaded_file(filename: str, content: bytes) -> list[dict]:
     if any(len(str(v)) > 1200 for p in products for v in p.values()):
         raise ValueError("Teks per atribut dibatasi hingga 1.200 karakter.")
     return products
+
+
+# Kolom template unggahan: (nama kolom, wajib?, penjelasan, contoh).
+TEMPLATE_COLUMNS = [
+    ("nama_produk", True, "Nama produk seperti di katalog. Tiap nama harus berbeda.", "Kain Songket Cempaka Merah"),
+    ("harga_rp", True, "Harga dalam rupiah, angka saja tanpa titik atau \"Rp\".", 1500000),
+    ("kategori", False, "Pilih salah satu: Kain Songket, Busana, Aksesori, Syal.", "Kain Songket"),
+    ("stok", False, "Jumlah barang yang tersedia. Boleh dikosongkan.", 3),
+    ("status_produk", False, "Isi \"aktif\" agar dihitung. Isi \"nonaktif\" untuk produk yang tidak dijual lagi.", "aktif"),
+    ("bahan", False, "Contoh: benang katun, benang sutra.", "Benang katun, benang emas"),
+    ("ukuran", False, "Contoh: 200 x 110 cm, atau S/M/L.", "200 x 110 cm"),
+    ("motif", False, "Nama motif tenun.", "Cempaka"),
+    ("teknik_pembuatan", False, "Contoh: tenun songket ATBM, cag-cag.", "Tenun songket ATBM"),
+    ("deskripsi", False, "Penjelasan singkat untuk pembeli.", "Songket dengan pewarna alam untuk upacara adat."),
+]
+TEMPLATE_EXAMPLES = [
+    ["Kain Songket Cempaka Merah", 1500000, "Kain Songket", 3, "aktif", "Benang katun, benang emas",
+     "200 x 110 cm", "Cempaka", "Tenun songket ATBM", "Songket dengan pewarna alam untuk upacara adat."],
+    ["Kemeja Songket Pria", 475000, "Busana", 5, "aktif", "Katun dengan aksen songket",
+     "M, L, XL", "Subahnale", "Jahit dengan kain songket", "Kemeja untuk acara formal dan wisuda."],
+    ["Dompet Tenun Kecil", 85000, "Aksesori", 10, "aktif", "Kain tenun sisa produksi",
+     "12 x 18 cm", None, None, "Dompet kecil dari potongan kain tenun."],
+]
+
+
+def build_template() -> bytes:
+    """Workbook contoh yang siap diisi pemilik UMKM, lengkap dengan lembar petunjuk."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "produk"
+    head_fill = PatternFill("solid", fgColor="9A4416")
+    need_fill = PatternFill("solid", fgColor="FBE3D6")
+    ws.append([c[0] for c in TEMPLATE_COLUMNS])
+    for row in TEMPLATE_EXAMPLES:
+        ws.append(row)
+    for i, (name, required, _, _) in enumerate(TEMPLATE_COLUMNS, start=1):
+        cell = ws.cell(row=1, column=i)
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = head_fill
+        ws.column_dimensions[cell.column_letter].width = 34 if name == "deskripsi" else max(16, len(name) + 4)
+        if required:
+            for r in range(2, len(TEMPLATE_EXAMPLES) + 2):
+                ws.cell(row=r, column=i).fill = need_fill
+    ws.freeze_panes = "A2"
+
+    cats = DataValidation(type="list", formula1='"' + ",".join(LABELS["category"].values()) + '"', allow_blank=True)
+    status = DataValidation(type="list", formula1='"aktif,nonaktif"', allow_blank=True)
+    price = DataValidation(type="whole", operator="greaterThan", formula1="0", allow_blank=False,
+                           error="Isi harga dengan angka rupiah tanpa titik.", showErrorMessage=True)
+    for dv, col in ((cats, "C"), (status, "E"), (price, "B")):
+        ws.add_data_validation(dv)
+        dv.add(f"{col}2:{col}500")
+
+    guide = wb.create_sheet("petunjuk")
+    guide.append(["Kolom", "Wajib?", "Cara mengisi", "Contoh"])
+    for name, required, note, example in TEMPLATE_COLUMNS:
+        guide.append([name, "Wajib" if required else "Boleh kosong", note, example])
+    guide.append([])
+    guide.append(["Catatan", "", "Isi data di lembar \"produk\". Hapus 3 baris contoh sebelum mengunggah. "
+                  "Jangan ganti nama kolom di baris pertama. Maksimal 500 produk dan 5 MB.", ""])
+    for cell in guide[1]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = head_fill
+    for col, width in zip("ABCD", (20, 14, 70, 32)):
+        guide.column_dimensions[col].width = width
+    for row in guide.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
 
 
 def load_metrics() -> dict | None:

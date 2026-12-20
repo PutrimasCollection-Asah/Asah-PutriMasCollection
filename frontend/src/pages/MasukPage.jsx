@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
-import { AuthShell, Field, buttonClass, inputClass } from "@/components/site/AuthShell";
+import {
+  AuthShell,
+  PasswordField,
+  Field,
+  buttonClass,
+  inputClass,
+} from "@/components/site/AuthShell";
 import { Seo } from "@/components/site/Seo";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -41,14 +47,14 @@ export default function MasukPage() {
     <>
       <Seo title="Masuk — Tenun PutriMas" description="Masuk ke akun Tenun PutriMas." noindex />
       <AuthShell
-        eyebrow="Akun Pelanggan"
+        eyebrow="Akun PutriMas"
         title="Masuk"
-        description="Masuk dengan email dan kata sandi akunmu."
+        description="Masuk untuk membuka kain yang sudah Anda simpan dan melanjutkan isi keranjang konsultasi."
         footer={
           <>
-            Belum punya akun?{" "}
-            <Link to="/daftar" className="font-semibold text-primary hover:underline">
-              Daftar
+            Baru pertama kali di sini?{" "}
+            <Link to="/daftar" className="link-underline font-semibold text-primary">
+              Buat akun
             </Link>
           </>
         }
@@ -59,30 +65,25 @@ export default function MasukPage() {
               type="email"
               name="email"
               autoComplete="email"
+              placeholder="nama@contoh.com"
               className={inputClass}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </Field>
-          <Field label="Kata sandi">
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              className={inputClass}
-              value={sandi}
-              onChange={(e) => setSandi(e.target.value)}
-              required
-            />
-          </Field>
+          <PasswordField
+            autoComplete="current-password"
+            value={sandi}
+            onChange={(e) => setSandi(e.target.value)}
+          />
           {pesan && (
             <p role="alert" className="text-sm text-destructive">
               {pesan}
             </p>
           )}
           <button type="submit" className={buttonClass} disabled={mengirim}>
-            {mengirim ? "Memeriksa…" : "Masuk"}
+            {mengirim ? "Sebentar…" : "Masuk"}
           </button>
         </form>
       </AuthShell>

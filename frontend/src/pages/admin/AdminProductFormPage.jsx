@@ -324,7 +324,7 @@ function FormContent({ id }) {
       >
         <Icon name="arrow_back" className="text-[18px]" /> Daftar produk
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold md:text-3xl">
+      <h1 className="font-sans mt-2 text-2xl font-semibold md:text-3xl">
         {editing ? `Ubah ${original?.name ?? "Produk"}` : "Tambah Produk Baru"}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">

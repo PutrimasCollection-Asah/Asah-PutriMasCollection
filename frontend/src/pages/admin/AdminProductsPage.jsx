@@ -233,7 +233,7 @@ function ListContent() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Panel Admin</p>
-          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Kelola Produk</h1>
+          <h1 className="font-sans mt-1 text-2xl font-semibold md:text-3xl">Kelola Produk</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Halo, {user.name}. Tambah, ubah, atau atur stok kain di sini.
             <span className="hidden sm:inline"> Perubahan langsung tampil di website.</span>

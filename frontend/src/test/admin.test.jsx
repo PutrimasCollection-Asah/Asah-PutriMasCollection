@@ -222,7 +222,7 @@ describe("akses panel admin", () => {
     const { calls } = stubApi({ "POST /api/login": () => json(ADMIN) });
     const router = renderAt("/masuk?next=//evil.example");
     fireEvent.change(await screen.findByLabelText(/Email/i), { target: { value: "a@b.co" } });
-    fireEvent.change(screen.getByLabelText(/Kata sandi/i), { target: { value: "rahasia123" } });
+    fireEvent.change(screen.getByLabelText(/^Kata sandi$/i), { target: { value: "rahasia123" } });
     fireEvent.click(screen.getByRole("button", { name: /^Masuk/ }));
     await waitFor(() => expect(calls("POST /api/login")).toHaveLength(1));
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));

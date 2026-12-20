@@ -33,7 +33,7 @@ Jika ada informasi yang kosong (mis. ukuran), halaman menampilkan **Tanyakan via
 
 Favorit dan keranjang mengikuti akun pelanggan. Masuk dengan akun yang sama di perangkat lain untuk melihatnya kembali. Pilihan lama dari mode tamu tidak dipindahkan otomatis. Tamu tetap bisa menjelajahi katalog dan panduan. Akun admin menggunakan panel pengelolaan.
 
-Di bagian **Rekomendasi dari favoritmu**, hingga empat produk lain dipilih dari kemiripan dengan seluruh favorit. Produk yang sudah disimpan dan produk habis tidak ditampilkan di bagian ini. Tambahkan atau hapus favorit untuk memperbarui saran. Jika daftar berubah di perangkat lain, muat ulang halaman sebelum menyimpan kembali.
+Di bagian **Rekomendasi dari favorit Anda**, hingga empat produk lain dipilih dari kemiripan dengan seluruh favorit. Produk yang sudah disimpan dan produk habis tidak ditampilkan di bagian ini. Tambahkan atau hapus favorit untuk memperbarui saran. Jika daftar berubah di perangkat lain, muat ulang halaman sebelum menyimpan kembali.
 
 ### 4. Akun
 

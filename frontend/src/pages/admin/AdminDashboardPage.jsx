@@ -108,7 +108,9 @@ function DashboardContent() {
             <Icon name="arrow_back" className="text-[18px]" /> Kembali ke Kelola Produk
           </Link>
           <p className="eyebrow mt-2">Panel Admin · Data Science</p>
-          <h1 className="mt-1 text-2xl font-semibold md:text-3xl">Dasbor Pemantau Bisnis</h1>
+          <h1 className="font-sans mt-1 text-2xl font-semibold md:text-3xl">
+            Dasbor Pemantau Bisnis
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Ringkasan katalog, celah acara × kategori, kelengkapan atribut, dan evaluasi model AI.
           </p>

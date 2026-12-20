@@ -2,7 +2,7 @@
 
 > [Audit terbaru per kriteria](CHECKLIST-CAPSTONE.md) mencakup klasifikasi di FastAPI privat, Streamlit, Telegram dan tindak lanjut arahan mentor.
 
-> Kanal otomatis sudah aktif di [Telegram](LAPORAN-TELEGRAM.md). Kontak WhatsApp dilayani secara manual.
+> Kanal otomatis sudah aktif di [Telegram](LAPORAN-TELEGRAM.md). WhatsApp hanya dipakai lewat draf pesan wa.me dan dibalas manual oleh UMKM, tanpa bot.
 
 > Pembaruan setelah laporan ini mencakup [perbaikan kategori dan inferensi nyata Agno serta Ollama](LAPORAN-KATEGORI-DAN-AGNO.md).
 

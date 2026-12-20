@@ -34,7 +34,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2 text-xs text-ink-foreground/80">
             <li>
               <Link to="/" className="hover:text-ink-foreground">
-                Katalog Songket Eksklusif
+                Katalog Songket
               </Link>
             </li>
             <li>
@@ -77,7 +77,7 @@ export function SiteFooter() {
                   href={s.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-ink-foreground/80 underline-offset-2 hover:text-ink-foreground hover:underline"
+                  className="text-ink-foreground/80 hover:text-ink-foreground link-underline"
                 >
                   {s.label}: {s.handle}
                 </a>
@@ -86,11 +86,12 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest">Layanan Concierge</p>
+          <p className="text-sm font-semibold uppercase tracking-widest">
+            Konsultasi dan Pemesanan
+          </p>
           <p className="mt-4 text-xs leading-relaxed text-ink-foreground/80">
-            Pemesanan dan konsultasi motif songket ditangani langsung oleh kurator atelier kami via
-            WhatsApp. Kumpulkan pilihanmu di Keranjang Konsultasi, lalu kirim draf pesannya, tanpa
-            pembayaran online.
+            Pilih produk di katalog, lalu kirim daftar belanja Anda melalui WhatsApp. Tim PutriMas
+            akan membantu mengecek stok dan mengatur pembayaran secara langsung.
           </p>
           <a
             href={waLink()}
@@ -108,13 +109,13 @@ export function SiteFooter() {
         <p className="flex gap-4">
           <Link
             to={{ pathname: "/tentang", hash: "etika-pengrajin" }}
-            className="underline-offset-4 hover:text-ink-foreground hover:underline"
+            className="hover:text-ink-foreground link-underline"
           >
             Etika Pengrajin
           </Link>
           <Link
             to={{ pathname: "/tentang", hash: "garansi-keaslian" }}
-            className="underline-offset-4 hover:text-ink-foreground hover:underline"
+            className="hover:text-ink-foreground link-underline"
           >
             Garansi Keaslian
           </Link>

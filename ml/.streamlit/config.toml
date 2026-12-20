@@ -1,0 +1,12 @@
+# Tema dasbor mengikuti warna website PutriMas (terakota di atas krem).
+[theme]
+base = "light"
+primaryColor = "#9A4416"
+backgroundColor = "#FFF8F5"
+secondaryBackgroundColor = "#F6ECE6"
+textColor = "#1F1B18"
+borderColor = "#EADBD2"
+baseRadius = "10px"
+
+[client]
+toolbarMode = "viewer"
